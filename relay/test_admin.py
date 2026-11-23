@@ -108,6 +108,44 @@ class AdminHttpTest(unittest.TestCase):
   self.assertEqual(versions()['Updated'],'2.2.25-client+mc1.21.11')
   sync()
   self.assertIsNone(versions()['Updated'])
+ def test_global_player_addresses(self):
+  key=Ed25519PrivateKey.generate()
+  public=base64.b64encode(key.public_key().public_bytes(Encoding.DER,PublicFormat.SubjectPublicKeyInfo)).decode()
+  def sync(room,nick,ip):
+   stamp=int(time.time());nonce=str(uuid.uuid4())
+   payload=base64.b64encode(json.dumps(dict(room=room,nick=nick,ip='198.51.100.200')).encode()).decode()
+   signature=base64.b64encode(key.sign(f'{stamp}\n{nonce}\n{payload}'.encode())).decode()
+   with_response=dict(timestamp=stamp,nonce=nonce,key=public,payload=payload,signature=signature)
+   client=http.client.HTTPConnection('127.0.0.1',self.port,timeout=5)
+   try:
+    client.request('POST','/api',json.dumps(with_response),{'Content-Type':'application/json','X-Real-IP':ip})
+    response=client.getresponse()
+    self.assertEqual(response.status,200)
+    self.assertNotIn('ip',json.loads(response.read())['users'][0])
+   finally:
+    client.close()
+  sync('alpha.example','EarlierNick','2001:0db8::10')
+  sync('alpha.example','LatestNick','198.51.100.10')
+  sync('beta.example','AnotherNick','2001:db8::10')
+  sync('beta.example','AnotherNick','2001:db8::10')
+  sync('gamma.example','UnknownAddress','127.0.0.1, 198.51.100.3')
+  cookie,_=self.login('player-addresses')
+  def players(query):
+   status,headers,response=self.req('api/players?'+query,cookie=cookie)
+   self.assertEqual(status,200)
+   self.assertEqual(headers['Cache-Control'],'no-store')
+   return response['rows']
+  self.assertEqual(self.req('api/players?scope=global')[0],401)
+  found=players('scope=global&q=2001%3A0db8%3A%3A10')
+  self.assertEqual({(row['room'],row['nick'],row['ip'],row['current']) for row in found},
+                   {('alpha.example','EarlierNick','2001:db8::10',0),
+                    ('beta.example','AnotherNick','2001:db8::10',1)})
+  self.assertEqual(len(found),2)
+  self.assertEqual([(row['nick'],row['ip']) for row in players('room=alpha.example')],
+                   [('LatestNick','198.51.100.10')])
+  self.assertEqual([row['nick'] for row in players('scope=global&q=earlier')],['EarlierNick'])
+  self.assertEqual(players('scope=global&q=198.51.100.200'),[])
+  self.assertIsNone(players('room=gamma.example')[0]['ip'])
  def test_06_client_cannot_forge_admin_event(self):
   k=Ed25519PrivateKey.generate();stamp=int(time.time());nonce=str(uuid.uuid4());body={'room':'play.neft.games','op':'puff','phase':'end','uuid':str(uuid.uuid4()),'kind':'admin_smoke','shape':'heart','color':12,'nick':'test'}
   payload=base64.b64encode(json.dumps(body).encode()).decode();envelope=dict(timestamp=stamp,nonce=nonce,payload=payload,key=base64.b64encode(k.public_key().public_bytes(Encoding.DER,PublicFormat.SubjectPublicKeyInfo)).decode(),signature=base64.b64encode(k.sign(f'{stamp}\n{nonce}\n{payload}'.encode())).decode())

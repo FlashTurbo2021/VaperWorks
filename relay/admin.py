@@ -75,7 +75,7 @@ class Admin:
         if not session or session['expires']<=now or session['fingerprint']!=config['hash']:return self.reply(h,401,{'error':'Войди в панель'})
         if h.command=='POST' and not hmac.compare_digest(h.headers.get('X-CSRF-Token',''),session['csrf']):return self.reply(h,403,{'error':'CSRF rejected'})
         user=session['user'];op=path.removeprefix('/admin/api/')
-        from server import room_name
+        from server import canonical_ip, room_name
         room=room_name(data.get('room',params.get('room',['play.neft.games'])[0]))
         if op=='session' and h.command=='GET':return self.reply(h,200,dict(csrf=session['csrf'],user=user))
         if op=='logout' and h.command=='POST':
@@ -109,10 +109,29 @@ class Admin:
                 self.audit(user,'photo',room,digest)
                 return self.reply(h,200,raw,mime='image/png')
             if op=='players' and h.command=='GET':
-                offset=max(0,min(100000,int(params.get('offset',['0'])[0])))
-                rows=[dict(r) for r in db.execute('SELECT * FROM users WHERE room=? ORDER BY seen DESC LIMIT 100 OFFSET ?',(room,offset))]
+                offset=max(0,min(9223372036854775807,int(params.get('offset',['0'])[0])))
+                global_view=params.get('scope',[''])[0]=='global'
+                search=params.get('q',[''])[0].strip()[:80]
+                address=canonical_ip(search)
+                if global_view:
+                    rows=db.execute('''WITH directory AS (
+                        SELECT room,account,nick,uuid,dimension,seen,mod_version,ip,1 AS current FROM users
+                        UNION ALL
+                        SELECT h.room,h.account,h.nick,NULL,NULL,h.seen,h.mod_version,h.ip,0
+                        FROM player_addresses h JOIN users u ON u.room=h.room AND u.account=h.account
+                        WHERE h.nick<>u.nick OR h.ip IS NOT u.ip
+                    )
+                    SELECT * FROM directory
+                    WHERE CASE WHEN :ip IS NOT NULL THEN ip=:ip ELSE instr(lower(nick),lower(:q))>0 OR :q='' END
+                    ORDER BY seen DESC,room,account,current DESC,nick,ip LIMIT 101 OFFSET :offset''',
+                    dict(ip=address,q=search,offset=offset)).fetchall()
+                else:
+                    rows=db.execute('''SELECT *,1 AS current FROM users WHERE room=?
+                        ORDER BY seen DESC,account LIMIT 101 OFFSET ?''',(room,offset)).fetchall()
                 rooms=[r[0] for r in db.execute('SELECT DISTINCT room FROM users ORDER BY room LIMIT 500')]
-                self.audit(user,'players',room);return self.reply(h,200,dict(rows=rows,rooms=rooms,now=int(now),offset=offset))
+                self.audit(user,'players','*' if global_view else room)
+                return self.reply(h,200,dict(rows=[dict(r) for r in rows[:100]],rooms=rooms,
+                                            now=int(now),offset=offset,hasMore=len(rows)>100))
             if op=='contacts' and h.command=='POST':
                 sender,target,mode=(str(data.get(key,'')) for key in ('sender','target','mode'))
                 if sender==target or mode not in ('request','add') or db.execute(

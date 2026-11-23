@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Vaporworks relay. Run behind HTTPS; no Minecraft server plugin is required."""
 import argparse, base64, hashlib, json, math, re, secrets, sqlite3, time
+from ipaddress import ip_address
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from cryptography.hazmat.primitives.serialization import load_der_public_key
@@ -9,7 +10,10 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 SCHEMA='''
 PRAGMA journal_mode=WAL;
 CREATE TABLE IF NOT EXISTS nonces(account TEXT, nonce TEXT, at INTEGER, PRIMARY KEY(account,nonce));
-CREATE TABLE IF NOT EXISTS users(room TEXT, account TEXT, nick TEXT, uuid TEXT, dimension TEXT, seen INTEGER, mod_version TEXT, PRIMARY KEY(room,account));
+CREATE TABLE IF NOT EXISTS users(room TEXT, account TEXT, nick TEXT, uuid TEXT, dimension TEXT, seen INTEGER, mod_version TEXT, ip TEXT, PRIMARY KEY(room,account));
+CREATE TABLE IF NOT EXISTS player_addresses(room TEXT NOT NULL,account TEXT NOT NULL,nick TEXT NOT NULL,
+    ip TEXT NOT NULL,seen INTEGER NOT NULL,mod_version TEXT,PRIMARY KEY(room,account,nick,ip));
+CREATE INDEX IF NOT EXISTS player_addresses_ip ON player_addresses(ip);
 CREATE TABLE IF NOT EXISTS contacts(room TEXT,account TEXT,peer TEXT,PRIMARY KEY(room,account,peer));
 CREATE TABLE IF NOT EXISTS contact_requests(room TEXT,sender TEXT,target TEXT,at INTEGER,state TEXT NOT NULL DEFAULT 'pending',PRIMARY KEY(room,sender,target));
 CREATE TABLE IF NOT EXISTS groups_(id TEXT PRIMARY KEY,room TEXT,name TEXT,owner TEXT);
@@ -26,6 +30,15 @@ def room_name(s):
     if s.endswith(':25565'):s=s[:-6]
     if not re.fullmatch(r'[a-z0-9_.:\[\]-]{1,253}',s):raise ValueError('Invalid server address')
     return s
+
+def canonical_ip(value):
+    try:
+        address=ip_address(value)
+    except ValueError:
+        return None
+    if '%' in str(address):return None
+    return str(getattr(address,'ipv4_mapped',None) or address)
+
 from durak import Tables
 from four import FourGames
 
@@ -38,8 +51,11 @@ class Relay:
         with self.db() as db:
             db.executescript(SCHEMA)
             db.execute('BEGIN IMMEDIATE')
-            if not any(column['name']=='mod_version' for column in db.execute('PRAGMA table_info(users)')):
+            columns={column['name'] for column in db.execute('PRAGMA table_info(users)')}
+            if 'mod_version' not in columns:
                 db.execute('ALTER TABLE users ADD COLUMN mod_version TEXT')
+            if 'ip' not in columns:
+                db.execute('ALTER TABLE users ADD COLUMN ip TEXT')
     def recovery_rules(self,room):
         # Operator-owned file, never writable through the client protocol.
         try:
@@ -51,7 +67,7 @@ class Relay:
         except (OSError,ValueError,KeyError,TypeError):return []
     def db(self):
         db=sqlite3.connect(self.path,timeout=10);db.row_factory=sqlite3.Row;return db
-    def handle(self,envelope):
+    def handle(self,envelope,ip=None):
         now=int(time.time());stamp=int(envelope['timestamp']);nonce=envelope['nonce'];payload=envelope['payload']
         if abs(now-stamp)>90 or not re.fullmatch(r'[a-zA-Z0-9-]{16,80}',nonce):raise ValueError('Expired request')
         raw=base64.b64decode(envelope['key'],validate=True);public=load_der_public_key(raw)
@@ -68,11 +84,16 @@ class Relay:
             version=p.get('modVersion')
             if not isinstance(version,str) or not re.fullmatch(r'[0-9][A-Za-z0-9.+-]{0,63}',version):
                 version=None
-            db.execute('''INSERT INTO users(room,account,nick,uuid,dimension,seen,mod_version)
-                VALUES(?,?,?,?,?,?,?) ON CONFLICT(room,account) DO UPDATE SET
+            db.execute('''INSERT INTO users(room,account,nick,uuid,dimension,seen,mod_version,ip)
+                VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(room,account) DO UPDATE SET
                 nick=excluded.nick,uuid=excluded.uuid,dimension=excluded.dimension,
-                seen=excluded.seen,mod_version=excluded.mod_version''',
-                (room,account,nick,uuid,dimension,now,version))
+                seen=excluded.seen,mod_version=excluded.mod_version,ip=excluded.ip''',
+                (room,account,nick,uuid,dimension,now,version,ip))
+            if ip is not None:
+                db.execute('''INSERT INTO player_addresses(room,account,nick,ip,seen,mod_version)
+                    VALUES(?,?,?,?,?,?) ON CONFLICT(room,account,nick,ip) DO UPDATE SET
+                    seen=excluded.seen,mod_version=excluded.mod_version''',
+                    (room,account,nick,ip,now,version))
             if op=='contact_request':
                 # UUID comes from the clicked entity. Never return the room directory.
                 matches=db.execute('SELECT account FROM users WHERE room=? AND uuid=? AND seen>? AND account!=?',(room,str(p.get('targetUuid','')),now-15,account)).fetchall()
@@ -177,13 +198,19 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith('/admin'):return self.admin_request()
         self.send_error(404)
+    def relay_ip(self):
+        peer=ip_address(self.client_address[0])
+        if peer.is_loopback:
+            # The local reverse proxy must overwrite X-Real-IP on every request.
+            return canonical_ip(self.headers.get('X-Real-IP',''))
+        return canonical_ip(self.client_address[0])
     def do_POST(self):
         if self.path.startswith('/admin'):return self.admin_request()
         if self.path!='/api':self.send_error(404);return
         try:
             size=int(self.headers.get('Content-Length','0'))
             if not 0<size<=65536:raise ValueError('Invalid body size')
-            data=self.server.relay.handle(json.loads(self.rfile.read(size)))
+            data=self.server.relay.handle(json.loads(self.rfile.read(size)),self.relay_ip())
             encoded=json.dumps(data,ensure_ascii=False).encode();self.send_response(200)
         except Exception as e:
             encoded=json.dumps({'error':str(e) if isinstance(e,(ValueError,KeyError)) else 'Authentication or request failed'}).encode();self.send_response(400)

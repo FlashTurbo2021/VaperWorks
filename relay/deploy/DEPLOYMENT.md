@@ -6,6 +6,10 @@ Debian 13, отдельный пользователь vaporworks, systemd unit 
 Python venv с системным cryptography, loopback 127.0.0.1:8787.
 SQLite: /var/lib/vaporworks-relay/relay.sqlite3 (права только оператору).
 nginx принимает HTTPS и проксирует только POST /api. Остальные сайты не изменены.
+В прокси для `/api` нужно задать `proxy_set_header X-Real-IP $remote_addr;`,
+чтобы реле получало адрес клиента и не принимало это поле от самого клиента.
+Панель показывает последний адрес и историю сочетаний ника и IP из запросов
+к реле. Старые записи без сохранённого адреса отображаются с прочерком.
 Сертификат Let's Encrypt обновляется существующим certbot timer;
 renewal deploy hook vaporworks-nginx проверяет и перезагружает nginx.
 
