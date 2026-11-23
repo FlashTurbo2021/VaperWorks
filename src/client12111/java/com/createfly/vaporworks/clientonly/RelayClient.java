@@ -27,6 +27,8 @@ public final class RelayClient {
     private static final LinkedBlockingDeque<Pending> OUT=new LinkedBlockingDeque<>(64);
     private static volatile Identity identity;
     private static String identityPlayer="";
+    private record Connection(String primary, String customBackup, RelayRoute route) {}
+    private static volatile Connection connection=connection(DEFAULT_ENDPOINT,"");
     public static volatile String endpoint=DEFAULT_ENDPOINT,status="Сервис не настроен",account="",room="";
     public static volatile JsonObject view=new JsonObject();
     private record Media(long generation,List<PhotoMessages.Photo> photos,List<PhotoMessages.Photo> rounds){}
@@ -54,9 +56,19 @@ public final class RelayClient {
         try{
             identity=new Identity(DIR);account=identity.account();Path config=DIR.resolve("relay.properties");
             Properties p=new Properties();if(Files.exists(config))try(var in=Files.newInputStream(config)){p.load(in);}
-            endpoint=p.getProperty("endpoint","").strip();
-            if(endpoint.equals(PREVIOUS_DEFAULT_ENDPOINT))endpoint=DEFAULT_ENDPOINT;
-            if(endpoint.isEmpty()&&!Boolean.parseBoolean(p.getProperty("disabled","false")))endpoint=DEFAULT_ENDPOINT;
+            String address=p.getProperty("endpoint","").strip();
+            if(address.equals(PREVIOUS_DEFAULT_ENDPOINT))address=DEFAULT_ENDPOINT;
+            if(address.isEmpty()&&!Boolean.parseBoolean(p.getProperty("disabled","false")))address=DEFAULT_ENDPOINT;
+            String backup=p.getProperty("backupEndpoint","").strip();
+            try{connection=connection(address,backup);}
+            catch(IllegalArgumentException invalidBackup){
+                try{connection=connection(address,"");}
+                catch(IllegalArgumentException invalidPrimary){
+                    connection=connection("","");
+                    status="Некорректный основной адрес MAX";
+                }
+            }
+            endpoint=address;
         }catch(Exception e){status="Ошибка ключа: "+e.getMessage();ClientMod.LOG.error("Cannot load relay identity",e);}
     }
     private static void bindIdentity(String uuid)throws Exception{
@@ -69,18 +81,36 @@ public final class RelayClient {
     public static String normalizeRoom(String address){
         String v=address.strip().toLowerCase(Locale.ROOT);if(v.endsWith(":25565"))v=v.substring(0,v.length()-6);if(v.endsWith("."))v=v.substring(0,v.length()-1);return v;
     }
-    public static void useDefault(){configure(DEFAULT_ENDPOINT);}
+    private static Connection connection(String primary,String customBackup){
+        String alternate=customBackup.isEmpty()&&primary.equals(DEFAULT_ENDPOINT)?RelayRoute.BACKUP:customBackup;
+        return new Connection(primary,customBackup,new RelayRoute(primary,alternate));
+    }
+    public static String backupAddress(){return connection.customBackup();}
+    public static void useDefault(){configure(DEFAULT_ENDPOINT,"");}
     public static String displayStatus(){return status.replace(DEFAULT_ENDPOINT,"сервис по умолчанию").replace(URI.create(DEFAULT_ENDPOINT).getHost(),"сервис по умолчанию");}
-    public static void configure(String value){
+    public static void configure(String value){configure(value,backupAddress());}
+    public static void configure(String value,String backup){
         try{
             value=value.strip();
-            if(!value.isEmpty()){
-                URI u=URI.create(value);String host=u.getHost();
-                if(host==null||u.getUserInfo()!=null||u.getQuery()!=null||u.getFragment()!=null||!("https".equals(u.getScheme())||("http".equals(u.getScheme())&&Set.of("localhost","127.0.0.1","[::1]").contains(host))))throw new IllegalArgumentException("Нужен HTTPS URL; HTTP разрешён только localhost");
+            backup=backup.strip();
+            Connection updated=connection(value,backup);
+            Properties p=new Properties();
+            p.setProperty("endpoint",value);
+            p.setProperty("backupEndpoint",backup);
+            p.setProperty("disabled",Boolean.toString(value.isEmpty()));
+            Files.createDirectories(DIR);
+            Path temp=Files.createTempFile(DIR,"relay-",".tmp");
+            try{
+                try(var out=Files.newOutputStream(temp)){p.store(out,"Vaporworks relay endpoints, e.g. https://relay.example.org/api");}
+                Files.move(temp,DIR.resolve("relay.properties"),StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);
+            }finally{Files.deleteIfExists(temp);}
+            if(!value.equals(connection.primary())){
+                generation++;view=new JsonObject();history=new JsonArray();OUT.clear();
             }
-            Properties p=new Properties();p.setProperty("endpoint",value);p.setProperty("disabled",Boolean.toString(value.isEmpty()));Files.createDirectories(DIR);
-            try(var out=Files.newOutputStream(DIR.resolve("relay.properties"))){p.store(out,"Vaporworks relay endpoint, e.g. https://relay.example.org/api");}
-            endpoint=value;generation++;view=new JsonObject();history=new JsonArray();OUT.clear();nextPoll=0;status=value.isEmpty()?"Сервис отключён":"Подключение…";
+            connection=updated;
+            endpoint=value;
+            nextPoll=0;
+            status=value.isEmpty()?"Сервис отключён":"Подключение…";
         }catch(Exception e){status=e.getMessage();}
     }
     private static String worldKey(Minecraft mc){
@@ -90,10 +120,11 @@ public final class RelayClient {
         try{if(mc.player!=null)bindIdentity(mc.player.getUUID().toString());}catch(Exception e){status="Ошибка ключа: "+e.getMessage();return;}
         String current=mc.player==null?"":mc.getCurrentServer()==null?"singleplayer:"+worldKey(mc):normalizeRoom(mc.getCurrentServer().ip);
         if(!current.equals(room)){room=current;generation++;view=new JsonObject();history=new JsonArray();OUT.clear();nextPoll=0;if(current.isEmpty())status="Не подключено к миру";}
-        if(room.isEmpty()||endpoint.isEmpty()||identity==null)return;
+        final Connection currentConnection=connection;
+        if(room.isEmpty()||currentConnection.primary().isEmpty()||identity==null)return;
         long now=System.currentTimeMillis();if(now<nextPoll||!BUSY.compareAndSet(false,true))return;
         nextPoll=now+(OUT.isEmpty()?500:275);
-        final String scope=room,url=endpoint,nick=mc.player.getName().getString(),uuid=mc.player.getUUID().toString(),dimension=mc.level.dimension().identifier().toString();final long gen=generation;final Identity signing=identity;
+        final String scope=room,url=currentConnection.primary(),nick=mc.player.getName().getString(),uuid=mc.player.getUUID().toString(),dimension=mc.level.dimension().identifier().toString();final long gen=generation;final Identity signing=identity;
         IO.execute(()->{
             Pending attempted=null;
             boolean retryable=true;
@@ -110,8 +141,8 @@ public final class RelayClient {
                 data.addProperty("modVersion",MOD_VERSION);
                 String payload=Base64.getEncoder().encodeToString(GSON.toJson(data).getBytes(StandardCharsets.UTF_8));long timestamp=System.currentTimeMillis()/1000;String nonce=UUID.randomUUID().toString();
                 JsonObject envelope=new JsonObject();envelope.addProperty("key",signing.publicKey());envelope.addProperty("timestamp",timestamp);envelope.addProperty("nonce",nonce);envelope.addProperty("payload",payload);envelope.addProperty("signature",signing.sign(timestamp+"\n"+nonce+"\n"+payload));
-                var request=HttpRequest.newBuilder(URI.create(url)).timeout(java.time.Duration.ofSeconds(8)).header("Content-Type","application/json").POST(HttpRequest.BodyPublishers.ofString(GSON.toJson(envelope))).build();
-                var response=HTTP.send(request,HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+                var reply=currentConnection.route().send(HTTP,GSON.toJson(envelope));
+                var response=reply.response();
                 if(response.body().length()>2_000_000)throw new IOException("Ответ сервиса слишком большой");
                 JsonObject result=JsonParser.parseString(response.body()).getAsJsonObject();
                 if(response.statusCode()!=200){
@@ -132,13 +163,13 @@ public final class RelayClient {
                     decodeMedia(gen,merged);
                 }
                 if(gen!=generation)return;
-                history=merged;cursor=result.get("cursor").getAsLong();eventCursor=result.get("eventCursor").getAsLong();view=result;recoverySync=System.nanoTime();recoveryGeneration=gen;status="Подключено · "+scope;
+                history=merged;cursor=result.get("cursor").getAsLong();eventCursor=result.get("eventCursor").getAsLong();view=result;recoverySync=System.nanoTime();recoveryGeneration=gen;status=(reply.backup()?"Резерв · ":"Подключено · ")+scope;
                 mc.execute(()->{if(gen==generation){if(data.has("op")&&data.get("op").getAsString().startsWith("contact_")){String notice=data.get("op").getAsString().equals("contact_request")?"Запрос обмена контактами отправлен":data.get("op").getAsString().equals("contact_accept")?"Контакт добавлен":"Запрос отклонён";if(mc.player!=null)mc.player.displayClientMessage(net.minecraft.network.chat.Component.literal(notice),true);}com.createfly.vaporworks.client.PhoneClient.relayUpdated();com.createfly.vaporworks.client.PhoneClient.received(result.getAsJsonArray("messages"));for(var e:result.getAsJsonArray("events"))ClientSmoke.remote(e.getAsJsonObject());}});
             }catch(Exception e){if(gen==generation){recoveryGeneration=-1;if(retryable&&attempted!=null&&(attempted.data.has("parts")||(attempted.data.has("body")&&PhotoMessages.isAttachment(attempted.data.get("body").getAsString()))))OUT.offerFirst(attempted);status="Нет связи: "+e.getMessage();if(attempted!=null&&attempted.data.has("op")&&attempted.data.get("op").getAsString().startsWith("contact_")){String error=e.getMessage();mc.execute(()->{if(gen==generation&&mc.player!=null)mc.player.displayClientMessage(net.minecraft.network.chat.Component.literal("Контакты: "+error),false);});}nextPoll=System.currentTimeMillis()+4000;}}
             finally{BUSY.set(false);}
         });
     }
-    private static String cacheKey(String url,String room)throws Exception{return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(((url.equals(DEFAULT_ENDPOINT)?PREVIOUS_DEFAULT_ENDPOINT:url)+"\n"+room).getBytes(StandardCharsets.UTF_8))).substring(0,24);}
+    private static String cacheKey(String url,String room)throws Exception{return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest((((url.equals(DEFAULT_ENDPOINT)||url.equals(RelayRoute.BACKUP))?PREVIOUS_DEFAULT_ENDPOINT:url)+"\n"+room).getBytes(StandardCharsets.UTF_8))).substring(0,24);}
     public static boolean isContact(String account){for(var value:list("users"))if(value.getAsJsonObject().get("account").getAsString().equals(account)&&!account.equals(RelayClient.account))return true;return false;}
     public static void requestContact(java.util.UUID uuid){JsonObject p=new JsonObject();p.addProperty("op","contact_request");p.addProperty("targetUuid",uuid.toString());send(p);}
     public static void respondContact(String account,boolean accept){JsonObject p=new JsonObject();p.addProperty("op",accept?"contact_accept":"contact_decline");p.addProperty("target",account);send(p);}

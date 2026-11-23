@@ -32,6 +32,7 @@ public final class PhoneScreen extends Screen {
         try{if(java.awt.Desktop.isDesktopSupported())java.awt.Desktop.getDesktop().browse(java.net.URI.create(url));else status("Ссылка скачивания скопирована");}catch(Exception e){status("Ссылка скачивания скопирована");}
     }
     private String relayAddressDraft;
+    private String relayBackupDraft;
     private long biometricAt,openedAt=System.currentTimeMillis(),appAt,closingAt,pageAt;
     private int previousHome;
     private float pageFrom;
@@ -1325,11 +1326,16 @@ public final class PhoneScreen extends Screen {
             }
             case "relaysettings" -> {
                 if(relayAddressDraft==null)relayAddressDraft=RelayClient.endpoint.equals(RelayClient.DEFAULT_ENDPOINT)?"":RelayClient.endpoint;
-                var address=discField(x,y+24,w,256,relayAddressDraft,"Сервис по умолчанию");address.setResponder(value->relayAddressDraft=value);
-                button("Сохранить",x,y+68,w,28,()->{if(address.getValue().isBlank())RelayClient.useDefault();else RelayClient.configure(address.getValue());rebuildWidgets();});
-                button("По умолчанию",x,y+108,w,28,()->{RelayClient.useDefault();relayAddressDraft="";rebuildWidgets();}).secondary(theme.card(),theme.text());
-                button("Отключить",x,y+148,w,28,()->{RelayClient.configure("");relayAddressDraft="";rebuildWidgets();}).secondary(theme.card(),theme.text());
-                button("Скопировать ID",x,y+188,w,28,()->minecraft.keyboardHandler.setClipboard(RelayClient.account)).secondary(theme.card(),theme.text());
+                if(relayBackupDraft==null)relayBackupDraft=RelayClient.backupAddress();
+                var address=discField(x,y+23,w,256,relayAddressDraft,"Сервис по умолчанию");address.setResponder(value->relayAddressDraft=value);
+                var backup=discField(x,y+72,w,256,relayBackupDraft,"Автоматически для MAX");backup.setResponder(value->relayBackupDraft=value);
+                button("Сохранить",x,y+110,w,28,()->{
+                    String primary=address.getValue().isBlank()?RelayClient.DEFAULT_ENDPOINT:address.getValue();
+                    RelayClient.configure(primary,backup.getValue());rebuildWidgets();
+                });
+                button("По умолчанию",x,y+146,w,28,()->{RelayClient.useDefault();relayAddressDraft=relayBackupDraft="";rebuildWidgets();}).secondary(theme.card(),theme.text());
+                button("Отключить",x,y+182,w,28,()->{RelayClient.configure("");relayAddressDraft="";rebuildWidgets();}).secondary(theme.card(),theme.text());
+                button("Скопировать ID",x,y+218,w,28,()->minecraft.keyboardHandler.setClipboard(RelayClient.account)).secondary(theme.card(),theme.text());
             }
             case "settings" -> {
                 y=top+PhoneStyle.settingsY(theme.device);
@@ -2184,11 +2190,12 @@ public final class PhoneScreen extends Screen {
                 if(data.soundMode()==2)text(g,"Без звука: все сигналы отключены",x,y+252,muted);
             }
             case "relaysettings" -> {
-                PhoneButton.rounded(g,x,y+20,w,36,12,theme.card());
+                PhoneButton.rounded(g,x,y+20,w,29,12,theme.card());
+                PhoneButton.rounded(g,x,y+69,w,29,12,theme.card());
                 text(g,"Адрес сервиса",x,y+4,muted);
-                text(g,RelayClient.displayStatus(),x,y+234,fg);
-                text(g,"Один сервис для всех участников",x,y+260,muted);
-                text(g,"ID — открытый идентификатор",x,y+282,muted);
+                text(g,"Резервный адрес",x,y+53,muted);
+                text(g,RelayClient.displayStatus(),x,y+255,fg);
+                text(g,"Оба адреса ведут к одному MAX",x,y+277,muted);
             }
             case "about" -> {
                 center(g,deviceName(),y+12,fg);

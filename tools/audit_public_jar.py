@@ -1,6 +1,13 @@
 """Release regression audit; this is not a licensing or platform eligibility determination."""
 from pathlib import Path
 import sys,zipfile,json,re,io
+
+# These classes recognize items from a separately installed KSEPSP resource pack.
+kseps_compatibility = {
+ 'com/createfly/vaporworks/clientonly/ClientSmoke.class',
+ 'com/createfly/vaporworks/clientonly/KsepsMonitors.class',
+ 'com/createfly/vaporworks/client/PhoneScreen.class',
+}
 for arg in sys.argv[1:]:
  path=Path(arg);failures=[]
  with zipfile.ZipFile(path) as archive:
@@ -8,7 +15,10 @@ for arg in sys.argv[1:]:
   if 'assets.zip' in names:failures.append('Obsolete original-content archive: assets.zip')
   for name in names:
    if re.search(r'(?i)(\.wad$|/createbb/|/brokenbad/|/source/oem/|/bloom\.png$|/kseps/)',name):failures.append('Excluded path: '+name)
-   if name.endswith(('.class','.json')) and re.search(rb'(?i)(Vaporesso|XROS|Geekvape|Ephedra|White Meth|Blue Meth|Broken Bad|KSEPS)',archive.read(name)):failures.append('Excluded term: '+name)
+   if name.endswith(('.class','.json')):
+    content=archive.read(name)
+    if re.search(rb'(?i)(Vaporesso|XROS|Geekvape|Ephedra|White Meth|Blue Meth|Broken Bad)',content) or (name not in kseps_compatibility and re.search(rb'(?i)KSEPS',content)):
+     failures.append('Excluded term: '+name)
    if '/models/' in name and name.endswith('.json'):
     data=json.loads(archive.read(name))
     for value in data.get('textures',{}).values():
