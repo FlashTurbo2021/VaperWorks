@@ -9,7 +9,11 @@ import java.util.*;
 /** Local device identity; the authoritative vanilla stack is never changed. */
 public final class LaptopDevices {
     private LaptopDevices(){}
-    public record Profile(String id,String label,String brand,String skin,int color,boolean tablet,boolean android,String model){}
+    public record Profile(String id,String label,String brand,String skin,int color,boolean tablet,boolean android,String model,boolean monitor){
+        public Profile(String id,String label,String brand,String skin,int color,boolean tablet,boolean android,String model){
+            this(id,label,brand,skin,color,tablet,android,model,false);
+        }
+    }
     public static final Profile LAPTOP=new Profile("laptop","Ноутбук","Vaporworks","samsung",0x0067c0,false,false,"laptop");
     public static final Profile OLD=new Profile("old_laptop","Старый ноутбук","Vaporworks","samsung",0x0067c0,false,false,"old_laptop");
     private static final Map<String,Profile> ALIASES=new LinkedHashMap<>();

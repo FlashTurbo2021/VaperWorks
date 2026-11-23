@@ -790,7 +790,7 @@ public final class PhoneScreen extends Screen {
     private final LaptopHardware hardware;
     private boolean windowsDesktop(){return laptop&&!computer.android();}
     boolean oldComputer(){return computer==LaptopDevices.OLD;}
-    private int casing(){return oldComputer()?0xff938e82:0xff3e4042;}
+    private int casing(){return oldComputer()||computer==KsepsMonitors.OLD_MONITOR?0xff938e82:0xff3e4042;}
     private int closeDuration(){
         if(hardware!=null)return 650;
         if(closingHinge<=0)return 230;
@@ -1046,7 +1046,7 @@ public final class PhoneScreen extends Screen {
     private static final String[] SYMBOLS={"7","★","◆","♥","♣","$"};
     public PhoneScreen(PhoneData.Snapshot data){this(data,false);}
     public PhoneScreen(PhoneData.Snapshot data,boolean laptop){this(data,laptop?LaptopDevices.LAPTOP:null);}
-    public PhoneScreen(PhoneData.Snapshot data,LaptopDevices.Profile profile){super(PhoneTheme.label(profile==null?"Samsung":profile.label()));this.data=data;UpdateFeed.check(updateTarget,authorEdition,false);this.computer=profile;this.laptop=profile!=null;this.hardware=profile!=null&&!profile.tablet()?new LaptopHardware(this):null;this.theme=laptop?PhoneTheme.loadComputer(profile):PhoneTheme.load();if(laptop)locked=false;}
+    public PhoneScreen(PhoneData.Snapshot data,LaptopDevices.Profile profile){super(PhoneTheme.label(profile==null?"Samsung":profile.label()));this.data=data;UpdateFeed.check(updateTarget,authorEdition,false);this.computer=profile;this.laptop=profile!=null;this.hardware=profile!=null&&!profile.tablet()&&!profile.monitor()?new LaptopHardware(this):null;this.theme=laptop?PhoneTheme.loadComputer(profile):PhoneTheme.load();if(laptop)locked=false;}
     public String computerId(){return computer==null?"":computer.id();}
     private int desktopLeft(){return left-(760-pw)/2-(windowsDesktop()&&laptopRestored&&!app.equals("home")?windowX:0);}
     private int desktopTop(){return top-(440-ph)/2-(windowsDesktop()&&laptopRestored&&!app.equals("home")?windowY:0);}
@@ -1063,7 +1063,16 @@ public final class PhoneScreen extends Screen {
     public boolean isLaptop(){return laptop;}
     private java.util.UUID laptopFrame;
     public void attachLaptopFrame(java.util.UUID id){laptopFrame=id;}
-    private boolean framedLaptopAvailable(){if(laptopFrame==null||minecraft.level==null||minecraft.player==null)return false;for(var entity:minecraft.level.entitiesForRendering())if(entity.getUUID().equals(laptopFrame)&&entity instanceof net.minecraft.world.entity.decoration.ItemFrame frame)return frame.isAlive()&&frame.distanceToSqr(minecraft.player)<=64&&com.createfly.vaporworks.clientonly.LaptopDevices.isLaptop(frame.getItem());return false;}
+    private boolean framedLaptopAvailable(){
+        if(laptopFrame==null||minecraft.level==null||minecraft.player==null)return false;
+        for(var entity:minecraft.level.entitiesForRendering()){
+            if(!entity.getUUID().equals(laptopFrame)||!(entity instanceof net.minecraft.world.entity.decoration.ItemFrame frame))continue;
+            if(!frame.isAlive()||frame.distanceToSqr(minecraft.player)>64)return false;
+            if(computer.monitor())return KsepsMonitors.profile(frame.getItem())==computer;
+            return LaptopDevices.isLaptop(frame.getItem());
+        }
+        return false;
+    }
     private String contactRequestState="";
     public void accept(PhoneData.Snapshot next){
         String requests=RelayClient.list("contactRequests").toString();boolean requestsChanged=!requests.equals(contactRequestState);contactRequestState=requests;
@@ -2346,6 +2355,7 @@ public final class PhoneScreen extends Screen {
             button("Закрыть окно",left+pw-29,top+1,28,26,()->{contact="";goNow("home");}).hitOnly();
         }
     }
+    private String closeComputerLabel(){return computer.monitor()?"Закрыть монитор":"Закрыть ноутбук";}
     private void desktopWidgets(){
         if(!laptopStart){
             for(int i=0;i<desktopIcons().size();i++){final String id=desktopIcons().get(i);button(appTitle(id),left+5+(desktopSlot(id)/5)*64,top+9+(desktopSlot(id)%5)*68,60,61,()->desktopLaunch(id)).hitOnly();}
@@ -2362,7 +2372,7 @@ public final class PhoneScreen extends Screen {
             button("Последние сообщения",sx+200,sy+271,166,35,()->desktopLaunch("max")).hitOnly();
         }
         button("Питание",sx+337,sy+334,30,29,()->{laptopPower=!laptopPower;rebuildWidgets();}).hitOnly();
-        if(laptopPower)button("Закрыть ноутбук",sx+232,sy+303,144,29,this::onClose).hitOnly();
+        if(laptopPower)button(closeComputerLabel(),sx+232,sy+303,144,29,this::onClose).hitOnly();
     }
     private void desktopLogo(GuiGraphics g,int x,int y,int size,int color){int gap=Math.max(1,size/10),side=(size-gap)/2;for(int r=0;r<2;r++)for(int c=0;c<2;c++)g.fill(x+c*(side+gap),y+r*(side+gap),x+c*(side+gap)+side,y+r*(side+gap)+side,color);}
     private void desktopText(GuiGraphics g,String value,int x,int y,int width,int height,int color){PhoneTypography.centered(g,font,value,x+width/2,y,height,width,color);}
@@ -2382,7 +2392,7 @@ public final class PhoneScreen extends Screen {
         for(int i=0;i<desktopIcons().size();i++){
             String id=desktopIcons().get(i);int slot=desktopSlot(id);if(desktopMoved&&id.equals(desktopDragged))continue;int x=left+5+(slot/5)*64,y=top+9+(slot%5)*68;
             if(!laptopStart&&desktopHover(x,y,60,61))PhoneButton.rounded(g,x,y,60,61,3,0x45ffffff);
-            desktopIcon(g,id,x+16,y+3,28);desktopText(g,appTitle(id),x+1,y+39,58,8,desktopColor(0xff15253a,0xfff4f4f4));
+            desktopIcon(g,id,x+16,y+3,28);desktopText(g,appTitle(id),x+1,y+39,58,8,computer.monitor()?0xfff4f4f4:desktopColor(0xff15253a,0xfff4f4f4));
         }
         if(desktopMoved&&!desktopDragged.isEmpty()){
             PhoneButton.rounded(g,left+620,top+385,135,42,6,desktopHover(left+620,top+385,135,42)?0xffb6404d:theme.surface());
@@ -2415,7 +2425,7 @@ public final class PhoneScreen extends Screen {
         String owner=minecraft.player==null?"Пользователь":minecraft.player.getName().getString();desktopText(g,owner,sx+57,sy+346,140,8,desktopColor(0xff252525,0xfff4f4f4));
         if(desktopHover(sx+337,sy+334,30,29))PhoneButton.rounded(g,sx+337,sy+334,30,29,4,desktopColor(0x88ffffff,0x554f4f4f));
         desktopImage(g,"power",sx+345,sy+341,14);
-        if(laptopPower){g.nextStratum();PhoneButton.rounded(g,sx+231,sy+301,146,31,4,desktopColor(0xfff9fbff,0xff353535));desktopText(g,"Закрыть ноутбук",sx+237,sy+312,134,8,desktopColor(0xff202020,0xfff2f2f2));}
+        if(laptopPower){g.nextStratum();PhoneButton.rounded(g,sx+231,sy+301,146,31,4,desktopColor(0xfff9fbff,0xff353535));desktopText(g,closeComputerLabel(),sx+237,sy+312,134,8,desktopColor(0xff202020,0xfff2f2f2));}
     }
     private void desktopTaskbar(GuiGraphics g){
         g.fill(left,top+ph,left+pw,top+ph+28,desktopColor(0xffe4edf8,0xff202020));g.fill(left,top+ph,left+pw,top+ph+1,desktopColor(0xfff9fbff,0xff353535));
@@ -2472,9 +2482,10 @@ public final class PhoneScreen extends Screen {
         if(laptop){
             g.nextStratum();
             int ax=left,ay=top,aw=pw,ah=ph;desktopBounds();
-            g.fill(left-7,top-7,left+pw+7,top,hardware!=null?casing():0xff202833);
-            g.fill(left-7,top,left,top+ph+35,hardware!=null?casing():0xff202833);g.fill(left+pw,top,left+pw+7,top+ph+35,hardware!=null?casing():0xff202833);
-            g.fill(left-7,top+ph+28,left+pw+7,top+ph+35,hardware!=null?casing():0xff202833);
+            int bezel=hardware!=null||computer==KsepsMonitors.OLD_MONITOR?casing():0xff202833;
+            g.fill(left-7,top-7,left+pw+7,top,bezel);
+            g.fill(left-7,top,left,top+ph+35,bezel);g.fill(left+pw,top,left+pw+7,top+ph+35,bezel);
+            g.fill(left-7,top+ph+28,left+pw+7,top+ph+35,bezel);
             desktopTaskbar(g);left=ax;top=ay;pw=aw;ph=ah;
             if(!app.equals("home")){
                 PhoneButton.rounded(g,left,top,pw,28,6,desktopColor(0xfff3f3f3,0xff202020));g.fill(left,top+14,left+pw,top+28,desktopColor(0xfff3f3f3,0xff202020));

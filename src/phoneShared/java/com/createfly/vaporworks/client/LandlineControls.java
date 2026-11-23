@@ -8,6 +8,7 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.decoration.ItemFrame;
@@ -24,6 +25,19 @@ abstract class LandlineControls extends Screen {
     private static final int PAGE_SIZE = 5;
     private static final int MAX_DIGITS = 9;
 
+    public enum Kind {
+        KEYPAD("Стационарный телефон"), ROTARY("Старый телефон"), ANTIQUE("Антикварный телефон");
+
+        final String label;
+
+        Kind(String label) {
+            this.label = label;
+        }
+    }
+
+    protected final Kind kind;
+    private final RotaryDial dial = new RotaryDial();
+
     private record Contact(String account, String name) {}
 
     private final ItemFrame frame;
@@ -38,15 +52,26 @@ abstract class LandlineControls extends Screen {
     private final List<AbstractButton> directoryKeys = new ArrayList<>();
     private AbstractButton call, hangup, previous, next;
 
-    protected LandlineControls(ItemFrame frame) {
-        super(Component.literal("Стационарный телефон"));
+    protected LandlineControls(Kind kind, ItemFrame frame) {
+        super(Component.literal(kind.label));
+        this.kind = kind;
         this.frame = frame;
     }
 
     public static boolean recognizes(ItemStack stack) {
-        if (!stack.is(Items.IRON_INGOT)) return false;
+        return kind(stack) != null;
+    }
+
+    public static Kind kind(ItemStack stack) {
+        if (!stack.is(Items.IRON_INGOT)) return null;
         var name = stack.get(DataComponents.CUSTOM_NAME);
-        return name != null && (name.getString().equals("Phone") || name.getString().equals("Телефон"));
+        if (name == null) return null;
+        return switch (name.getString()) {
+            case "Phone", "Телефон" -> Kind.KEYPAD;
+            case "Old Phone", "Старый телефон" -> Kind.ROTARY;
+            case "Antique Phone", "Антикварный телефон" -> Kind.ANTIQUE;
+            default -> null;
+        };
     }
 
     @Override
@@ -55,14 +80,19 @@ abstract class LandlineControls extends Screen {
         top = (height - HEIGHT) / 2;
         dialKeys.clear();
         directoryKeys.clear();
-        for (int index = 0; index < 9; index++) {
-            char digit = (char) ('1' + index);
-            dialKeys.add(key(String.valueOf(digit), 59 + index % 3 * 32, 67 + index / 3 * 22, 28, 18,
-                    0xffd5d0bd, () -> append(digit)));
+        if (kind == Kind.KEYPAD) {
+            for (int index = 0; index < 9; index++) {
+                char digit = (char) ('1' + index);
+                dialKeys.add(key(String.valueOf(digit), 59 + index % 3 * 32, 67 + index / 3 * 22, 28, 18,
+                        0xffd5d0bd, () -> append(digit)));
+            }
+            dialKeys.add(key("Сбр", 59, 133, 28, 18, 0xffd5d0bd, () -> setDigits("")));
+            dialKeys.add(key("0", 91, 133, 28, 18, 0xffd5d0bd, () -> append('0')));
+            dialKeys.add(key("←", 123, 133, 28, 18, 0xffd5d0bd, this::backspace));
+        } else {
+            dialKeys.add(key("Сбр", 53, 135, 24, 16, 0xffd5d0bd, () -> setDigits("")));
+            dialKeys.add(key("←", 149, 135, 24, 16, 0xffd5d0bd, this::backspace));
         }
-        dialKeys.add(key("Сбр", 59, 133, 28, 18, 0xffd5d0bd, () -> setDigits("")));
-        dialKeys.add(key("0", 91, 133, 28, 18, 0xffd5d0bd, () -> append('0')));
-        dialKeys.add(key("←", 123, 133, 28, 18, 0xffd5d0bd, this::backspace));
         call = key("Вызов", 51, 157, 59, 18, 0xff93ad87, this::call);
         hangup = key("Отбой", 114, 157, 59, 18, 0xffba9389, this::hangup);
         for (int i = 0; i < PAGE_SIZE; i++) {
@@ -82,9 +112,9 @@ abstract class LandlineControls extends Screen {
 
     private boolean available() {
         if (minecraft.player == null || !minecraft.player.isAlive()) return false;
-        if (frame == null) return recognizes(minecraft.player.getMainHandItem()) || recognizes(minecraft.player.getOffhandItem());
+        if (frame == null) return kind(minecraft.player.getMainHandItem()) == kind || kind(minecraft.player.getOffhandItem()) == kind;
         return frame.level() == minecraft.level && frame.isAlive()
-                && frame.distanceToSqr(minecraft.player) <= 36 && recognizes(frame.getItem());
+                && frame.distanceToSqr(minecraft.player) <= 36 && kind(frame.getItem()) == kind;
     }
 
     @Override
@@ -93,6 +123,8 @@ abstract class LandlineControls extends Screen {
             onClose();
             return;
         }
+        char digit = dial.finish(dialTime());
+        if (digit != 0) append(digit);
         updateControls();
     }
 
@@ -133,8 +165,10 @@ abstract class LandlineControls extends Screen {
         }
         previousPhase = phase;
         boolean idle = idle();
-        for (var key : dialKeys) key.active = idle;
-        call.active = phase.equals("incoming") || (idle && !digits.isEmpty());
+        if (!idle) dial.cancel();
+        boolean canDial = idle && !dial.busy();
+        for (var key : dialKeys) key.active = canDial;
+        call.active = phase.equals("incoming") || (canDial && !digits.isEmpty());
         call.setMessage(Component.literal(phase.equals("incoming") ? "Ответить" : "Вызов"));
         hangup.active = !idle;
         page = Math.min(page, pages() - 1);
@@ -142,7 +176,7 @@ abstract class LandlineControls extends Screen {
             int index = page * PAGE_SIZE + row;
             var key = directoryKeys.get(row);
             key.visible = index < contacts.size();
-            key.active = idle;
+            key.active = canDial;
             if (key.visible) {
                 Contact contact = contacts.get(index);
                 key.setMessage(Component.literal(extension(contact) + "  " + contact.name()));
@@ -174,7 +208,7 @@ abstract class LandlineControls extends Screen {
     }
 
     private void setDigits(String value) {
-        if (!idle()) return;
+        if (!idle() || dial.busy()) return;
         digits = value;
         feedback = "";
         updateControls();
@@ -192,7 +226,7 @@ abstract class LandlineControls extends Screen {
     }
 
     private void call() {
-        if (!available()) return;
+        if (!available() || dial.busy()) return;
         var phase = PhoneClient.comms.state.phase();
         if (phase.equals("incoming")) {
             VoiceBridgeCalls.accept();
@@ -245,6 +279,42 @@ abstract class LandlineControls extends Screen {
         if (!contacts.isEmpty()) return "";
         if (RelayClient.endpoint.isEmpty()) return "Подключите MAX";
         return "Нет контактов";
+    }
+
+    protected double dialRotation() {
+        return dial.angle(dialTime());
+    }
+
+    private static long dialTime() {
+        return System.nanoTime() / 1_000_000;
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (kind != Kind.KEYPAD && idle() && event.button() == InputConstants.MOUSE_BUTTON_LEFT
+                && dial.press(event.x() - left, event.y() - top)) {
+            updateControls();
+            return true;
+        }
+        return super.mouseClicked(event, doubleClick);
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+        if (dial.dragging() && event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
+            dial.drag(event.x() - left, event.y() - top);
+            return true;
+        }
+        return super.mouseDragged(event, dx, dy);
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (dial.dragging() && event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
+            dial.release(event.x() - left, event.y() - top, dialTime());
+            return true;
+        }
+        return super.mouseReleased(event);
     }
 
     @Override

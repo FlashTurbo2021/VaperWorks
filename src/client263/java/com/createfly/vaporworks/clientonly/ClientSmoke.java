@@ -38,16 +38,20 @@ public final class ClientSmoke {
         if(mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit&&hit.getEntity() instanceof net.minecraft.world.entity.decoration.ItemFrame frame){
             // Empty/other frames and Shift+click must reach vanilla insertion/rotation.
             if(mc.player.isShiftKeyDown())return false;
-            if(LandlineScreen.recognizes(frame.getItem())){
-                mc.gui.setScreen(new LandlineScreen(frame));
+            var landline=LandlineScreen.kind(frame.getItem());
+            if(landline!=null){
+                mc.gui.setScreen(new LandlineScreen(landline,frame));
                 return true;
             }
-            if(!LaptopDevices.isLaptop(frame.getItem()))return false;
-            var screen=new com.createfly.vaporworks.client.PhoneScreen(com.createfly.vaporworks.client.PhoneClient.snapshot(),LaptopDevices.profile(frame.getItem()));screen.attachLaptopFrame(frame.getUUID());mc.gui.setScreen(screen);return true;}
+            var profile=KsepsMonitors.profile(frame.getItem());
+            if(profile==null)profile=LaptopDevices.profile(frame.getItem());
+            if(profile==null)return false;
+            var screen=new com.createfly.vaporworks.client.PhoneScreen(com.createfly.vaporworks.client.PhoneClient.snapshot(),profile);screen.attachLaptopFrame(frame.getUUID());mc.gui.setScreen(screen);return true;}
         for(InteractionHand hand:InteractionHand.values()){
             var heldStack=mc.player.getItemInHand(hand);
-            if(LandlineScreen.recognizes(heldStack)){
-                mc.gui.setScreen(new LandlineScreen(null));
+            var landline=LandlineScreen.kind(heldStack);
+            if(landline!=null){
+                mc.gui.setScreen(new LandlineScreen(landline,null));
                 return true;
             }
             if(LaptopDevices.isLaptop(heldStack)){com.createfly.vaporworks.client.PhoneClient.openComputer(heldStack);return true;}
