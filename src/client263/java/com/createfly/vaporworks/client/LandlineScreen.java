@@ -61,7 +61,13 @@ public final class LandlineScreen extends LandlineControls {
         label(g, heading, 51, 11, ink);
         label(g, "ДОБАВОЧНЫЕ", 193, 20, ink);
         label(g, font.plainSubstrByWidth(displayNumber(), 109), 57, 33, 0xff263321);
-        label(g, font.plainSubstrByWidth(displayStatus(), 109), 57, 46, 0xff364730);
+        String status = displayStatus();
+        float statusScale = Math.min(1f, 109f / Math.max(1, font.width(status)));
+        g.pose().pushMatrix();
+        g.pose().translate(left + 57, top + 46 + 4 * (1 - statusScale));
+        g.pose().scale(statusScale, statusScale);
+        g.text(font, status, 0, 0, 0xff364730, false);
+        g.pose().popMatrix();
         label(g, directoryStatus(), 197, 51, rotary ? 0xff191c1b : 0xff494331);
         String page = directoryPage();
         label(g, page, 239 - font.width(page) / 2, 162, ink);

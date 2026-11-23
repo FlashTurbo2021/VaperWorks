@@ -266,7 +266,7 @@ abstract class LandlineControls extends Screen {
             default -> {
                 if (!feedback.isEmpty()) yield feedback;
                 Contact contact = dialedContact();
-                yield contact != null ? contact.name() : "Наберите номер";
+                yield contact != null ? contact.name() : "Наберите добавочный";
             }
         };
     }

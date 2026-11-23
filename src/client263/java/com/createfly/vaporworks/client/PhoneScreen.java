@@ -927,7 +927,12 @@ public final class PhoneScreen extends Screen {
     private float rotationFrom,rotationTo;
     private long rotationAt;
     private float phoneAngle(){if(laptop)return 0;float t=Math.clamp((System.currentTimeMillis()-rotationAt)/420f,0,1);t=t*t*(3-2*t);return rotationFrom+(rotationTo-rotationFrom)*t;}
-    private float phoneScale(){if(laptop)return Math.min((width-32-(hardware==null?0:2*(foldButtonWidth()+10)))/780f,(height-32)/(hardware==null?520f:laptopExpanded()?990f:590f));double a=phoneAngle(),c=Math.abs(Math.cos(a)),sn=Math.abs(Math.sin(a));
+    private boolean squareMonitor(){return computer==KsepsMonitors.OLD_MONITOR;}
+    private int desktopHeight(){return squareMonitor()?760-28:440;}
+    private int desktopCenterY(){return desktopHeight()/2+(squareMonitor()?14:0);}
+    private float phoneScale(){
+        if(squareMonitor())return (Math.min(width,height)-32)/780f;
+        if(laptop)return Math.min((width-32-(hardware==null?0:2*(foldButtonWidth()+10)))/780f,(height-32)/(hardware==null?520f:laptopExpanded()?990f:590f));double a=phoneAngle(),c=Math.abs(Math.cos(a)),sn=Math.abs(Math.sin(a));
         if(foldable!=null){
             float bodyWidth=foldable.openWidth+12;
             float bodyHeight=PhoneFold.DISPLAY_HEIGHT+12;
@@ -938,7 +943,7 @@ public final class PhoneScreen extends Screen {
         float fit=(float)Math.min((width-24)/(252*c+456*sn),(height-24)/(456*c+252*sn));float t=Math.clamp((float)(a/(Math.PI/2)),0,1);return Math.min(1,fit)*(1-t)+fit*t;}
     private float contentAngle(){return phoneAngle()-(landscape?(float)Math.PI/2:0);}
     private double localX(double x,double y){if(doomFullscreen&&app.equals("doom"))return x;double a=contentAngle(),dx=(x-width/2.0)/phoneScale(),dy=(y-height/2.0)/phoneScale()+hardwareOffset();return (laptop?desktopLeft()+380:left+pw/2.0)+dx*Math.cos(a)+dy*Math.sin(a);}
-    private double localY(double x,double y){if(doomFullscreen&&app.equals("doom"))return y;double a=contentAngle(),dx=(x-width/2.0)/phoneScale(),dy=(y-height/2.0)/phoneScale()+hardwareOffset();return (laptop?desktopTop()+220:top+ph/2.0)-dx*Math.sin(a)+dy*Math.cos(a);}
+    private double localY(double x,double y){if(doomFullscreen&&app.equals("doom"))return y;double a=contentAngle(),dx=(x-width/2.0)/phoneScale(),dy=(y-height/2.0)/phoneScale()+hardwareOffset();return (laptop?desktopTop()+desktopCenterY():top+ph/2.0)-dx*Math.sin(a)+dy*Math.cos(a);}
     private int webTop(){return 67;}
     private int webHeight(){return ph-webTop()-18;}
     private EditBox input,red,green,blue,discName,discUrl,wallpaperPath,groupName;
@@ -1049,9 +1054,9 @@ public final class PhoneScreen extends Screen {
     public PhoneScreen(PhoneData.Snapshot data,LaptopDevices.Profile profile){super(PhoneTheme.label(profile==null?"Samsung":profile.label()));this.data=data;UpdateFeed.check(updateTarget,authorEdition,false);this.computer=profile;this.laptop=profile!=null;this.hardware=profile!=null&&!profile.tablet()&&!profile.monitor()?new LaptopHardware(this):null;this.theme=laptop?PhoneTheme.loadComputer(profile):PhoneTheme.load();if(laptop)locked=false;}
     public String computerId(){return computer==null?"":computer.id();}
     private int desktopLeft(){return left-(760-pw)/2-(windowsDesktop()&&laptopRestored&&!app.equals("home")?windowX:0);}
-    private int desktopTop(){return top-(440-ph)/2-(windowsDesktop()&&laptopRestored&&!app.equals("home")?windowY:0);}
+    private int desktopTop(){return top-(desktopHeight()-ph)/2-(windowsDesktop()&&laptopRestored&&!app.equals("home")?windowY:0);}
     private double screenX(double x){return width/2d+(x-380)*phoneScale();}
-    private double screenY(double y){return height/2d+(y-220-hardwareOffset())*phoneScale();}
+    private double screenY(double y){return height/2d+(y-desktopCenterY()-hardwareOffset())*phoneScale();}
     void hardwareClick(double x,double y,int button){var e=new net.minecraft.client.input.MouseButtonEvent(screenX(x),screenY(y),new net.minecraft.client.input.MouseButtonInfo(button==0?InputConstants.MOUSE_BUTTON_LEFT:InputConstants.MOUSE_BUTTON_RIGHT,0));mouseClicked(e,false);mouseReleased(e);}
     void hardwareMove(double x,double y){mouseMoved(screenX(x),screenY(y));}
     void hardwareScroll(double x,double y,double horizontal,double vertical){mouseScrolled(screenX(x),screenY(y),horizontal,vertical);}
@@ -1137,7 +1142,7 @@ public final class PhoneScreen extends Screen {
         boolean nextLandscape = movingFlip ? landscape
             : !lockVisible()&&comms.phase().equals("idle")&&canRotate()&&requestedLandscape;
         if(nextLandscape!=landscape){rotationFrom=phoneAngle();rotationTo=nextLandscape?(float)Math.PI/2:0;rotationAt=System.currentTimeMillis();landscape=nextLandscape;}
-        ph=windowsDesktop()&&laptopRestored&&!app.equals("home")?360:landscape?236:440;pw=laptop?(windowsDesktop()&&laptopRestored&&!app.equals("home")?640:760):landscape?440:236;
+        ph=windowsDesktop()&&laptopRestored&&!app.equals("home")?360:laptop?desktopHeight():landscape?236:440;pw=laptop?(windowsDesktop()&&laptopRestored&&!app.equals("home")?640:760):landscape?440:236;
         // Reserve enough space for the rotating corners, in either orientation.
         uiScale=laptop?phoneScale():Math.min(1f,Math.min((height-12)/440f,(width-12)/236f));
         if(foldable!=null&&!landscape){
@@ -1805,7 +1810,7 @@ public final class PhoneScreen extends Screen {
             PhoneButton.rounded(g,xx,yy,w,30,7,hingeButtonHit(mx,my)?0xff465268:0xff252a32);
             PhoneTypography.centered(g,font,handsetUnfolded?"Сложить":"Разложить",xx+w/2,yy+10,10,w-6,0xfff0f3f7);
         }
-        g.pose().pushMatrix();g.pose().translate(width/2f,height/2f-hardwareOffset()*phoneScale());g.pose().scale(phoneScale(),phoneScale());g.pose().rotate(contentAngle());g.pose().translate(laptop?-desktopLeft()-380:-left-pw/2f,laptop?-desktopTop()-220:-top-ph/2f);
+        g.pose().pushMatrix();g.pose().translate(width/2f,height/2f-hardwareOffset()*phoneScale());g.pose().scale(phoneScale(),phoneScale());g.pose().rotate(contentAngle());g.pose().translate(laptop?-desktopLeft()-380:-left-pw/2f,laptop?-desktopTop()-desktopCenterY():-top-ph/2f);
         float enter=opening(),exit=closingAt==0?0:PhoneLock.ease((System.currentTimeMillis()-closingAt)/(double)closeDuration());
         float shellScale=hardware!=null||foldable==PhoneFold.FLIP?1:1-.075f*(1-enter);
         float retract=exit;
@@ -2321,7 +2326,7 @@ public final class PhoneScreen extends Screen {
     private boolean desktopDrop(double x,double y){
         if(desktopDragged.isEmpty())return false;String id=desktopDragged;desktopDragged="";
         if(!desktopMoved){desktopLaunch(id);return true;}
-        if(x>=left+620&&x<left+pw&&y>=top+385&&y<top+ph){theme.desktopSlots.remove(id);}
+        if(x>=left+620&&x<left+pw&&y>=top+ph-55&&y<top+ph){theme.desktopSlots.remove(id);}
         else if(x>=left&&x<left+pw&&y>=top&&y<top+ph){
             int slot=Math.clamp((int)((x-left-5)/64),0,10)*5+Math.clamp((int)((y-top-9)/68),0,4);
             Integer old=theme.desktopSlots.get(id);String occupied=null;for(var entry:theme.desktopSlots.entrySet())if(!entry.getKey().equals(id)&&entry.getValue()==slot){occupied=entry.getKey();break;}
@@ -2335,7 +2340,7 @@ public final class PhoneScreen extends Screen {
     private List<String> desktopEntries(){return !laptopSearch.isBlank()?desktopApps().stream().filter(id->appTitle(id).toLowerCase(Locale.ROOT).contains(laptopSearch.toLowerCase(Locale.ROOT))).toList():laptopAllApps?desktopApps():Arrays.stream(DESKTOP_PINNED).filter(id->!id.equals("doom")||theme.installed.contains("doom")).toList();}
     private String desktopTitle(){if(app.equals("discwrite"))return "Добавление трека";if(app.equals("groupinfo"))return "Участники";if(app.equals("settings"))return "Параметры";if(app.equals("home"))return "Рабочий стол";if(CORE_IDS.contains(app)||DOWNLOADS.contains(app))return appTitle(app);return "VaperWorks · "+app;}
     private void desktopLaunch(String id){laptopStart=false;laptopPower=false;laptopSearch="";laptopLastApp=id;launchApp(id);}
-    private void desktopBounds(){int x=desktopLeft(),y=desktopTop();left=x;top=y;pw=760;ph=440;}
+    private void desktopBounds(){int x=desktopLeft(),y=desktopTop();left=x;top=y;pw=760;ph=desktopHeight();}
     private void desktopBackdrop(GuiGraphicsExtractor g){int a=left,b=top,c=pw,d=ph;desktopBounds();desktopRender(g);left=a;top=b;pw=c;ph=d;}
     private int desktopTaskX(){return left+pw/2-135;}
     private int desktopMenuX(){return left+(pw-390)/2;}
@@ -2395,8 +2400,9 @@ public final class PhoneScreen extends Screen {
             desktopIcon(g,id,x+16,y+3,28);desktopText(g,appTitle(id),x+1,y+39,58,8,computer.monitor()?0xfff4f4f4:desktopColor(0xff15253a,0xfff4f4f4));
         }
         if(desktopMoved&&!desktopDragged.isEmpty()){
-            PhoneButton.rounded(g,left+620,top+385,135,42,6,desktopHover(left+620,top+385,135,42)?0xffb6404d:theme.surface());
-            desktopText(g,"Удалить ярлык",left+625,top+400,125,10,theme.text());
+            int removeY=top+ph-55;
+            PhoneButton.rounded(g,left+620,removeY,135,42,6,desktopHover(left+620,removeY,135,42)?0xffb6404d:theme.surface());
+            desktopText(g,"Удалить ярлык",left+625,removeY+15,125,10,theme.text());
             desktopIcon(g,desktopDragged,(int)desktopDragX-14,(int)desktopDragY-14,28);
         }
         if(!laptopStart)return;
