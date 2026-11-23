@@ -1,0 +1,102 @@
+[
+  {
+    "id": "laptop",
+    "label": "Ноутбук",
+    "aliases": [
+      "Ноутбук",
+      "Laptop"
+    ]
+  },
+  {
+    "id": "old_laptop",
+    "label": "Старый ноутбук",
+    "aliases": [
+      "Старый ноутбук",
+      "Old Laptop"
+    ]
+  },
+  {
+    "id": "tablet_series1_windows",
+    "label": "Планшет 1 · Windows",
+    "aliases": [
+      "Планшет 1 · Windows",
+      "Series1 Windows Tablet",
+      "Планшет Windows",
+      "Windows Tablet"
+    ]
+  },
+  {
+    "id": "tablet_series1_android",
+    "label": "Планшет 1 · Android",
+    "aliases": [
+      "Планшет 1 · Android",
+      "Series1 Android Tablet",
+      "Планшет",
+      "Tablet"
+    ]
+  },
+  {
+    "id": "tablet_series2_windows",
+    "label": "Планшет 2 · Windows",
+    "aliases": [
+      "Планшет 2 · Windows",
+      "Series2 Windows Tablet"
+    ]
+  },
+  {
+    "id": "tablet_series2_android",
+    "label": "Планшет 2 · Android",
+    "aliases": [
+      "Планшет 2 · Android",
+      "Series2 Android Tablet"
+    ]
+  },
+  {
+    "id": "tablet_series3_windows",
+    "label": "Планшет 3 · Windows",
+    "aliases": [
+      "Планшет 3 · Windows",
+      "Series3 Windows Tablet"
+    ]
+  },
+  {
+    "id": "tablet_series3_android",
+    "label": "Планшет 3 · Android",
+    "aliases": [
+      "Планшет 3 · Android",
+      "Series3 Android Tablet"
+    ]
+  },
+  {
+    "id": "tablet_series4_windows",
+    "label": "Планшет 4 · Windows",
+    "aliases": [
+      "Планшет 4 · Windows",
+      "Series4 Windows Tablet"
+    ]
+  },
+  {
+    "id": "tablet_series4_android",
+    "label": "Планшет 4 · Android",
+    "aliases": [
+      "Планшет 4 · Android",
+      "Series4 Android Tablet"
+    ]
+  },
+  {
+    "id": "tablet_series5_windows",
+    "label": "Планшет 5 · Windows",
+    "aliases": [
+      "Планшет 5 · Windows",
+      "Series5 Windows Tablet"
+    ]
+  },
+  {
+    "id": "tablet_series5_android",
+    "label": "Планшет 5 · Android",
+    "aliases": [
+      "Планшет 5 · Android",
+      "Series5 Android Tablet"
+    ]
+  }
+]

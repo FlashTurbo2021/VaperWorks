@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "vaporworks:vessel_ash",
+    "vaporworks:vessel_ash"
+  ],
+  "result": {
+    "id": "minecraft:bone_meal",
+    "count": 1
+  }
+}

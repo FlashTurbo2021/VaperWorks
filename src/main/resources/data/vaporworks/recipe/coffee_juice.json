@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "minecraft:water_bucket",
+    "minecraft:cocoa_beans"
+  ],
+  "result": {
+    "id": "vaporworks:coffee_juice",
+    "count": 4
+  }
+}

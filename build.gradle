@@ -1,0 +1,218 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version '1.17.21'
+}
+group = 'com.createfly.vaporworks'
+version = '2.2.26-client+mc1.21.11'
+base { archivesName = 'vaporworks' }
+layout.buildDirectory = layout.projectDirectory.dir('build/client-1.21.11')
+loom {
+    splitEnvironmentSourceSets()
+    mods { vaporworks { sourceSet sourceSets.main; sourceSet sourceSets.client } }
+}
+repositories { mavenCentral(); maven { url = 'https://maven.fabricmc.net/' }; maven { url = 'https://api.modrinth.com/maven'; content { includeGroup 'maven.modrinth' } } }
+def voicechatCompile = providers.gradleProperty('voicechatJar').isPresent()
+    ? files(providers.gradleProperty('voicechatJar').get())
+    : 'maven.modrinth:simple-voice-chat:CN53keBo'
+sourceSets {
+    main { java.setSrcDirs([]); resources.setSrcDirs([]) }
+    client {
+        java.setSrcDirs(['src/client12111/java', 'src/phoneShared/java'])
+        resources.setSrcDirs(['src/client12111/resources', 'src/clientOnly/resources', 'src/main/resources', 'src/client/resources'])
+        resources.exclude 'assets.zip', 'fabric.mod.json', 'vaporworks.client.mixins.json', 'data/**', 'doom/**'
+    }
+    clientOnlyTest {
+        java.setSrcDirs(['src/client12111Test/java'])
+        compileClasspath += sourceSets.client.output + sourceSets.client.compileClasspath
+        runtimeClasspath += sourceSets.client.output + sourceSets.client.runtimeClasspath
+    }
+}
+// Metadata comes only from the client-only source tree. Legacy source stays as a reference.
+tasks.named('processClientResources') {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    exclude 'fabric.mod.json'
+    doLast {
+        copy { from 'src/client12111/resources/fabric.mod.json'; into destinationDir; expand version: project.version }
+    }
+}
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    mappings loom.officialMojangMappings()
+    modClientCompileOnly voicechatCompile
+    if (providers.gradleProperty('withVoicechat').isPresent()) modClientRuntimeOnly voicechatCompile
+}
+tasks.withType(JavaCompile).configureEach { options.release = 21 }
+java { sourceCompatibility = JavaVersion.VERSION_21; targetCompatibility = JavaVersion.VERSION_21; withSourcesJar() }
+tasks.named('sourcesJar') { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }
+tasks.register('checkClientOnly', JavaExec) {
+    dependsOn clientOnlyTestClasses
+    classpath = sourceSets.clientOnlyTest.runtimeClasspath
+    mainClass = 'com.createfly.vaporworks.clientonly.ClientOnlyTest'
+}
+tasks.named('check') { dependsOn 'checkClientOnly' }
+
+// Opt-in fixture mod. Its classes/resources are never included in the release jar.
+tasks.register('prepareClientOnlyGameCheck', Copy) {
+    dependsOn clientOnlyTestClasses
+    from sourceSets.clientOnlyTest.output
+    into layout.buildDirectory.dir('verification-mod')
+    inputs.property('browserGameCheck', providers.gradleProperty('browserGameCheck').isPresent())
+    inputs.property('musicGameCheck', providers.gradleProperty('musicGameCheck').isPresent())
+    inputs.property('callGameCheck', providers.gradleProperty('callGameCheck').isPresent())
+    inputs.property('laptopGameCheck', providers.gradleProperty('laptopGameCheck').isPresent())
+    inputs.property('phoneGameCheck', providers.gradleProperty('phoneGameCheck').isPresent())
+    doLast {
+        file(layout.buildDirectory.file('verification-mod/verification.mixins.json')).text = '''{"required":true,"package":"com.createfly.vaporworks.verification.mixin","compatibilityLevel":"JAVA_21","client":["GameCaptureMixin"],"injectors":{"defaultRequire":1}}'''
+        file(layout.buildDirectory.file('verification-mod/fabric.mod.json')).text = '''{"schemaVersion":1,"id":"vaporworks_client_verification","version":"1","environment":"client","entrypoints":{"client":["com.createfly.vaporworks.clientonly.GameVerification"]},"mixins":["verification.mixins.json"]}'''.replace('com.createfly.vaporworks.clientonly.GameVerification', providers.gradleProperty('laptopGameCheck').isPresent() ? 'com.createfly.vaporworks.clientonly.LaptopVerification' : providers.gradleProperty('browserGameCheck').isPresent() ? 'com.createfly.vaporworks.clientonly.BrowserVerification' : providers.gradleProperty('musicGameCheck').isPresent() ? 'com.createfly.vaporworks.clientonly.MusicVerification' : providers.gradleProperty('callGameCheck').isPresent() ? 'com.createfly.vaporworks.clientonly.CallVerification' : providers.gradleProperty('phoneGameCheck').isPresent() ? 'com.createfly.vaporworks.clientonly.PhoneVerification' : 'com.createfly.vaporworks.clientonly.GameVerification')
+    }
+}
+if (providers.gradleProperty('clientOnlyGameCheck').isPresent()) {
+    loom.runs.client {
+        runDir 'build/client-1.21.11/run-test'
+        vmArg '-Dfabric.addMods=' + layout.buildDirectory.file('verification/verification-dev.jar').get().asFile.absolutePath
+        vmArg '-Dvaporworks.verify=true'
+        programArg '--username'
+        programArg 'VaporTest'
+        programArg '--width'
+        programArg '1280'
+        programArg '--height'
+        programArg '800'
+    }
+    tasks.named('runClient') { dependsOn 'prepareClientOnlyGameCheck' }
+}
+// Minecraft 1.21.11 runs on Java 21; keep the game JVM independent of Gradle's JVM.
+tasks.withType(JavaExec).configureEach {
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.register('verificationJar', Jar) {
+    dependsOn 'prepareClientOnlyGameCheck'
+    from layout.buildDirectory.dir('verification-mod')
+    archiveFileName = 'verification-dev.jar'
+    destinationDirectory = layout.buildDirectory.dir('verification')
+}
+if (providers.gradleProperty('clientOnlyGameCheck').isPresent()) {
+    tasks.named('runClient') { dependsOn 'verificationJar' }
+}
+tasks.register('remapVerification', net.fabricmc.loom.task.RemapJarTask) {
+    dependsOn 'verificationJar'
+    inputFile = tasks.named('verificationJar', Jar).flatMap { it.archiveFile }
+    archiveFileName = 'verification.jar'
+    destinationDirectory = layout.buildDirectory.dir('verification')
+    addNestedDependencies = false
+}
+tasks.register('verifyProduction', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    doNotTrackState('Runs a game with live browser profile sockets and process-managed state')
+    dependsOn 'remapJar', 'remapVerification'
+    if (providers.gradleProperty('verificationVaporworksJar').isPresent()) mods.setFrom(files(providers.gradleProperty('verificationVaporworksJar').get()))
+    else mods.from(tasks.named('remapJar').flatMap { it.archiveFile })
+    mods.from(tasks.named('remapVerification').flatMap { it.archiveFile })
+    mods.from(configurations.modImplementation)
+    if (providers.gradleProperty('rendererJar').isPresent()) mods.from(files(providers.gradleProperty('rendererJar').get()))
+    if (providers.gradleProperty('verificationMods').isPresent()) mods.from(fileTree(providers.gradleProperty('verificationMods').get()) { include '*.jar' })
+    if (providers.gradleProperty('withVoicechat').isPresent()) mods.from(configurations.detachedConfiguration(dependencies.create(voicechatCompile)))
+    runDir = layout.buildDirectory.dir('run-' + providers.gradleProperty('renderer').orElse('vanilla').get())
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(providers.gradleProperty('verificationJava').orElse('21').get().toInteger()) }
+    programArgs.addAll('--username',providers.gradleProperty('verificationName').orElse('VaporTest').get(),'--width','1280','--height','800')
+    jvmArgs.addAll('-Xmx' + providers.gradleProperty('verificationHeap').orElse('2G').get(),'-Dfabric.debug.verbose=true','-Djava.awt.headless=true')
+    if (providers.gradleProperty('callGameCheck').isPresent()) jvmArgs.add('-Dvaporworks.verify.call=' + providers.gradleProperty('verificationName').get())
+    if (providers.gradleProperty('callServer').isPresent()) jvmArgs.add('-Dvaporworks.verify.callServer=' + providers.gradleProperty('callServer').get())
+    if (providers.gradleProperty('legacyCallGameCheck').isPresent()) jvmArgs.add('-Dvaporworks.verify.legacyCalls=true')
+    if (providers.gradleProperty('snusGameCheck').isPresent()) jvmArgs.add('-Dvaporworks.verify.snusOnly=true')
+    if (providers.gradleProperty('swapchainRegression').isPresent()) jvmArgs.add('-Dvaporworks.verify.swapchain=true')
+    if (providers.gradleProperty('verificationResourcePack').isPresent()) jvmArgs.add('-Dvaporworks.verify.resourcePack=' + providers.gradleProperty('verificationResourcePack').get())
+    doLast {
+        def outcome = runDir.get().file('verification.txt').asFile
+        if (!outcome.exists() || !outcome.text.startsWith('PASS:')) throw new GradleException('Client verification failed: ' + (outcome.exists() ? outcome.text : 'no result file'))
+    }
+}
+
+// GPL Doom stays in its own process; include complete corresponding sources.
+tasks.register('compilePhoneDoom', JavaCompile) {
+    source fileTree('vaporworks/third_party/doom/src') { include '**/*.java' }
+    classpath = sourceSets.client.compileClasspath
+    destinationDirectory = layout.buildDirectory.dir('doom/classes')
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+tasks.register('phoneDoomJar', Jar) {
+    dependsOn 'compilePhoneDoom'
+    archiveFileName = 'runtime.jar'
+    destinationDirectory = layout.buildDirectory.dir('doom/resources/doom')
+    from layout.buildDirectory.dir('doom/classes')
+    manifest { attributes 'Main-Class': 'mochadoom.Engine' }
+}
+tasks.register('phoneDoomSources', Zip) {
+    archiveFileName = 'runtime-sources.zip'
+    destinationDirectory = layout.buildDirectory.dir('doom/resources/doom')
+    from('vaporworks/third_party/doom') { exclude '*.wad' }
+}
+tasks.named('processClientResources') {
+    dependsOn 'phoneDoomJar', 'phoneDoomSources'
+    from layout.buildDirectory.dir('doom/resources')
+    from('vaporworks/third_party/doom') { include '*.cfg', '*.TXT', '*license.txt', 'README.md'; into 'doom' }
+    exclude '**/*.wad', '**/*.WAD'
+    doFirst {
+        delete fileTree(layout.buildDirectory.dir('resources/client')) { include '**/*.wad', '**/*.WAD' }
+        delete fileTree(layout.buildDirectory.dir('doom/resources')) { include '**/*.wad', '**/*.WAD' }
+    }
+
+
+}
+
+// Chromium is isolated from Minecraft and renders CPU frames for either graphics backend.
+configurations { phoneBrowserRuntime }
+dependencies { phoneBrowserRuntime 'me.friwi:jcefmaven:146.0.10' }
+tasks.register('compilePhoneBrowser', JavaCompile) {
+    source fileTree('vaporworks/browser-runtime/src') { include '**/*.java' }
+    classpath = configurations.phoneBrowserRuntime
+    destinationDirectory = layout.buildDirectory.dir('browser/classes')
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+tasks.register('phoneBrowserJar', Jar) {
+    dependsOn 'compilePhoneBrowser'
+    archiveFileName = 'runtime.jar'
+    destinationDirectory = layout.buildDirectory.dir('browser/resources/browser')
+    from layout.buildDirectory.dir('browser/classes')
+}
+tasks.named('processClientResources') {
+    dependsOn 'phoneBrowserJar'
+    from layout.buildDirectory.dir('browser/resources')
+    from(configurations.phoneBrowserRuntime) { into 'browser/lib' }
+    from('vaporworks/browser-runtime/README.md') { into 'browser' }
+    doLast {
+        new File(destinationDir, 'browser/libraries.txt').text = configurations.phoneBrowserRuntime.files.collect { it.name }.join('\n')
+    }
+}
+
+
+tasks.register('checkOriginalPhoneGames', JavaExec) { dependsOn clientOnlyTestClasses; classpath=sourceSets.clientOnlyTest.runtimeClasspath; mainClass='com.createfly.vaporworks.PhoneGameTest' }
+tasks.register('checkOriginalPhoneCards', JavaExec) { dependsOn clientOnlyTestClasses; classpath=sourceSets.clientOnlyTest.runtimeClasspath; mainClass='com.createfly.vaporworks.PhoneCardGameTest' }
+tasks.named('check') { dependsOn 'checkOriginalPhoneGames','checkOriginalPhoneCards' }
+
+// Embedded Broken Bad state machine: dose, withdrawal, recovery by abstinence.
+tasks.register('compileBrokenBadStateTest', JavaCompile) {
+    source files('src/client12111/java/com/createfly/vaporworks/effects/VisualState.java', 'tests/brokenbad/VisualStateTest.java')
+    classpath = files()
+    destinationDirectory = layout.buildDirectory.dir('classes/brokenBadStateTest')
+}
+tasks.register('brokenBadStateTest', JavaExec) {
+    dependsOn 'compileBrokenBadStateTest'
+    classpath = files(layout.buildDirectory.dir('classes/brokenBadStateTest'))
+    mainClass = 'VisualStateTest'
+}
+tasks.named('check') { dependsOn 'brokenBadStateTest' }
+
+// Pure local-data import checks; no game or commercial data required.
+tasks.register('compileWadImportTest', JavaCompile) {
+    source files('src/client12111/java/com/createfly/vaporworks/client/WadFiles.java', 'tests/wad/com/createfly/vaporworks/client/WadFilesTest.java')
+    classpath = files()
+    destinationDirectory = layout.buildDirectory.dir('classes/wadImportTest')
+}
+tasks.register('checkWadImport', JavaExec) {
+    dependsOn 'compileWadImportTest'
+    classpath = files(layout.buildDirectory.dir('classes/wadImportTest'))
+    mainClass = 'com.createfly.vaporworks.client.WadFilesTest'
+}
+tasks.named('check') { dependsOn 'checkWadImport' }

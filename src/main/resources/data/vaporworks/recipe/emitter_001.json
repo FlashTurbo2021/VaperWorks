@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ECG",
+    "IRI",
+    "EPE"
+  ],
+  "key": {
+    "E": "minecraft:iron_ingot",
+    "C": "createaddition:capacitor",
+    "G": "minecraft:glass_pane",
+    "I": "minecraft:copper_ingot",
+    "R": "minecraft:redstone",
+    "P": "vaporworks:coil"
+  },
+  "result": {
+    "id": "vaporworks:emitter_001",
+    "count": 1
+  }
+}

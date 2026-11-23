@@ -1,0 +1,38 @@
+{
+  "required": true,
+  "package": "com.createfly.vaporworks.clientonly.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ItemModelMixin",
+    "UseMixin",
+    "AnvilMixin",
+    "FrameMixin",
+    "HoseVisibilityMixin",
+    "HandMixin",
+    "HoseProjectionMixin",
+    "PlayerPoseMixin",
+    "SmokingHeldItemMixin",
+    "BrewingStandMixin",
+    "SodiumSliceMixin",
+    "VulkanRegionMixin",
+    "VulkanTextureMixin",
+    "VisualTokenRenderMixin",
+    "VisualIntensityMixin",
+    "PhoneEditBoxAccessor",
+    "PhoneGuiAccessor",
+    "PhoneDoomMouseMixin",
+    "VulkanMainPassMixin",
+    "VulkanRendererMixin",
+    "VisualShaderMixin",
+    "ItemNameMixin",
+    "BoomboxStateMixin",
+    "BoomboxRendererMixin",
+    "BoomboxItemVisualMixin",
+    "BoomboxItemResolverMixin",
+    "CallPhoneDetectorMixin",
+    "FoxCallGroupMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,7 @@
+relay.YOUR-DOMAIN.example {
+    request_body {
+        max_size 64KB
+    }
+    reverse_proxy /api 127.0.0.1:8787
+    respond 404
+}

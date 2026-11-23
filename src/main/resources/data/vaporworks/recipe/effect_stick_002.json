@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "vaporworks:loose_tobacco",
+    "vaporworks:rolling_paper",
+    "minecraft:allium"
+  ],
+  "result": {
+    "id": "vaporworks:effect_stick_002",
+    "count": 1
+  }
+}

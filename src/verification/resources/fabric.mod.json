@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "vaporworks_gameplay_verification",
+  "version": "1.0.0",
+  "name": "Vaporworks gameplay verification (development only)",
+  "environment": "server",
+  "entrypoints": {
+    "main": ["com.createfly.vaporworks.GameplayVerification"]
+  },
+  "depends": {"vaporworks": "*", "fabric-api": "*"}
+}

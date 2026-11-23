@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "EGE",
+    "PCP",
+    "EIE"
+  ],
+  "key": {
+    "E": "minecraft:iron_ingot",
+    "G": "minecraft:glass_pane",
+    "P": "vaporworks:empty_pod",
+    "C": "createaddition:capacitor",
+    "I": "minecraft:copper_ingot"
+  },
+  "result": {
+    "id": "vaporworks:emitter_005",
+    "count": 1
+  }
+}

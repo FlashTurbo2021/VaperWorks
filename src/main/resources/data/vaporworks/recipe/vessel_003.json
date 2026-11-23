@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " B ",
+    " M ",
+    "GMG"
+  ],
+  "key": {
+    "B": "vaporworks:vessel_bowl",
+    "M": "minecraft:gold_ingot",
+    "G": "minecraft:glass"
+  },
+  "result": {
+    "id": "vaporworks:vessel_003",
+    "count": 1
+  }
+}

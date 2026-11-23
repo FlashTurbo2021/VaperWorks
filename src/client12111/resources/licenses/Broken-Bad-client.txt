@@ -1,0 +1,5 @@
+Embedded client implementation from /mnt/Downloads/Downloads/create-broken-bad/port12111 (4.1.0-client.7).
+Authors: jetpacker06; Create Fly community. License: MIT (original fabric.mod.json).
+Only the client port is embedded, without server recipes, registries or Create machinery.
+Existing vaporfx-client visual-state saves remain compatible.
+The four assets/vaporfx/textures/block/compat textures are CC0 from Create Fly: https://github.com/zurrtum/Create-Fly

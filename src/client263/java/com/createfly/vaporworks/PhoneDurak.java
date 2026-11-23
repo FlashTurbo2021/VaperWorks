@@ -1,0 +1,2 @@
+package com.createfly.vaporworks;
+public final class PhoneDurak {public record Room(String id,String name,int players){} public record State(java.util.List<Room> rooms,PhoneDurakGame.View game,String error){} }

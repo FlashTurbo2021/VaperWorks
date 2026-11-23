@@ -1,0 +1,2 @@
+package com.createfly.vaporworks;
+/** Local UI messages only: never registered as Minecraft network payloads. */ public final class PhonePayload {public record History(String target,java.util.List<PhoneData.Message> messages,boolean more,PhoneData.Group group){} }

@@ -1,0 +1,12 @@
+pluginManagement {
+    repositories {
+        maven { url = 'https://maven.fabricmc.net/' }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+rootProject.name = 'vaporworks'
+
+if (providers.gradleProperty("minecraftTarget").orNull == "26.3") {
+    rootProject.buildFileName = "build.26.3.gradle"
+}

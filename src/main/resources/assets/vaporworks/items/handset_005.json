@@ -1,0 +1,77 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": "gui",
+        "model": {
+          "type": "minecraft:condition",
+          "property": "minecraft:custom_model_data",
+          "index": 0,
+          "on_true": {
+            "type": "minecraft:model",
+            "model": "vaporworks:item/handset_005_cased",
+            "tints": [
+              {
+                "type": "minecraft:custom_model_data",
+                "index": 0,
+                "default": 14984814
+              },
+              {
+                "type": "minecraft:custom_model_data",
+                "index": 1,
+                "default": 16777215
+              }
+            ]
+          },
+          "on_false": {
+            "type": "minecraft:model",
+            "model": "vaporworks:item/handset_005",
+            "tints": [
+              {
+                "type": "minecraft:custom_model_data",
+                "index": 0,
+                "default": 14984814
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:condition",
+      "property": "minecraft:custom_model_data",
+      "index": 0,
+      "on_true": {
+        "type": "minecraft:model",
+        "model": "vaporworks:item/handset_005_cased",
+        "tints": [
+          {
+            "type": "minecraft:custom_model_data",
+            "index": 0,
+            "default": 14984814
+          },
+          {
+            "type": "minecraft:custom_model_data",
+            "index": 1,
+            "default": 16777215
+          }
+        ]
+      },
+      "on_false": {
+        "type": "minecraft:model",
+        "model": "vaporworks:item/handset_005",
+        "tints": [
+          {
+            "type": "minecraft:custom_model_data",
+            "index": 0,
+            "default": 14984814
+          }
+        ]
+      }
+    }
+  },
+  "hand_animation_on_swap": false,
+  "swap_animation_scale": 0
+}

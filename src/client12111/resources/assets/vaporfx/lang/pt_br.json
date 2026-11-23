@@ -1,0 +1,7 @@
+{
+  "item.vaporfx.material_f": "Visual item material_f",
+  "item.vaporfx.material_a": "Visual item material_a",
+  "item.vaporfx.material_b": "Visual item material_b",
+  "message.vaporfx.need_lighter": "Hold flint and steel or a fire charge in your other hand",
+  "message.vaporfx.loaded": "Item charged"
+}

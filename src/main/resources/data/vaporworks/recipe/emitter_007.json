@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    " F ",
+    " B "
+  ],
+  "key": {
+    "A": "minecraft:lime_dye",
+    "B": "minecraft:pink_dye",
+    "F": "vaporworks:centaurus_m200_frame"
+  },
+  "result": {
+    "id": "vaporworks:emitter_007",
+    "count": 1
+  }
+}

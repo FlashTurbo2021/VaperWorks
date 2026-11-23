@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SSS",
+    "  I",
+    "  I"
+  ],
+  "key": {
+    "S": "minecraft:string",
+    "I": "minecraft:iron_nugget"
+  },
+  "result": {
+    "id": "vaporworks:tube_001",
+    "count": 1
+  }
+}

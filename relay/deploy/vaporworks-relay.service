@@ -1,0 +1,20 @@
+[Unit]
+Description=Vaporworks messages and smoke relay
+After=network.target
+
+[Service]
+User=vaporworks
+Group=vaporworks
+WorkingDirectory=/opt/vaporworks-relay
+ExecStart=/opt/vaporworks-relay/.venv/bin/python /opt/vaporworks-relay/server.py --host 127.0.0.1 --port 8787 --database /var/lib/vaporworks-relay/relay.sqlite3
+StateDirectory=vaporworks-relay
+UMask=0077
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/vaporworks-relay
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,5 @@
+Man cough #2 — Joseph SARDIN / BigSoundBank
+Source: https://bigsoundbank.com/man-cough-2-s1657.html
+Original: https://bigsoundbank.com/UPLOAD/ogg/1657.ogg
+License: CC0 (public domain), https://creativecommons.org/publicdomain/zero/1.0/
+Processed: silence trimmed, mono Vorbis, peak limiter.

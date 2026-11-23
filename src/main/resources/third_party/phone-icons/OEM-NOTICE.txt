@@ -1,0 +1,1 @@
+Public icon packs use original procedural geometric artwork from tools/draw_public_icons.py. Prior OEM originals are not included. Other licensed glyph sources retain their license notices.

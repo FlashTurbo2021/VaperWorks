@@ -1,0 +1,20 @@
+#version 330
+#moj_import <minecraft:globals.glsl>
+uniform sampler2D InSampler;
+in vec2 texCoord;
+layout(std140) uniform SamplerInfo { vec2 OutSize; vec2 InSize; };
+out vec4 fragColor;
+void main() {
+    float t = GameTime * 1350.0;
+    vec2 center = texCoord - 0.5;
+    float radius = length(center);
+    float angle = sin(radius * 42.0 - t * 3.3) * 0.08;
+    mat2 rotation = mat2(cos(angle), -sin(angle), sin(angle), cos(angle));
+    vec2 uv = clamp(rotation * center + 0.5, 0.0, 1.0);
+    vec2 ghost = vec2(0.014 * sin(t), 0.011 * cos(t * 0.8));
+    vec3 color = texture(InSampler, uv).rgb;
+    vec3 echo = texture(InSampler, clamp(uv + ghost, 0.0, 1.0)).rgb;
+    color = mix(color, vec3(echo.b, color.g, echo.r), 0.38);
+    color = mix(color, vec3(color.r * 1.16, color.g * 0.88, color.b * 1.25), 0.46);
+    fragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
+}

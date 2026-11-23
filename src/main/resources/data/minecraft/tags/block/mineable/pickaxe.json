@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "vaporworks:vessel_001",
+    "vaporworks:vessel_002",
+    "vaporworks:vessel_003",
+    "vaporworks:cell_tower"
+  ]
+}

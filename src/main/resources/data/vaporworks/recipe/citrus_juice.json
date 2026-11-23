@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "minecraft:water_bucket",
+    "minecraft:glow_berries"
+  ],
+  "result": {
+    "id": "vaporworks:citrus_juice",
+    "count": 4
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "package": "com.createfly.vaporworks.effects.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ItemModelResolverMixin",
+    "MinecraftMixin",
+    "LocalUseAnimationMixin",
+    "MultiPlayerGameModeMixin",
+    "LocalPlayerMixin",
+    "VisualEffectMixin",
+    "VaporSmokeEffectMixin",
+    "LivingUseAccess"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

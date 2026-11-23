@@ -1,0 +1,110 @@
+[
+  {
+    "id": "material_e",
+    "base": "paper",
+    "names": [
+      "material_e",
+      "Предмет эффектов 01",
+      "Visual item 01"
+    ]
+  },
+  {
+    "id": "material_b",
+    "base": "paper",
+    "names": [
+      "material_b",
+      "Предмет эффектов 02",
+      "Visual item 02"
+    ]
+  },
+  {
+    "id": "empty_vessel",
+    "base": "glass_bottle",
+    "names": [
+      "empty_vessel",
+      "Предмет эффектов 03",
+      "Visual item 03"
+    ]
+  },
+  {
+    "id": "material_c",
+    "base": "paper",
+    "names": [
+      "material_c",
+      "Предмет эффектов 04",
+      "Visual item 04"
+    ]
+  },
+  {
+    "id": "material_f",
+    "base": "paper",
+    "names": [
+      "material_f",
+      "Предмет эффектов 05",
+      "Visual item 05"
+    ]
+  },
+  {
+    "id": "material_d",
+    "base": "paper",
+    "names": [
+      "material_d",
+      "Предмет эффектов 06",
+      "Visual item 06"
+    ]
+  },
+  {
+    "id": "charged_vessel",
+    "base": "glass_bottle",
+    "names": [
+      "charged_vessel",
+      "Предмет эффектов 07",
+      "Visual item 07"
+    ]
+  },
+  {
+    "id": "charged_vessel_c",
+    "base": "glass_bottle",
+    "names": [
+      "charged_vessel_c",
+      "Предмет эффектов 08",
+      "Visual item 08"
+    ]
+  },
+  {
+    "id": "charged_vessel_b",
+    "base": "glass_bottle",
+    "names": [
+      "charged_vessel_b",
+      "Предмет эффектов 09",
+      "Visual item 09"
+    ]
+  },
+  {
+    "id": "charged_vessel_d",
+    "base": "glass_bottle",
+    "names": [
+      "charged_vessel_d",
+      "Предмет эффектов 10",
+      "Visual item 10"
+    ]
+  },
+  {
+    "id": "recovery_kit",
+    "base": "potion",
+    "names": [
+      "recovery_kit",
+      "Предмет эффектов 11",
+      "Visual item 11"
+    ]
+  },
+  {
+    "id": "material_a",
+    "base": "paper",
+    "names": [
+      "material_a",
+      "Предмет эффектов 12",
+      "Visual item 12"
+    ]
+  }
+]

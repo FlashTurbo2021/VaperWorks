@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "minecraft:water_bucket",
+    "minecraft:sweet_berries",
+    "minecraft:glow_berries",
+    "minecraft:beetroot"
+  ],
+  "result": {
+    "id": "vaporworks:bilberry_buckthorn_cranberry_juice",
+    "count": 4
+  }
+}

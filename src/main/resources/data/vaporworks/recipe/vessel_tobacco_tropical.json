@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "vaporworks:loose_tobacco",
+    "minecraft:honey_bottle",
+    "minecraft:melon_slice",
+    "minecraft:glow_berries"
+  ],
+  "result": {
+    "id": "vaporworks:vessel_tobacco_tropical",
+    "count": 2
+  }
+}

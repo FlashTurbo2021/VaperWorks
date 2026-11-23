@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " PC",
+    "RBR",
+    " PG"
+  ],
+  "key": {
+    "P": "minecraft:paper",
+    "C": "createaddition:capacitor",
+    "R": "minecraft:redstone",
+    "B": "vaporworks:berry_juice",
+    "G": "minecraft:glass_pane"
+  },
+  "result": {
+    "id": "vaporworks:emitter_201",
+    "count": 1
+  }
+}

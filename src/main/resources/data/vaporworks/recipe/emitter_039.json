@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GCG",
+    "RBR",
+    "GPG"
+  ],
+  "key": {
+    "G": "minecraft:glass_pane",
+    "C": "createaddition:capacitor",
+    "R": "minecraft:redstone",
+    "B": "vaporworks:berry_juice",
+    "P": "minecraft:copper_ingot"
+  },
+  "result": {
+    "id": "vaporworks:emitter_039",
+    "count": 1
+  }
+}

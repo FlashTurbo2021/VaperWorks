@@ -1,0 +1,18 @@
+// Opt-in Minecraft 1.21.11 localhost A/B fixture. See docs/performance/2026-11-06-sodium.md.
+allprojects { afterEvaluate {
+ tasks.named('prepareClientOnlyGameCheck') {
+  outputs.upToDateWhen { false }
+  doLast {
+   file(layout.buildDirectory.file('verification-mod/fabric.mod.json')).text='''{"schemaVersion":1,"id":"vaporworks_client_verification","version":"1","environment":"client","entrypoints":{"client":["com.createfly.vaporworks.clientonly.PerfVerification"]},"mixins":["verification.mixins.json"]}'''
+   file(layout.buildDirectory.file('verification-mod/verification.mixins.json')).text='''{"required":true,"package":"com.createfly.vaporworks.verification.mixin","compatibilityLevel":"JAVA_21","client":["PerfFrameMixin"],"injectors":{"defaultRequire":1}}'''
+  }
+ }
+ tasks.named('verifyProduction') {
+  jvmArgs.add('-Dorg.lwjgl.glfw.checkThread0=false')
+  if (providers.gradleProperty('perfBaseline').isPresent()) {
+   mods.setFrom(tasks.named('remapVerification').flatMap { it.archiveFile }, configurations.modImplementation)
+   if (providers.gradleProperty('rendererJar').isPresent()) mods.from(files(providers.gradleProperty('rendererJar').get()))
+   if (providers.gradleProperty('verificationMods').isPresent()) mods.from(fileTree(providers.gradleProperty('verificationMods').get()) { include '*.jar' })
+  }
+ }
+} }

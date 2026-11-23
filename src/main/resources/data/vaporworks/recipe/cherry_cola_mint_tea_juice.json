@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "minecraft:water_bucket",
+    "minecraft:sweet_berries",
+    "minecraft:cocoa_beans",
+    "minecraft:kelp"
+  ],
+  "result": {
+    "id": "vaporworks:cherry_cola_mint_tea_juice",
+    "count": 4
+  }
+}

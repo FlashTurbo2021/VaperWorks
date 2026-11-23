@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "minecraft:water_bucket",
+    "minecraft:apple",
+    "minecraft:apple"
+  ],
+  "result": {
+    "id": "vaporworks:double_apple_juice",
+    "count": 4
+  }
+}

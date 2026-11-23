@@ -1,0 +1,34 @@
+{
+  "providers": [
+    {
+      "type": "ttf",
+      "file": "vaporworks:phone.ttf",
+      "size": 10,
+      "oversample": 8,
+      "shift": [
+        0,
+        0
+      ]
+    },
+    {
+      "type": "ttf",
+      "file": "vaporworks:symbols.ttf",
+      "size": 10,
+      "oversample": 8,
+      "shift": [
+        0,
+        0
+      ]
+    },
+    {
+      "type": "ttf",
+      "file": "vaporworks:emoji.ttf",
+      "size": 10,
+      "oversample": 8,
+      "shift": [
+        0,
+        0
+      ]
+    }
+  ]
+}

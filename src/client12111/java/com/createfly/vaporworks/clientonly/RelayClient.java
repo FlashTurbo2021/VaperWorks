@@ -1,0 +1,166 @@
+package com.createfly.vaporworks.clientonly;
+
+import com.google.gson.*;
+import net.minecraft.client.Minecraft;
+import net.fabricmc.loader.api.FabricLoader;
+import java.net.*;
+import java.io.IOException;
+import java.net.http.*;
+import java.nio.file.*;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+/** Signed HTTP relay protocol. No custom payload is ever sent to the Minecraft server. */
+public final class RelayClient {
+    public static final String DEFAULT_ENDPOINT="https://nefthelp.ru/api";
+    private static final String PREVIOUS_DEFAULT_ENDPOINT="https://max-2d0aa513.nip.io/api";
+    public static final Path DIR=FabricLoader.getInstance().getConfigDir().resolve("vaporworks-client");
+    private static final String MOD_VERSION=FabricLoader.getInstance().getModContainer("vaporworks")
+        .orElseThrow().getMetadata().getVersion().getFriendlyString();
+    private static final Gson GSON=new GsonBuilder().setPrettyPrinting().create();
+    private static final ExecutorService IO=Executors.newSingleThreadExecutor(r->{Thread t=new Thread(r,"Vaporworks relay");t.setDaemon(true);return t;});
+    private static final HttpClient HTTP=HttpClient.newBuilder().connectTimeout(java.time.Duration.ofSeconds(5)).followRedirects(HttpClient.Redirect.NEVER).build();
+    private static final AtomicBoolean BUSY=new AtomicBoolean();
+    private record Pending(String room,JsonObject data){}
+    private static final LinkedBlockingDeque<Pending> OUT=new LinkedBlockingDeque<>(64);
+    private static volatile Identity identity;
+    private static String identityPlayer="";
+    public static volatile String endpoint=DEFAULT_ENDPOINT,status="Сервис не настроен",account="",room="";
+    public static volatile JsonObject view=new JsonObject();
+    private record Media(long generation,List<PhotoMessages.Photo> photos,List<PhotoMessages.Photo> rounds){}
+    private static volatile Media media=new Media(-1,List.of(),List.of());
+    public static List<PhotoMessages.Photo> photos(){Media current=media;return current.generation==generation?current.photos:List.of();}
+    public static List<PhotoMessages.Photo> rounds(){Media current=media;return current.generation==generation?current.rounds:List.of();}
+    private static void decodeMedia(long gen,JsonArray messages){
+        var cache=DIR.resolve("photos");
+        media=new Media(gen,List.copyOf(PhotoMessages.decode(messages,cache)),List.copyOf(PhotoMessages.decodeRounds(messages,cache)));
+    }
+    private static volatile JsonArray history=new JsonArray();
+    private static volatile long generation;
+    private static volatile long recoverySync;
+    private static volatile long recoveryGeneration=-1;
+    public static JsonArray recoveryRules(){
+        var current=view;
+        if(endpoint.isEmpty()||room.isEmpty()||recoveryGeneration!=generation||System.nanoTime()-recoverySync>10_000_000_000L
+            ||!current.has("room")||!room.equals(current.get("room").getAsString())||!current.has("recoveryRules")||!current.get("recoveryRules").isJsonArray())return new JsonArray();
+        return current.getAsJsonArray("recoveryRules").deepCopy();
+    }
+    private static volatile long nextPoll;
+    private static String loaded="";
+    private static long cursor,eventCursor;
+    public static void init(){
+        try{
+            identity=new Identity(DIR);account=identity.account();Path config=DIR.resolve("relay.properties");
+            Properties p=new Properties();if(Files.exists(config))try(var in=Files.newInputStream(config)){p.load(in);}
+            endpoint=p.getProperty("endpoint","").strip();
+            if(endpoint.equals(PREVIOUS_DEFAULT_ENDPOINT))endpoint=DEFAULT_ENDPOINT;
+            if(endpoint.isEmpty()&&!Boolean.parseBoolean(p.getProperty("disabled","false")))endpoint=DEFAULT_ENDPOINT;
+        }catch(Exception e){status="Ошибка ключа: "+e.getMessage();ClientMod.LOG.error("Cannot load relay identity",e);}
+    }
+    private static void bindIdentity(String uuid)throws Exception{
+        if(uuid.equals(identityPlayer))return;
+        Path owner=DIR.resolve("identity-owner.txt");
+        try{Files.writeString(owner,uuid,StandardOpenOption.CREATE_NEW);}catch(FileAlreadyExistsException ignored){}
+        identity=new Identity(Files.readString(owner).strip().equals(uuid)?DIR:DIR.resolve("accounts").resolve(uuid));
+        identityPlayer=uuid;account=identity.account();generation++;view=new JsonObject();history=new JsonArray();OUT.clear();nextPoll=0;
+    }
+    public static String normalizeRoom(String address){
+        String v=address.strip().toLowerCase(Locale.ROOT);if(v.endsWith(":25565"))v=v.substring(0,v.length()-6);if(v.endsWith("."))v=v.substring(0,v.length()-1);return v;
+    }
+    public static void useDefault(){configure(DEFAULT_ENDPOINT);}
+    public static String displayStatus(){return status.replace(DEFAULT_ENDPOINT,"сервис по умолчанию").replace(URI.create(DEFAULT_ENDPOINT).getHost(),"сервис по умолчанию");}
+    public static void configure(String value){
+        try{
+            value=value.strip();
+            if(!value.isEmpty()){
+                URI u=URI.create(value);String host=u.getHost();
+                if(host==null||u.getUserInfo()!=null||u.getQuery()!=null||u.getFragment()!=null||!("https".equals(u.getScheme())||("http".equals(u.getScheme())&&Set.of("localhost","127.0.0.1","[::1]").contains(host))))throw new IllegalArgumentException("Нужен HTTPS URL; HTTP разрешён только localhost");
+            }
+            Properties p=new Properties();p.setProperty("endpoint",value);p.setProperty("disabled",Boolean.toString(value.isEmpty()));Files.createDirectories(DIR);
+            try(var out=Files.newOutputStream(DIR.resolve("relay.properties"))){p.store(out,"Vaporworks relay endpoint, e.g. https://relay.example.org/api");}
+            endpoint=value;generation++;view=new JsonObject();history=new JsonArray();OUT.clear();nextPoll=0;status=value.isEmpty()?"Сервис отключён":"Подключение…";
+        }catch(Exception e){status=e.getMessage();}
+    }
+    private static String worldKey(Minecraft mc){
+        try{return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest((account+"|"+(mc.getSingleplayerServer()==null?"local":mc.getSingleplayerServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).toAbsolutePath().normalize())).getBytes(StandardCharsets.UTF_8))).substring(0,24);}catch(Exception e){throw new IllegalStateException(e);}
+    }
+    public static void tick(Minecraft mc){
+        try{if(mc.player!=null)bindIdentity(mc.player.getUUID().toString());}catch(Exception e){status="Ошибка ключа: "+e.getMessage();return;}
+        String current=mc.player==null?"":mc.getCurrentServer()==null?"singleplayer:"+worldKey(mc):normalizeRoom(mc.getCurrentServer().ip);
+        if(!current.equals(room)){room=current;generation++;view=new JsonObject();history=new JsonArray();OUT.clear();nextPoll=0;if(current.isEmpty())status="Не подключено к миру";}
+        if(room.isEmpty()||endpoint.isEmpty()||identity==null)return;
+        long now=System.currentTimeMillis();if(now<nextPoll||!BUSY.compareAndSet(false,true))return;
+        nextPoll=now+(OUT.isEmpty()?500:275);
+        final String scope=room,url=endpoint,nick=mc.player.getName().getString(),uuid=mc.player.getUUID().toString(),dimension=mc.level.dimension().identifier().toString();final long gen=generation;final Identity signing=identity;
+        IO.execute(()->{
+            Pending attempted=null;
+            boolean retryable=true;
+            try{
+                String cacheKey=cacheKey(url,scope+"|"+signing.account());
+                if(!loaded.equals(cacheKey+"|"+gen)){
+                    loaded=cacheKey+"|"+gen;cursor=eventCursor=0;Path path=DIR.resolve("history-"+cacheKey+".json");
+                    JsonArray old=Files.exists(path)?JsonParser.parseString(Files.readString(path)).getAsJsonArray():new JsonArray();
+                    if(gen==generation){decodeMedia(gen,old);history=old;for(var e:old)cursor=Math.max(cursor,e.getAsJsonObject().get("id").getAsLong());}
+                }
+                Pending pending=OUT.poll();attempted=pending;JsonObject data=pending!=null&&pending.room.equals(scope)?pending.data:new JsonObject();
+                if(!data.has("op"))data.addProperty("op","sync");
+                data.addProperty("room",scope);data.addProperty("nick",nick);data.addProperty("uuid",uuid);data.addProperty("dimension",dimension);data.addProperty("cursor",cursor);data.addProperty("eventCursor",eventCursor);
+                data.addProperty("modVersion",MOD_VERSION);
+                String payload=Base64.getEncoder().encodeToString(GSON.toJson(data).getBytes(StandardCharsets.UTF_8));long timestamp=System.currentTimeMillis()/1000;String nonce=UUID.randomUUID().toString();
+                JsonObject envelope=new JsonObject();envelope.addProperty("key",signing.publicKey());envelope.addProperty("timestamp",timestamp);envelope.addProperty("nonce",nonce);envelope.addProperty("payload",payload);envelope.addProperty("signature",signing.sign(timestamp+"\n"+nonce+"\n"+payload));
+                var request=HttpRequest.newBuilder(URI.create(url)).timeout(java.time.Duration.ofSeconds(8)).header("Content-Type","application/json").POST(HttpRequest.BodyPublishers.ofString(GSON.toJson(envelope))).build();
+                var response=HTTP.send(request,HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+                if(response.body().length()>2_000_000)throw new IOException("Ответ сервиса слишком большой");
+                JsonObject result=JsonParser.parseString(response.body()).getAsJsonObject();
+                if(response.statusCode()!=200){
+                    String problem=result.has("error")?result.get("error").getAsString():"HTTP "+response.statusCode();
+                    retryable=response.statusCode()>=500||response.statusCode()==429||problem.equals("Rate limit");
+                    throw new IOException(problem);
+                }
+                if(gen!=generation)return;
+                JsonArray merged=history;
+                var incoming=result.getAsJsonArray("messages");
+                if(!incoming.isEmpty()){
+                    merged=merged.deepCopy();
+                    for(var entry:incoming)merged.add(entry);
+                    while(merged.size()>2000)merged.remove(0);
+                    Path target=DIR.resolve("history-"+cacheKey+".json"),temp=Files.createTempFile(DIR,"history-",".tmp");
+                    try{Files.writeString(temp,GSON.toJson(merged));Files.move(temp,target,StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);}finally{Files.deleteIfExists(temp);}
+                    if(gen!=generation)return;
+                    decodeMedia(gen,merged);
+                }
+                if(gen!=generation)return;
+                history=merged;cursor=result.get("cursor").getAsLong();eventCursor=result.get("eventCursor").getAsLong();view=result;recoverySync=System.nanoTime();recoveryGeneration=gen;status="Подключено · "+scope;
+                mc.execute(()->{if(gen==generation){if(data.has("op")&&data.get("op").getAsString().startsWith("contact_")){String notice=data.get("op").getAsString().equals("contact_request")?"Запрос обмена контактами отправлен":data.get("op").getAsString().equals("contact_accept")?"Контакт добавлен":"Запрос отклонён";if(mc.player!=null)mc.player.displayClientMessage(net.minecraft.network.chat.Component.literal(notice),true);}com.createfly.vaporworks.client.PhoneClient.relayUpdated();com.createfly.vaporworks.client.PhoneClient.received(result.getAsJsonArray("messages"));for(var e:result.getAsJsonArray("events"))ClientSmoke.remote(e.getAsJsonObject());}});
+            }catch(Exception e){if(gen==generation){recoveryGeneration=-1;if(retryable&&attempted!=null&&(attempted.data.has("parts")||(attempted.data.has("body")&&PhotoMessages.isAttachment(attempted.data.get("body").getAsString()))))OUT.offerFirst(attempted);status="Нет связи: "+e.getMessage();if(attempted!=null&&attempted.data.has("op")&&attempted.data.get("op").getAsString().startsWith("contact_")){String error=e.getMessage();mc.execute(()->{if(gen==generation&&mc.player!=null)mc.player.displayClientMessage(net.minecraft.network.chat.Component.literal("Контакты: "+error),false);});}nextPoll=System.currentTimeMillis()+4000;}}
+            finally{BUSY.set(false);}
+        });
+    }
+    private static String cacheKey(String url,String room)throws Exception{return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(((url.equals(DEFAULT_ENDPOINT)?PREVIOUS_DEFAULT_ENDPOINT:url)+"\n"+room).getBytes(StandardCharsets.UTF_8))).substring(0,24);}
+    public static boolean isContact(String account){for(var value:list("users"))if(value.getAsJsonObject().get("account").getAsString().equals(account)&&!account.equals(RelayClient.account))return true;return false;}
+    public static void requestContact(java.util.UUID uuid){JsonObject p=new JsonObject();p.addProperty("op","contact_request");p.addProperty("targetUuid",uuid.toString());send(p);}
+    public static void respondContact(String account,boolean accept){JsonObject p=new JsonObject();p.addProperty("op",accept?"contact_accept":"contact_decline");p.addProperty("target",account);send(p);}
+    public static synchronized void send(JsonObject data){if(endpoint.isEmpty()||room.isEmpty()){status="Настрой сервис и подключись к серверу";return;}if(!OUT.offer(new Pending(room,data.deepCopy())))status="Очередь заполнена, повтори позже";}
+    public static synchronized boolean photo(String target,List<String> parts){
+        if(endpoint.isEmpty()||room.isEmpty()){status="Настрой сервис и подключись к серверу";return false;}
+        var pending=new ArrayList<Pending>();
+        if(view.has("attachmentProtocol")&&view.get("attachmentProtocol").getAsInt()>=1){
+            for(int i=0;i<parts.size();i+=20){
+                JsonObject request=new JsonObject();request.addProperty("op","attachment");request.addProperty("target",target);
+                request.add("parts",GSON.toJsonTree(parts.subList(i,Math.min(i+20,parts.size()))));pending.add(new Pending(room,request));
+            }
+        }else{
+            for(String part:parts){JsonObject request=new JsonObject();request.addProperty("op","message");request.addProperty("target",target);request.addProperty("body",part);pending.add(new Pending(room,request));}
+        }
+        if(OUT.remainingCapacity()<pending.size()){status="Дождись отправки предыдущих сообщений";return false;}
+        OUT.addAll(pending);return true;
+    }
+    public static void message(String target,String text){JsonObject p=new JsonObject();p.addProperty("op","message");p.addProperty("target",target);p.addProperty("body",text);if(text.startsWith(VoiceBridgeCalls.PREFIX)&&!room.isEmpty()&&!endpoint.isEmpty()){if(!OUT.offerFirst(new Pending(room,p)))status="Очередь заполнена, повтори позже";}else send(p);}
+    public static void group(String name,List<String> members){JsonObject p=new JsonObject();p.addProperty("op","group");p.addProperty("name",name);p.add("members",GSON.toJsonTree(members));send(p);}
+    public static JsonArray messages(){return history;}
+    public static JsonArray list(String name){var v=view;return v.has(name)?v.getAsJsonArray(name):new JsonArray();}
+    public static void close(){IO.shutdownNow();HTTP.close();}
+    private RelayClient(){}
+}

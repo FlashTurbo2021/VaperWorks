@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "package": "com.createfly.vaporworks.clientonly.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "ItemModelMixin",
+    "UseMixin",
+    "AnvilMixin",
+    "FrameMixin",
+    "HandMixin",
+    "PlayerPoseMixin",
+    "BrewingStandMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

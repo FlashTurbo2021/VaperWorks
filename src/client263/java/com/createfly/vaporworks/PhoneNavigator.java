@@ -1,0 +1,2 @@
+package com.createfly.vaporworks;
+public final class PhoneNavigator {public record Leg(String train,String line,String from,String to,long departure,long arrival,boolean estimated){} public record Journey(java.util.List<Leg> legs,long departure,long arrival){} public record Data(int serial,long now,long clock,java.util.List<String> stations,java.util.List<Journey> journeys,String error){} }

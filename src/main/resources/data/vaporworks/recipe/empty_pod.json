@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " G ",
+    "G G",
+    " I "
+  ],
+  "key": {
+    "G": "minecraft:glass_pane",
+    "I": "minecraft:iron_nugget"
+  },
+  "result": {
+    "id": "vaporworks:empty_pod",
+    "count": 1
+  }
+}

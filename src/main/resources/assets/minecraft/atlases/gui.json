@@ -1,0 +1,5 @@
+{
+  "sources": [
+    {"type": "minecraft:single", "resource": "minecraft:mob_effect/slowness", "sprite": "vaporworks:mob_effect/aftereffect_d"}
+  ]
+}

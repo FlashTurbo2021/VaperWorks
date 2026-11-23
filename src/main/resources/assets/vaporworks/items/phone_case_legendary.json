@@ -1,0 +1,175 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "cases": [
+      {
+        "when": "handset_002",
+        "model": {
+          "type": "minecraft:model",
+          "model": "vaporworks:item/handset_002_case",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": 16765514
+            }
+          ]
+        }
+      },
+      {
+        "when": "handset_007",
+        "model": {
+          "type": "minecraft:model",
+          "model": "vaporworks:item/handset_007_case",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": 16765514
+            }
+          ]
+        }
+      },
+      {
+        "when": "handset_006",
+        "model": {
+          "type": "minecraft:model",
+          "model": "vaporworks:item/handset_006_case",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": 16765514
+            }
+          ]
+        }
+      },
+      {
+        "when": "handset_003",
+        "model": {
+          "type": "minecraft:model",
+          "model": "vaporworks:item/handset_003_case",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": 16765514
+            }
+          ]
+        }
+      },
+      {
+        "when": "handset_001",
+        "model": {
+          "type": "minecraft:model",
+          "model": "vaporworks:item/handset_001_case",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": 16765514
+            }
+          ]
+        }
+      },
+      {
+        "when": "handset_005",
+        "model": {
+          "type": "minecraft:model",
+          "model": "vaporworks:item/handset_005_case",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": 16765514
+            }
+          ]
+        }
+      },
+      {
+        "when": "handset_008",
+        "model": {
+          "type": "minecraft:model",
+          "model": "vaporworks:item/handset_008_case",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": 16765514
+            }
+          ]
+        }
+      },
+      {
+        "when": "handset_009",
+        "model": {
+          "type": "minecraft:model",
+          "model": "vaporworks:item/handset_009_case",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": 16765514
+            }
+          ]
+        }
+      },
+      {
+        "when": "handset_010",
+        "model": {
+          "type": "minecraft:model",
+          "model": "vaporworks:item/handset_010_case",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": 16765514
+            }
+          ]
+        }
+      },
+      {
+        "when": "handset_011",
+        "model": {
+          "type": "minecraft:model",
+          "model": "vaporworks:item/handset_011_case",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": 16765514
+            }
+          ]
+        }
+      },
+      {
+        "when": "handset_012",
+        "model": {
+          "type": "minecraft:model",
+          "model": "vaporworks:item/handset_012_case",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": 16765514
+            }
+          ]
+        }
+      },
+      {
+        "when": "handset_013",
+        "model": {
+          "type": "minecraft:model",
+          "model": "vaporworks:item/handset_013_case",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": 16765514
+            }
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "vaporworks:item/handset_002_case",
+      "tints": [
+        {
+          "type": "minecraft:constant",
+          "value": 16765514
+        }
+      ]
+    }
+  }
+}

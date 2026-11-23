@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "filled=false,lit=false": {
+      "model": "vaporworks:block/vessel_003_empty"
+    },
+    "filled=false,lit=true": {
+      "model": "vaporworks:block/vessel_003_empty_lit"
+    },
+    "filled=true,lit=false": {
+      "model": "vaporworks:block/vessel_003_filled"
+    },
+    "filled=true,lit=true": {
+      "model": "vaporworks:block/vessel_003_filled_lit"
+    }
+  }
+}

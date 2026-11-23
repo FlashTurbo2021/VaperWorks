@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "minecraft:water_bucket",
+    "minecraft:sweet_berries",
+    "minecraft:sugar",
+    "vaporworks:loose_tobacco",
+    "vaporworks:loose_tobacco",
+    "vaporworks:loose_tobacco",
+    "vaporworks:loose_tobacco",
+    "minecraft:honey_bottle"
+  ],
+  "result": {
+    "id": "vaporworks:berry_juice_20mg_30ml",
+    "count": 1
+  }
+}

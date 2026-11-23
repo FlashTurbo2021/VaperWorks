@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "vaporworks:loose_tobacco",
+    "minecraft:honey_bottle",
+    "minecraft:orange_dye"
+  ],
+  "result": {
+    "id": "vaporworks:vessel_tobacco_citrus",
+    "count": 2
+  }
+}

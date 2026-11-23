@@ -1,0 +1,327 @@
+{
+  "credit": "Vaporworks original voxel model and panel artwork",
+  "textures": {
+    "all": "vaporworks:item/vessel_tongs",
+    "particle": "vaporworks:item/vessel_tongs"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        25,
+        145,
+        0
+      ],
+      "translation": [
+        0,
+        -1,
+        0
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "scale": [
+        0.65,
+        0.65,
+        0.65
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -60,
+        15
+      ],
+      "translation": [
+        1,
+        -1,
+        -2
+      ],
+      "scale": [
+        0.3,
+        0.3,
+        0.3
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        60,
+        -15
+      ],
+      "translation": [
+        1,
+        -1,
+        -2
+      ],
+      "scale": [
+        0.3,
+        0.3,
+        0.3
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.34,
+        0.34,
+        0.34
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.34,
+        0.34,
+        0.34
+      ]
+    }
+  },
+  "elements": [
+    {
+      "name": "left tong arm",
+      "from": [
+        6.5,
+        2,
+        7.7
+      ],
+      "to": [
+        7.1,
+        14,
+        8.3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#all",
+          "uv": [
+            0.0,
+            0.0,
+            1.9375,
+            1.9375
+          ]
+        },
+        "south": {
+          "texture": "#all",
+          "uv": [
+            0.0,
+            0.0,
+            1.9375,
+            1.9375
+          ]
+        },
+        "east": {
+          "texture": "#all",
+          "uv": [
+            0.0,
+            0.0,
+            1.9375,
+            1.9375
+          ]
+        },
+        "west": {
+          "texture": "#all",
+          "uv": [
+            0.0,
+            0.0,
+            1.9375,
+            1.9375
+          ]
+        },
+        "up": {
+          "texture": "#all",
+          "uv": [
+            0.0,
+            0.0,
+            1.9375,
+            1.9375
+          ]
+        },
+        "down": {
+          "texture": "#all",
+          "uv": [
+            0.0,
+            0.0,
+            1.9375,
+            1.9375
+          ]
+        }
+      }
+    },
+    {
+      "name": "right tong arm",
+      "from": [
+        8.9,
+        2,
+        7.7
+      ],
+      "to": [
+        9.5,
+        14,
+        8.3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#all",
+          "uv": [
+            0.0,
+            0.0,
+            1.9375,
+            1.9375
+          ]
+        },
+        "south": {
+          "texture": "#all",
+          "uv": [
+            0.0,
+            0.0,
+            1.9375,
+            1.9375
+          ]
+        },
+        "east": {
+          "texture": "#all",
+          "uv": [
+            0.0,
+            0.0,
+            1.9375,
+            1.9375
+          ]
+        },
+        "west": {
+          "texture": "#all",
+          "uv": [
+            0.0,
+            0.0,
+            1.9375,
+            1.9375
+          ]
+        },
+        "up": {
+          "texture": "#all",
+          "uv": [
+            0.0,
+            0.0,
+            1.9375,
+            1.9375
+          ]
+        },
+        "down": {
+          "texture": "#all",
+          "uv": [
+            0.0,
+            0.0,
+            1.9375,
+            1.9375
+          ]
+        }
+      }
+    },
+    {
+      "name": "spring",
+      "from": [
+        6.5,
+        13.3,
+        7.7
+      ],
+      "to": [
+        9.5,
+        14,
+        8.3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#all",
+          "uv": [
+            4.0,
+            0.0,
+            5.9375,
+            1.9375
+          ]
+        },
+        "south": {
+          "texture": "#all",
+          "uv": [
+            4.0,
+            0.0,
+            5.9375,
+            1.9375
+          ]
+        },
+        "east": {
+          "texture": "#all",
+          "uv": [
+            4.0,
+            0.0,
+            5.9375,
+            1.9375
+          ]
+        },
+        "west": {
+          "texture": "#all",
+          "uv": [
+            4.0,
+            0.0,
+            5.9375,
+            1.9375
+          ]
+        },
+        "up": {
+          "texture": "#all",
+          "uv": [
+            4.0,
+            0.0,
+            5.9375,
+            1.9375
+          ]
+        },
+        "down": {
+          "texture": "#all",
+          "uv": [
+            4.0,
+            0.0,
+            5.9375,
+            1.9375
+          ]
+        }
+      }
+    }
+  ]
+}

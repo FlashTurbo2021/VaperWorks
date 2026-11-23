@@ -1,0 +1,13 @@
+{
+  "pack": {
+    "min_format": [
+      75,
+      0
+    ],
+    "max_format": [
+      97,
+      1
+    ],
+    "description": "Vaporworks user content template"
+  }
+}

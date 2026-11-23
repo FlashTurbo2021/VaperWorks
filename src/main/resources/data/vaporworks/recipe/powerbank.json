@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IPI",
+    "BCB",
+    "IRI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "P": "minecraft:copper_ingot",
+    "B": "vaporworks:phone_battery",
+    "C": "createaddition:capacitor",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "vaporworks:powerbank",
+    "count": 1
+  }
+}

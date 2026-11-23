@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "minecraft:water_bucket",
+    "minecraft:sweet_berries",
+    "minecraft:milk_bucket"
+  ],
+  "result": {
+    "id": "vaporworks:berry_yogurt_juice",
+    "count": 4
+  }
+}

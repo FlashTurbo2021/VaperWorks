@@ -1,0 +1,251 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+group = 'com.createfly.vaporworks'
+version = "${mod_version}+mc${minecraft_version}"
+
+base { archivesName = 'vaporworks' }
+
+loom {
+    splitEnvironmentSourceSets()
+    mods {
+        vaporworks {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.fabricmc.net/' }
+    maven { url = 'https://maven.modmuss50.me/' }
+}
+
+dependencies {
+    clientCompileOnly files('../addons/railways-navigator/port/build/libs/createrailwaysnavigator-0.10.0-C6-createfly.1-alpha+mc26.3.jar')
+    clientCompileOnly files('/mnt/tb/PrismDir/instances/vapetest/minecraft/mods/webcam-fabric-4.4.1-26.3.jar')
+    compileOnly files('../addons/compat-tests/dependencies/LuckPerms-Fabric-5.5.85.jar')
+    compileOnly files('/mnt/tb/PrismDir/instances/NEFTMods 14.0.2 OPTIMIZED/minecraft/mods/voicechat-fabric-2.6.24+26.3.jar')
+    compileOnly files('/mnt/tb/PrismDir/instances/NEFTMods 14.0.2 OPTIMIZED/minecraft/mods/camerapture-1.10.15+mc26.3.jar')
+    clientCompileOnly files('/mnt/tb/PrismDir/instances/NEFTMods 14.0.2 OPTIMIZED/minecraft/mods/voicechat-fabric-2.6.24+26.3.jar')
+    clientCompileOnly files('/mnt/tb/PrismDir/instances/NEFTMods 14.0.2 OPTIMIZED/minecraft/mods/camerapture-1.10.15+mc26.3.jar')
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    include implementation('teamreborn:energy:5.0.0')
+    runtimeOnly files('../build/libs/create-fly-26.3-6.0.9-2.jar')
+    runtimeOnly files('../../createaddition/build/libs/createaddition-1.7.0-fly.26.2-beta.13+fabric-mc26.3.jar')
+}
+
+tasks.withType(JavaCompile).configureEach { options.release = 25 }
+java {
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+    withSourcesJar()
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand version: project.version }
+}
+
+sourceSets {
+    verification {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+tasks.register('checkWithdrawalTiming', JavaExec) {
+    dependsOn verificationClasses
+    classpath = sourceSets.verification.runtimeClasspath
+    mainClass = 'com.createfly.vaporworks.WithdrawalTimingTest'
+}
+tasks.named('check') { dependsOn 'checkWithdrawalTiming' }
+tasks.register('checkHookahSession', JavaExec) {
+    dependsOn verificationClasses
+    classpath = sourceSets.verification.runtimeClasspath
+    mainClass = 'com.createfly.vaporworks.HookahSessionTest'
+}
+tasks.named('check') { dependsOn 'checkHookahSession' }
+tasks.register('checkSmokeDynamics', JavaExec) {
+    dependsOn verificationClasses
+    classpath = sourceSets.verification.runtimeClasspath
+    mainClass = 'com.createfly.vaporworks.SmokeDynamicsTest'
+}
+tasks.named('check') { dependsOn 'checkSmokeDynamics' }
+
+// An opt-in, self-stopping local server test mod; never included in the release JAR.
+tasks.register('prepareGameplayVerification', Copy) {
+    dependsOn verificationClasses
+    from sourceSets.verification.output
+    into layout.buildDirectory.dir('gameplay-verification')
+    doLast {
+        def runDir = layout.buildDirectory.dir('gameplay-run').get().asFile
+        runDir.mkdirs()
+        new File(runDir, 'eula.txt').text = 'eula=true\n'
+        new File(runDir, 'server.properties').text = '''server-ip=127.0.0.1
+server-port=0
+online-mode=false
+level-name=verification
+level-type=minecraft:flat
+generator-settings={"layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:stone","height":2},{"block":"minecraft:grass_block","height":1}],"biome":"minecraft:plains"}
+generate-structures=false
+view-distance=2
+simulation-distance=2
+'''
+    }
+}
+if (providers.gradleProperty('vaporworksGameCheck').isPresent()) {
+    loom.runs.server {
+        runDir 'build/gameplay-run'
+        vmArg '-Dfabric.addMods=' + layout.buildDirectory.dir('gameplay-verification').get().asFile.absolutePath
+        if (providers.gradleProperty('phoneLootboxCheck').isPresent()) vmArg '-Dvaporworks.lootboxCheck=true'
+        if (providers.gradleProperty('boomboxCheck').isPresent()) vmArg '-Dvaporworks.boomboxCheck=true'
+        if (providers.gradleProperty('vaporCareCheck').isPresent()) vmArg '-Dvaporworks.vaporCareCheck=true'
+        if (providers.gradleProperty('phoneCheck').isPresent()) vmArg '-Dvaporworks.phoneCheck=true'
+    }
+    tasks.named('runServer') { dependsOn 'prepareGameplayVerification' }
+}
+
+// The user-supplied Elytra Control remains a separate, companion supporting dedicated and integrated servers JAR.
+sourceSets {
+    elytraCompat { compileClasspath += sourceSets.main.compileClasspath + files('../../AyuGram Desktop/elytra-control-1.0.1.jar') }
+    elytraTools {}
+}
+dependencies { elytraToolsImplementation 'org.ow2.asm:asm:9.10.1' }
+tasks.register('updateElytraControl', JavaExec) {
+    dependsOn elytraCompatClasses, elytraToolsClasses
+    classpath = sourceSets.elytraTools.runtimeClasspath
+    mainClass = 'ElytraPatcher'
+    args file('../../AyuGram Desktop/elytra-control-1.0.1.jar').absolutePath,
+        layout.buildDirectory.file('libs/elytra-control-1.0.3.jar').get().asFile.absolutePath,
+        layout.buildDirectory.file('classes/java/elytraCompat/ru/elytracontrol/SubscriptionBridge.class').get().asFile.absolutePath
+}
+if (providers.gradleProperty('elytraSubscriptionCheck').isPresent()) {
+    dependencies {
+        runtimeOnly files('build/libs/elytra-control-1.0.3.jar')
+        runtimeOnly files('build/verification-deps/sqlite-jdbc-3.47.1.0.jar')
+    }
+    tasks.named('prepareGameplayVerification') {
+        inputs.file(file(providers.gradleProperty('buyerCheckJar').getOrElse('../../AyuGram Desktop/KPKH_Buyer-2.2.0.jar'))).withPropertyName('buyerCheckJar')
+        doLast {
+            copy {
+                from zipTree(file(providers.gradleProperty('buyerCheckJar').getOrElse('../../AyuGram Desktop/KPKH_Buyer-2.2.0.jar')))
+                include 'net/kpkh_buyer/economy/EconomyManager*.class'
+                into layout.buildDirectory.dir('gameplay-verification')
+            }
+        }
+    }
+}
+
+if (providers.gradleProperty('phoneCommsCheck').isPresent()) {
+    dependencies {
+        runtimeOnly files('/mnt/tb/PrismDir/instances/NEFTMods 14.0.2 OPTIMIZED/minecraft/mods/voicechat-fabric-2.6.24+26.3.jar')
+        runtimeOnly files('/mnt/tb/PrismDir/instances/NEFTMods 14.0.2 OPTIMIZED/minecraft/mods/camerapture-1.10.15+mc26.3.jar')
+    }
+}
+
+if (providers.gradleProperty('phoneDiscsCheck').isPresent()) {
+    dependencies {
+        runtimeOnly files('../../CustomDiscs-SVC/fabric/build/libs/customdiscs-svc-fabric-2.7.0-fabric.5+26.3.jar')
+    }
+}
+
+// Only the verification mod gets API interfaces; never bundle LuckPerms or test grants in releases.
+if (providers.gradleProperty('phoneSpyCheck').isPresent()) {
+    tasks.named('prepareGameplayVerification') {
+        doLast {
+            copy {
+                from zipTree(file('../addons/compat-tests/dependencies/LuckPerms-Fabric-5.5.85.jar'))
+                include 'net/luckperms/api/**'
+                into layout.buildDirectory.dir('gameplay-verification')
+            }
+        }
+    }
+}
+
+tasks.register('checkPhoneGames', JavaExec) {
+    dependsOn verificationClasses
+    classpath = sourceSets.verification.runtimeClasspath
+    mainClass = 'com.createfly.vaporworks.PhoneGameTest'
+}
+tasks.named('check') { dependsOn 'checkPhoneGames' }
+
+// GPL Doom stays in its own process; include complete corresponding sources.
+tasks.register('compilePhoneDoom', JavaCompile) {
+    source fileTree('third_party/doom/src') { include '**/*.java' }
+    classpath = sourceSets.client.compileClasspath
+    destinationDirectory = layout.buildDirectory.dir('doom/classes')
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+tasks.register('phoneDoomJar', Jar) {
+    dependsOn 'compilePhoneDoom'
+    archiveFileName = 'runtime.jar'
+    destinationDirectory = layout.buildDirectory.dir('doom/resources/doom')
+    from layout.buildDirectory.dir('doom/classes')
+    manifest { attributes 'Main-Class': 'mochadoom.Engine' }
+}
+tasks.register('phoneDoomSources', Zip) {
+    archiveFileName = 'runtime-sources.zip'
+    destinationDirectory = layout.buildDirectory.dir('doom/resources/doom')
+    from('third_party/doom') { exclude '*.wad' }
+}
+tasks.named('processClientResources') {
+    dependsOn 'phoneDoomJar', 'phoneDoomSources'
+    from layout.buildDirectory.dir('doom/resources')
+    from('third_party/doom') { include '*.cfg', '*.TXT', '*license.txt', 'README.md', 'freedoom*.txt', 'freedoom1.wad'; into 'doom' }
+    // Copy tasks retain removed inputs; prevent a personal IWAD leaking into a later standard build.
+    inputs.property('personalDoomIncluded', providers.gradleProperty('personalDoomWad').isPresent())
+    doFirst { delete(layout.buildDirectory.file('resources/client/doom/DOOM.WAD')) }
+    // Optional personal build: user's own Ultimate Doom data travels with this JAR.
+    if (providers.gradleProperty('personalDoomWad').isPresent()) {
+        from(providers.gradleProperty('personalDoomWad').get()) { rename { 'DOOM.WAD' }; into 'doom' }
+    }
+
+}
+
+// Chromium is isolated from Minecraft and renders CPU frames for either graphics backend.
+configurations { phoneBrowserRuntime }
+dependencies { phoneBrowserRuntime 'me.friwi:jcefmaven:146.0.10' }
+tasks.register('compilePhoneBrowser', JavaCompile) {
+    source fileTree('browser-runtime/src') { include '**/*.java' }
+    classpath = configurations.phoneBrowserRuntime
+    destinationDirectory = layout.buildDirectory.dir('browser/classes')
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+tasks.register('phoneBrowserJar', Jar) {
+    dependsOn 'compilePhoneBrowser'
+    archiveFileName = 'runtime.jar'
+    destinationDirectory = layout.buildDirectory.dir('browser/resources/browser')
+    from layout.buildDirectory.dir('browser/classes')
+}
+tasks.named('processClientResources') {
+    dependsOn 'phoneBrowserJar'
+    from layout.buildDirectory.dir('browser/resources')
+    from(configurations.phoneBrowserRuntime) { into 'browser/lib' }
+    from('browser-runtime/README.md') { into 'browser' }
+    doLast {
+        new File(destinationDir, 'browser/libraries.txt').text = configurations.phoneBrowserRuntime.files.collect { it.name }.join('\n')
+    }
+}
+
+tasks.register('checkPhoneCards', JavaExec) {
+    dependsOn verificationClasses
+    classpath = sourceSets.verification.runtimeClasspath
+    mainClass = 'com.createfly.vaporworks.PhoneCardGameTest'
+}
+tasks.named('check') { dependsOn 'checkPhoneCards' }
+
+// Exercise the native phone adapter against the same optional addon ABI used at compile time.
+sourceSets.verification.compileClasspath += sourceSets.client.output + sourceSets.client.compileClasspath
+sourceSets.verification.runtimeClasspath += sourceSets.client.output + sourceSets.client.compileClasspath
+tasks.register('checkPhoneNavigation', JavaExec) {
+    dependsOn verificationClasses, clientClasses
+    classpath = sourceSets.verification.runtimeClasspath
+    mainClass = 'com.createfly.vaporworks.PhoneNavigationVerification'
+}
+tasks.named('check') { dependsOn 'checkPhoneNavigation' }

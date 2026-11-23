@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IGI",
+    "RJR",
+    "ICI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:glass_pane",
+    "R": "minecraft:redstone",
+    "J": "vaporworks:berry_yogurt_juice",
+    "C": "createaddition:capacitor"
+  },
+  "result": {
+    "id": "vaporworks:emitter_042",
+    "count": 1
+  }
+}

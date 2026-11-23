@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "minecraft:water_bucket",
+    "minecraft:melon_slice",
+    "minecraft:glow_berries"
+  ],
+  "result": {
+    "id": "vaporworks:pineapple_lemon_juice",
+    "count": 4
+  }
+}

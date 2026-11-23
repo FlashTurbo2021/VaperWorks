@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "vaporworks",
+  "version": "${version}",
+  "name": "Vaporworks",
+  "icon": "assets/vaporworks/icon.png",
+  "description": "3D vapor devices, 30 Centaurus M200 editions, shared hookahs with water, tobacco and heat, refillable pods, Tesla charging and a Samsung-style phone with themes, private offline messages, Camerapture photos, voice notes, webcam video circles and Simple Voice Chat calls.",
+  "authors": ["Create Fly community"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "voicechat": ["com.createfly.vaporworks.PhoneVoicePlugin"],
+    "main": ["com.createfly.vaporworks.Vaporworks"],
+    "client": ["com.createfly.vaporworks.client.VaporworksClient"]
+  },
+  "mixins": ["vaporworks.client.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": ">=26.3 <26.4",
+    "java": ">=25",
+    "fabric-api": "*",
+    "createaddition": "*"
+  }
+}

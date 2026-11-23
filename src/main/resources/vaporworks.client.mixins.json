@@ -1,0 +1,25 @@
+{
+  "required": true,
+  "package": "com.createfly.vaporworks.client.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "PhoneMicrophoneMixin",
+    "PhoneNavigatorBoardMixin",
+    "RemoveCoilClickMixin",
+    "SmokingHandAnimationMixin",
+    "SmokingPlayerModelMixin",
+    "SmokingHeldItemMixin",
+    "PhoneEditBoxAccessor",
+    "PhoneDoomMouseMixin",
+    "BoomboxStateMixin",
+    "BoomboxRendererMixin",
+    "BoomboxSoundManagerAccessor",
+    "BoomboxSoundEngineAccessor",
+    "BoomboxItemVisualMixin",
+    "BoomboxItemResolverMixin",
+    "BoomboxChannelAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:dried_kelp",
+    "minecraft:wheat"
+  ],
+  "result": {
+    "id": "vaporworks:loose_tobacco",
+    "count": 1
+  }
+}

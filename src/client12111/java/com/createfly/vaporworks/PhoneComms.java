@@ -1,0 +1,2 @@
+package com.createfly.vaporworks;
+public final class PhoneComms { public record State(String phase,String peer,String name,boolean voiceReady,boolean recording,int seconds,String status,int signal,String transfer,int progress){public State(String phase,String peer,String name,boolean ready,boolean recording,int seconds,String status){this(phase,peer,name,ready,recording,seconds,status,4,"",0);}} }

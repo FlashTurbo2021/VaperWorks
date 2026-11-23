@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:charcoal",
+    "minecraft:charcoal",
+    "minecraft:sugar"
+  ],
+  "result": {
+    "id": "vaporworks:vessel_coal",
+    "count": 4
+  }
+}

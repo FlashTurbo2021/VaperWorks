@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "vaporworks:loose_tobacco",
+    "minecraft:kelp",
+    "#vaporworks:visual_token_paper"
+  ],
+  "result": {
+    "id": "vaporworks:visual_token_007",
+    "count": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ICI",
+    "RGR",
+    "IPI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "C": "createaddition:capacitor",
+    "R": "minecraft:redstone",
+    "G": "minecraft:gold_ingot",
+    "P": "vaporworks:coil"
+  },
+  "result": {
+    "id": "vaporworks:centaurus_m200_frame",
+    "count": 1
+  }
+}

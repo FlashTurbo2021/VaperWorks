@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "minecraft:water_bucket",
+    "vaporworks:loose_tobacco"
+  ],
+  "result": {
+    "id": "vaporworks:tobacco_juice",
+    "count": 4
+  }
+}

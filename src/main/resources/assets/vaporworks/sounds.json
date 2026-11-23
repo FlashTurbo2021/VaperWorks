@@ -1,0 +1,86 @@
+{
+  "inhale": {
+    "subtitle": "subtitles.vaporworks.inhale",
+    "sounds": [
+      "vaporworks:inhale"
+    ]
+  },
+  "exhale": {
+    "subtitle": "subtitles.vaporworks.exhale",
+    "sounds": [
+      "vaporworks:exhale"
+    ]
+  },
+  "phone_ring_0": {
+    "subtitle": "subtitles.vaporworks.phone_ring",
+    "sounds": [
+      {
+        "name": "vaporworks:phone_ring_0",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "phone_ring_1": {
+    "subtitle": "subtitles.vaporworks.phone_ring",
+    "sounds": [
+      {
+        "name": "vaporworks:phone_ring_1",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "phone_ring_2": {
+    "subtitle": "subtitles.vaporworks.phone_ring",
+    "sounds": [
+      {
+        "name": "vaporworks:phone_ring_2",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "phone_notify_0": {
+    "subtitle": "subtitles.vaporworks.phone_notify",
+    "sounds": [
+      {
+        "name": "vaporworks:phone_notify_0",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "phone_notify_1": {
+    "subtitle": "subtitles.vaporworks.phone_notify",
+    "sounds": [
+      {
+        "name": "vaporworks:phone_notify_1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "phone_notify_2": {
+    "subtitle": "subtitles.vaporworks.phone_notify",
+    "sounds": [
+      {
+        "name": "vaporworks:phone_notify_2",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "phone_vibration": {
+    "subtitle": "subtitles.vaporworks.phone_vibration",
+    "sounds": [
+      {
+        "name": "vaporworks:phone_vibration",
+        "attenuation_distance": 3
+      }
+    ]
+  },
+  "cough": {
+    "subtitle": "subtitles.vaporworks.cough",
+    "sounds": [
+      {
+        "name": "vaporworks:human/cough",
+        "attenuation_distance": 12
+      }
+    ]
+  }
+}

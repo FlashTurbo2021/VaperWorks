@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IRI",
+    "ICI",
+    " B "
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "R": "minecraft:lightning_rod",
+    "C": "createaddition:capacitor",
+    "B": "minecraft:copper_block"
+  },
+  "result": {
+    "id": "vaporworks:cell_tower",
+    "count": 1
+  }
+}

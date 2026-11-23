@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "vaporworks",
+  "version": "${version}",
+  "name": "Vaporworks Client",
+  "description": "Client-only renamed vanilla devices, smoke, hookahs, music and server-scoped MAX messaging.",
+  "authors": ["Create Fly community"],
+  "license": "MIT",
+  "icon": "assets/vaporworks/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.createfly.vaporworks.clientonly.ClientMod"],
+    "voicechat": ["com.createfly.vaporworks.clientonly.VoiceBridge"]
+  },
+  "mixins": ["vaporworks.clientonly.mixins.json"],
+  "depends": {"fabricloader": ">=0.19.5", "minecraft": ">=26.3 <26.4", "java": ">=25", "fabric-api": "*"},
+  "suggests": {"voicechat": "*"}
+}

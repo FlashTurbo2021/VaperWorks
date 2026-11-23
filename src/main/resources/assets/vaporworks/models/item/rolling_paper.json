@@ -1,0 +1,290 @@
+{
+  "credit": "Vaporworks original voxel design",
+  "texture_size": [
+    64,
+    64
+  ],
+  "textures": {
+    "all": "vaporworks:item/rolling_paper",
+    "particle": "vaporworks:item/rolling_paper"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        25,
+        145,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.72,
+        0.72,
+        0.72
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.38,
+        0.38,
+        0.38
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -60,
+        15
+      ],
+      "translation": [
+        1,
+        -1,
+        -2
+      ],
+      "scale": [
+        0.3,
+        0.3,
+        0.3
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.34,
+        0.34,
+        0.34
+      ]
+    }
+  },
+  "elements": [
+    {
+      "name": "sealed pouch",
+      "from": [
+        4.5,
+        3.0,
+        6.0
+      ],
+      "to": [
+        11.5,
+        12.0,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            3.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            3.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            3.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            3.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            3.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            3.75,
+            3.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "folded top seam",
+      "from": [
+        4.2,
+        11.5,
+        5.8
+      ],
+      "to": [
+        11.8,
+        12.4,
+        9.7
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "front label",
+      "from": [
+        5.0,
+        5.0,
+        5.83
+      ],
+      "to": [
+        11.0,
+        9.0,
+        6.02
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        }
+      }
+    }
+  ]
+}
