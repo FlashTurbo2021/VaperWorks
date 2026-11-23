@@ -2,6 +2,7 @@ package com.createfly.vaporworks.clientonly;
 
 import com.google.gson.*;
 import com.createfly.vaporworks.SmokeDynamics;
+import com.createfly.vaporworks.client.LandlineScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.player.Player;
@@ -29,16 +30,26 @@ public final class ClientSmoke {
     public static boolean interceptUse(Minecraft mc){
         if(mc.player==null)return false;
         if(mc.player.isShiftKeyDown()&&mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult contactHit&&contactHit.getEntity() instanceof Player other&&other!=mc.player&&other.distanceToSqr(mc.player)<=36){
-            for(InteractionHand contactHand:InteractionHand.values()){var phone=ClientMod.device(mc.player.getItemInHand(contactHand));if(phone!=null&&phone.model().kind().equals("phone")){
+            for(InteractionHand contactHand:InteractionHand.values()){var stack=mc.player.getItemInHand(contactHand);var phone=ClientMod.device(stack);if(LandlineScreen.recognizes(stack)||phone!=null&&phone.model().kind().equals("phone")){
                 RelayClient.requestContact(other.getUUID());mc.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.literal("Отправляю запрос · "+other.getName().getString()),true);return true;
             }}
         }
 
         if(mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit&&hit.getEntity() instanceof net.minecraft.world.entity.decoration.ItemFrame frame){
             // Empty/other frames and Shift+click must reach vanilla insertion/rotation.
-            if(mc.player.isShiftKeyDown()||!LaptopDevices.isLaptop(frame.getItem()))return false;var screen=new com.createfly.vaporworks.client.PhoneScreen(com.createfly.vaporworks.client.PhoneClient.snapshot(),LaptopDevices.profile(frame.getItem()));screen.attachLaptopFrame(frame.getUUID());mc.gui.setScreen(screen);return true;}
+            if(mc.player.isShiftKeyDown())return false;
+            if(LandlineScreen.recognizes(frame.getItem())){
+                mc.gui.setScreen(new LandlineScreen(frame));
+                return true;
+            }
+            if(!LaptopDevices.isLaptop(frame.getItem()))return false;
+            var screen=new com.createfly.vaporworks.client.PhoneScreen(com.createfly.vaporworks.client.PhoneClient.snapshot(),LaptopDevices.profile(frame.getItem()));screen.attachLaptopFrame(frame.getUUID());mc.gui.setScreen(screen);return true;}
         for(InteractionHand hand:InteractionHand.values()){
             var heldStack=mc.player.getItemInHand(hand);
+            if(LandlineScreen.recognizes(heldStack)){
+                mc.gui.setScreen(new LandlineScreen(null));
+                return true;
+            }
             if(LaptopDevices.isLaptop(heldStack)){com.createfly.vaporworks.client.PhoneClient.openComputer(heldStack);return true;}
             Catalog.Device d=ClientMod.device(heldStack);if(d==null)continue;
             if(d.model().kind().equals("food"))return false;
