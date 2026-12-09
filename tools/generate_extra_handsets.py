@@ -96,24 +96,24 @@ def handset_models(device, source, color, hinge):
         elements[4]["name"] = "centered camera island"
 
     if device in {"handset_011", "handset_012"}:
-        model["textures"]["display"] = "vaporworks:item/neutral/handset_flat_blue"
-        model["textures"]["glass"] = "vaporworks:item/neutral/handset_009_cover"
+        model["textures"]["display"] = "vaporworks:item/neutral/handset_screen_off"
         glass, display = elements[1:3]
-        front_surface(glass, [3, 0, 4, 1], "#glass")
+        front_surface(glass, [0, 0, 16, 16])
         front_surface(display, [0, 0, 16, 16])
     elif device in {"handset_008", "handset_009", "handset_010", "handset_013"}:
         # The inherited display image includes a colored island and cannot be
         # reused across different camera and notch positions.
-        model["textures"]["display"] = "vaporworks:item/neutral/handset_009_cover"
+        model["textures"]["display"] = "vaporworks:item/neutral/handset_screen_off"
+        model["textures"]["camera"] = "vaporworks:item/neutral/handset_009_cover"
         glass, display = elements[3:5] if hinge == "cross" else elements[1:3]
         front_surface(glass, [3, 0, 4, 1])
         front_surface(display, [0, 0, 16, 16])
         if device in {"handset_008", "handset_010", "handset_013"}:
             camera = elements[-1] if device == "handset_013" else elements[3]
-            front_surface(camera, [3, 0, 4, 1])
+            front_surface(camera, [3, 0, 4, 1], "#camera")
         if hinge == "cross":
             for lens in elements[-2:]:
-                front_surface(lens, [5, 1, 7, 3])
+                front_surface(lens, [5, 1, 7, 3], "#camera")
 
     case = load(models / f"{source}_case.json")
     if hinge == "side":

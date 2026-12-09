@@ -22,16 +22,24 @@ import java.util.Map;
 
 abstract class LandlineControls extends Screen {
     protected static final int WIDTH = 296, HEIGHT = 184;
+    protected static final int MOBILE_WIDTH = 228, MOBILE_HEIGHT = 174;
     private static final int PAGE_SIZE = 5;
     private static final int MAX_DIGITS = 9;
 
     public enum Kind {
-        KEYPAD("Стационарный телефон"), ROTARY("Старый телефон"), ANTIQUE("Антикварный телефон");
+        KEYPAD("Стационарный телефон", "phone"), ROTARY("Старый телефон", "old_phone"),
+        ANTIQUE("Антикварный телефон", "antique_phone"), CELLPHONE("Мобильный телефон", "cellphone");
 
         final String label;
+        final String model;
 
-        Kind(String label) {
+        Kind(String label, String model) {
             this.label = label;
+            this.model = model;
+        }
+
+        boolean rotary() {
+            return this == ROTARY || this == ANTIQUE;
         }
     }
 
@@ -63,10 +71,14 @@ abstract class LandlineControls extends Screen {
     }
 
     public static Kind kind(ItemStack stack) {
-        if (!stack.is(Items.IRON_INGOT)) return null;
         var name = stack.get(DataComponents.CUSTOM_NAME);
         if (name == null) return null;
-        return switch (name.getString()) {
+        String label = name.getString();
+        if (stack.is(Items.SHIELD)) {
+            return label.equals("Cellphone") || label.equals("Мобильный телефон") ? Kind.CELLPHONE : null;
+        }
+        if (!stack.is(Items.IRON_INGOT)) return null;
+        return switch (label) {
             case "Phone", "Телефон" -> Kind.KEYPAD;
             case "Old Phone", "Старый телефон" -> Kind.ROTARY;
             case "Antique Phone", "Антикварный телефон" -> Kind.ANTIQUE;
@@ -74,33 +86,51 @@ abstract class LandlineControls extends Screen {
         };
     }
 
+    public static String itemModel(ItemStack stack) {
+        Kind kind = kind(stack);
+        return kind == null ? null : kind.model;
+    }
+
     @Override
     protected void init() {
-        left = (width - WIDTH) / 2;
-        top = (height - HEIGHT) / 2;
+        boolean mobile = kind == Kind.CELLPHONE;
+        left = (width - (mobile ? MOBILE_WIDTH : WIDTH)) / 2;
+        top = (height - (mobile ? MOBILE_HEIGHT : HEIGHT)) / 2;
         dialKeys.clear();
         directoryKeys.clear();
-        if (kind == Kind.KEYPAD) {
+        if (!kind.rotary()) {
+            int keypadX = mobile ? 15 : 59;
+            int keypadY = mobile ? 71 : 67;
+            int keyStep = mobile ? 30 : 32;
+            int rowStep = mobile ? 18 : 22;
+            int keyWidth = mobile ? 26 : 28;
+            int keyHeight = mobile ? 15 : 18;
+            int color = mobile ? 0xffb4bcb3 : 0xffd5d0bd;
             for (int index = 0; index < 9; index++) {
                 char digit = (char) ('1' + index);
-                dialKeys.add(key(String.valueOf(digit), 59 + index % 3 * 32, 67 + index / 3 * 22, 28, 18,
-                        0xffd5d0bd, () -> append(digit)));
+                dialKeys.add(key(String.valueOf(digit), keypadX + index % 3 * keyStep,
+                        keypadY + index / 3 * rowStep, keyWidth, keyHeight, color, () -> append(digit)));
             }
-            dialKeys.add(key("Сбр", 59, 133, 28, 18, 0xffd5d0bd, () -> setDigits("")));
-            dialKeys.add(key("0", 91, 133, 28, 18, 0xffd5d0bd, () -> append('0')));
-            dialKeys.add(key("←", 123, 133, 28, 18, 0xffd5d0bd, this::backspace));
+            int bottom = keypadY + 3 * rowStep;
+            dialKeys.add(key("Сбр", keypadX, bottom, keyWidth, keyHeight, color, () -> setDigits("")));
+            dialKeys.add(key("0", keypadX + keyStep, bottom, keyWidth, keyHeight, color, () -> append('0')));
+            dialKeys.add(key("←", keypadX + 2 * keyStep, bottom, keyWidth, keyHeight, color, this::backspace));
         } else {
             dialKeys.add(key("Сбр", 53, 135, 24, 16, 0xffd5d0bd, () -> setDigits("")));
             dialKeys.add(key("←", 149, 135, 24, 16, 0xffd5d0bd, this::backspace));
         }
-        call = key("Вызов", 51, 157, 59, 18, 0xff93ad87, this::call);
-        hangup = key("Отбой", 114, 157, 59, 18, 0xffba9389, this::hangup);
+        int controlsY = mobile ? 147 : 157;
+        call = key("Вызов", mobile ? 12 : 51, controlsY, mobile ? 46 : 59, 18, 0xff93ad87, this::call);
+        hangup = key("Отбой", mobile ? 62 : 114, controlsY, mobile ? 46 : 59, 18, 0xffba9389, this::hangup);
+        int directoryX = mobile ? 128 : 193;
+        int directoryY = mobile ? 45 : 50;
         for (int i = 0; i < PAGE_SIZE; i++) {
             final int row = i;
-            directoryKeys.add(key("", 193, 50 + i * 19, 92, 17, 0xffe5dbc3, () -> select(row)));
+            directoryKeys.add(key("", directoryX, directoryY + i * 19, 92, 17,
+                    mobile ? 0xffc0cab9 : 0xffe5dbc3, () -> select(row)));
         }
-        previous = key("<", 193, 157, 24, 18, 0xffd5d0bd, () -> changePage(-1));
-        next = key(">", 261, 157, 24, 18, 0xffd5d0bd, () -> changePage(1));
+        previous = key("<", directoryX, controlsY, 24, 18, 0xffd5d0bd, () -> changePage(-1));
+        next = key(">", directoryX + 68, controlsY, 24, 18, 0xffd5d0bd, () -> changePage(1));
         updateControls();
     }
 
@@ -291,7 +321,7 @@ abstract class LandlineControls extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (kind != Kind.KEYPAD && idle() && event.button() == InputConstants.MOUSE_BUTTON_LEFT
+        if (kind.rotary() && idle() && event.button() == InputConstants.MOUSE_BUTTON_LEFT
                 && dial.press(event.x() - left, event.y() - top)) {
             updateControls();
             return true;
