@@ -10,6 +10,20 @@ import net.minecraft.util.RandomSource;
 import java.util.Optional;
 
 public final class VaporCloudParticle extends SingleQuadParticle {
+    private static final java.util.Set<VaporCloudParticle> LIVE =
+            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
+    public record CameraPuff(net.minecraft.world.phys.Vec3 position, float size, int color, int light) {}
+
+    public static java.util.List<CameraPuff> cameraPuffs(ClientLevel level, net.minecraft.world.phys.Vec3 center, int max) {
+        return LIVE.stream().filter(p->p.level==level&&p.isAlive()&&p.alpha>.02f)
+                .filter(p->center.distanceToSqr(p.x,p.y,p.z)<196)
+                .sorted(java.util.Comparator.comparingDouble(p->center.distanceToSqr(p.x,p.y,p.z)))
+                .limit(max).map(p->new CameraPuff(new net.minecraft.world.phys.Vec3(p.x,p.y,p.z),p.getQuadSize(1),
+                        (Math.round(p.alpha*255)<<24)|(Math.round(p.rCol*255)<<16)|
+                        (Math.round(p.gCol*255)<<8)|Math.round(p.bCol*255),p.getLightCoords(1))).toList();
+    }
+
     private static final ParticleLimit LIMIT = new ParticleLimit(SmokeDynamics.MAX_ACTIVE_CLOUDS);
     private final float initialSize;
     private final float initialAlpha;
@@ -47,6 +61,7 @@ public final class VaporCloudParticle extends SingleQuadParticle {
         yd = vy + .004 + random.nextDouble() * .004;
         zd = vz + (random.nextDouble() - .5) * .008;
         roll = oRoll = random.nextFloat() * 6.28318f;
+        LIVE.add(this);
     }
 
     @Override

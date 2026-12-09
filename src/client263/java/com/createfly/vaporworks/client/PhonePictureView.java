@@ -13,6 +13,7 @@ final class PhonePictureView {
     private static final Map<String,Picture> images=new LinkedHashMap<>(16,.75f,true);
     private static long scanned;
     private static List<String> files=List.of();
+    static void invalidateFiles(){scanned=0;}
     private static Path directory(){return Minecraft.getInstance().gameDirectory.toPath().resolve("screenshots");}
     static List<String> files(){if(System.currentTimeMillis()-scanned<2000)return files;scanned=System.currentTimeMillis();try(var paths=Files.list(directory())){files=paths.filter(p->p.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".png")).sorted(Comparator.reverseOrder()).map(p->p.getFileName().toString()).toList();}catch(Exception e){files=List.of();}return files;}
     static void draw(GuiGraphicsExtractor g,Font font,String name,int x,int y,int w,int h){

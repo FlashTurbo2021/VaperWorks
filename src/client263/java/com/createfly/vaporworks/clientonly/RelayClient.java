@@ -125,6 +125,16 @@ public final class RelayClient {
         long now=System.currentTimeMillis();if(now<nextPoll||!BUSY.compareAndSet(false,true))return;
         nextPoll=now+(OUT.isEmpty()?500:275);
         final String scope=room,url=currentConnection.primary(),nick=mc.player.getName().getString(),uuid=mc.player.getUUID().toString(),dimension=mc.level.dimension().identifier().toString();final long gen=generation;final Identity signing=identity;
+        final boolean phoneReady=VoiceBridgeCalls.numberReady();
+        final String phoneCall=VoiceBridgeCalls.currentNumberCall();
+        JsonObject scene;
+        try {
+            scene=com.createfly.vaporworks.client.PhoneCallView.relayScene(view);
+        } catch (RuntimeException error) {
+            ClientMod.LOG.debug("Could not sample phone call scene",error);
+            scene=null;
+        }
+        final JsonObject callScene=scene;
         IO.execute(()->{
             Pending attempted=null;
             boolean retryable=true;
@@ -139,6 +149,12 @@ public final class RelayClient {
                 if(!data.has("op"))data.addProperty("op","sync");
                 data.addProperty("room",scope);data.addProperty("nick",nick);data.addProperty("uuid",uuid);data.addProperty("dimension",dimension);data.addProperty("cursor",cursor);data.addProperty("eventCursor",eventCursor);
                 data.addProperty("modVersion",MOD_VERSION);
+                if(callScene!=null){
+                    if(data.has("parts"))callScene.remove("frame");
+                    data.add("callScene",callScene);
+                }else data.remove("callScene");
+                data.addProperty("phoneReady",phoneReady);
+                if(!phoneCall.isEmpty())data.addProperty("phoneCall",phoneCall);
                 String payload=Base64.getEncoder().encodeToString(GSON.toJson(data).getBytes(StandardCharsets.UTF_8));long timestamp=System.currentTimeMillis()/1000;String nonce=UUID.randomUUID().toString();
                 JsonObject envelope=new JsonObject();envelope.addProperty("key",signing.publicKey());envelope.addProperty("timestamp",timestamp);envelope.addProperty("nonce",nonce);envelope.addProperty("payload",payload);envelope.addProperty("signature",signing.sign(timestamp+"\n"+nonce+"\n"+payload));
                 var reply=currentConnection.route().send(HTTP,GSON.toJson(envelope));
@@ -164,16 +180,52 @@ public final class RelayClient {
                 }
                 if(gen!=generation)return;
                 history=merged;cursor=result.get("cursor").getAsLong();eventCursor=result.get("eventCursor").getAsLong();view=result;recoverySync=System.nanoTime();recoveryGeneration=gen;status=(reply.backup()?"Резерв · ":"Подключено · ")+scope;
-                mc.execute(()->{if(gen==generation){if(data.has("op")&&data.get("op").getAsString().startsWith("contact_")){String notice=data.get("op").getAsString().equals("contact_request")?"Запрос обмена контактами отправлен":data.get("op").getAsString().equals("contact_accept")?"Контакт добавлен":"Запрос отклонён";if(mc.player!=null)mc.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.literal(notice),true);}com.createfly.vaporworks.client.PhoneClient.relayUpdated();com.createfly.vaporworks.client.PhoneClient.received(result.getAsJsonArray("messages"));for(var e:result.getAsJsonArray("events"))ClientSmoke.remote(e.getAsJsonObject());}});
-            }catch(Exception e){if(gen==generation){recoveryGeneration=-1;if(retryable&&attempted!=null&&(attempted.data.has("parts")||(attempted.data.has("body")&&PhotoMessages.isAttachment(attempted.data.get("body").getAsString()))))OUT.offerFirst(attempted);status="Нет связи: "+e.getMessage();if(attempted!=null&&attempted.data.has("op")&&attempted.data.get("op").getAsString().startsWith("contact_")){String error=e.getMessage();mc.execute(()->{if(gen==generation&&mc.player!=null)mc.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.literal("Контакты: "+error),false);});}nextPoll=System.currentTimeMillis()+4000;}}
+                mc.execute(()->{if(gen==generation){applyPhoneResult(result);if(data.has("op")&&data.get("op").getAsString().startsWith("contact_")){String notice=data.get("op").getAsString().equals("contact_request")?"Запрос обмена контактами отправлен":data.get("op").getAsString().equals("contact_accept")?"Контакт добавлен":"Запрос отклонён";if(mc.player!=null)mc.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.literal(notice),true);}com.createfly.vaporworks.client.PhoneClient.relayUpdated();com.createfly.vaporworks.client.PhoneClient.received(result.getAsJsonArray("messages"));for(var e:result.getAsJsonArray("events"))ClientSmoke.remote(e.getAsJsonObject());}});
+            }catch(Exception e){if(gen==generation){recoveryGeneration=-1;if(retryable&&attempted!=null&&(attempted.data.has("parts")||(attempted.data.has("body")&&PhotoMessages.isAttachment(attempted.data.get("body").getAsString()))))OUT.offerFirst(attempted);status="Нет связи: "+e.getMessage();phoneOperationFailed(mc,gen,attempted,status);if(attempted!=null&&attempted.data.has("op")&&attempted.data.get("op").getAsString().startsWith("contact_")){String error=e.getMessage();mc.execute(()->{if(gen==generation&&mc.player!=null)mc.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.literal("Контакты: "+error),false);});}nextPoll=System.currentTimeMillis()+4000;}}
             finally{BUSY.set(false);}
+        });
+    }
+    public static JsonObject phoneDirectory(){
+        var snapshot=view;
+        return snapshot.has("phoneDirectory")?snapshot.getAsJsonObject("phoneDirectory"):new JsonObject();
+    }
+    private static void applyPhoneResult(JsonObject response){
+        if(!response.has("phoneDirectory"))return;
+        var result=response.getAsJsonObject("phoneDirectory");
+        if(result.has("id"))VoiceBridgeCalls.numberResult(result);
+        else if(result.has("notice")||result.has("error")){
+            String notice=result.get(result.has("error")?"error":"notice").getAsString();
+            if(Minecraft.getInstance().gui.screen() instanceof com.createfly.vaporworks.client.PhoneScreen screen)
+                screen.numberFeedback(notice);
+        }
+    }
+    private static void phoneOperationFailed(Minecraft mc,long gen,Pending attempted,String message){
+        if(attempted==null||!attempted.data.has("op"))return;
+        String op=attempted.data.get("op").getAsString();
+        if(!op.equals("phone_dial")&&!op.equals("phone_members")&&!op.equals("phone_save_contact"))return;
+        mc.execute(()->{
+            if(gen!=generation)return;
+            if(op.equals("phone_dial")){
+                var result=new JsonObject();
+                result.add("id",attempted.data.get("id"));
+                result.addProperty("error",message);
+                VoiceBridgeCalls.numberResult(result);
+            }else if(mc.gui.screen() instanceof com.createfly.vaporworks.client.PhoneScreen screen){
+                screen.numberFeedback(message);
+            }
         });
     }
     private static String cacheKey(String url,String room)throws Exception{return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest((((url.equals(DEFAULT_ENDPOINT)||url.equals(RelayRoute.BACKUP))?PREVIOUS_DEFAULT_ENDPOINT:url)+"\n"+room).getBytes(StandardCharsets.UTF_8))).substring(0,24);}
     public static boolean isContact(String account){for(var value:list("users"))if(value.getAsJsonObject().get("account").getAsString().equals(account)&&!account.equals(RelayClient.account))return true;return false;}
     public static void requestContact(java.util.UUID uuid){JsonObject p=new JsonObject();p.addProperty("op","contact_request");p.addProperty("targetUuid",uuid.toString());send(p);}
     public static void respondContact(String account,boolean accept){JsonObject p=new JsonObject();p.addProperty("op",accept?"contact_accept":"contact_decline");p.addProperty("target",account);send(p);}
-    public static synchronized void send(JsonObject data){if(endpoint.isEmpty()||room.isEmpty()){status="Настрой сервис и подключись к серверу";return;}if(!OUT.offer(new Pending(room,data.deepCopy())))status="Очередь заполнена, повтори позже";}
+    public static void send(JsonObject data){enqueue(data);}
+    public static synchronized boolean enqueue(JsonObject data){
+        if(endpoint.isEmpty()||room.isEmpty()){status="Настрой сервис и подключись к серверу";return false;}
+        if(OUT.offer(new Pending(room,data.deepCopy())))return true;
+        status="Очередь заполнена, повтори позже";
+        return false;
+    }
     public static synchronized boolean photo(String target,List<String> parts){
         if(endpoint.isEmpty()||room.isEmpty()){status="Настрой сервис и подключись к серверу";return false;}
         var pending=new ArrayList<Pending>();

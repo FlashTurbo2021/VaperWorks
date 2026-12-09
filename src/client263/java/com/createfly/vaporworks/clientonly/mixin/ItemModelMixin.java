@@ -1,5 +1,6 @@
 package com.createfly.vaporworks.clientonly.mixin;
 import com.createfly.vaporworks.clientonly.ClientMod;
+import com.createfly.vaporworks.clientonly.FramedDeviceModels;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.component.DataComponents;
@@ -11,6 +12,12 @@ public class ItemModelMixin {
     // Prepare the visual copy before model-selection wrappers such as RPF run.
     @ModifyVariable(method={"updateForTopItem","appendItemLayers"},at=@At("HEAD"),argsOnly=true)
     private ItemStack vaporworks$model(ItemStack original,net.minecraft.client.renderer.item.ItemStackRenderState state,ItemStack stack,net.minecraft.world.item.ItemDisplayContext context,net.minecraft.world.level.Level level,net.minecraft.world.entity.ItemOwner owner,int seed){
+        Identifier deviceModel = FramedDeviceModels.bundledModel(original);
+        if (deviceModel != null) {
+            ItemStack visual = original.copy();
+            visual.set(DataComponents.ITEM_MODEL, deviceModel);
+            return visual;
+        }
         String laptop=com.createfly.vaporworks.clientonly.LaptopDevices.model(original);
         if(laptop!=null&&com.createfly.vaporworks.clientonly.LaptopDevices.available(laptop)){
             ItemStack visual=original.copy();visual.set(DataComponents.ITEM_MODEL,Identifier.fromNamespaceAndPath("vaporworks","portable_"+laptop));return visual;

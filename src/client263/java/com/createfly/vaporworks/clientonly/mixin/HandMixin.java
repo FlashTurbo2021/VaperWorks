@@ -1,28 +1,57 @@
 package com.createfly.vaporworks.clientonly.mixin;
-import com.createfly.vaporworks.clientonly.*;
-import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.state.level.PlayerRenderState;
-import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.item.ItemStack;
+
+import com.createfly.vaporworks.client.PhoneCallView;
+import com.createfly.vaporworks.clientonly.CallHandsetVisual;
+import com.createfly.vaporworks.clientonly.ClientMod;
+import com.createfly.vaporworks.clientonly.ClientSmoke;
+import com.createfly.vaporworks.clientonly.HookahHoses;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
+import net.minecraft.client.renderer.state.level.PlayerRenderState;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
 @Mixin(FirstPersonHandsAndItemsRenderer.class)
 public abstract class HandMixin {
-    @Inject(method="submitArmWithItem",at=@At("HEAD"))
-    private void vaporworks$raise(PlayerRenderState player,FirstPersonHandsAndItemsRenderState hands,float dt,float pitch,InteractionHand hand,float swing,ItemStack stack,float equip,PoseStack pose,SubmitNodeCollector collector,int light,CallbackInfo ci){
-        pose.pushPose();if(!ClientSmoke.drawing()||ClientSmoke.hand()!=hand)return;
-        float elapsed=ClientSmoke.ticks()+dt,rise=Math.min(1,elapsed/8f);rise=rise*rise*(3-2*rise);
-        var arm=hand==InteractionHand.MAIN_HAND?player.avatarRenderState.mainArm:player.avatarRenderState.mainArm.getOpposite();float side=arm==net.minecraft.world.entity.HumanoidArm.RIGHT?-1:1;
-        var device=ClientMod.device(stack);boolean effect_stick=device!=null&&device.model().kind().equals("effect_stick");
-        pose.translate((effect_stick?.43f:.46f)*side*rise,(effect_stick?.35f:.32f)*rise+(float)Math.sin(elapsed*.18f)*.012f,(effect_stick?-.14f:-.18f)*rise);
-        pose.rotate(Axis.XP.rotation((effect_stick?-.18f:-.22f)*rise));
+    @Shadow
+    private void renderPlayerHand(PoseStack pose, SubmitNodeCollector collector, int light,
+                                  HumanoidArm arm, PlayerRenderState player) {}
 
+    @Inject(method = "submitArmWithItem", at = @At("HEAD"), cancellable = true)
+    private void vaporworks$raise(PlayerRenderState player, FirstPersonHandsAndItemsRenderState hands,
+                                 float dt, float pitch, InteractionHand hand, float swing, ItemStack stack,
+                                 float equip, PoseStack pose, SubmitNodeCollector collector, int light, CallbackInfo ci) {
+        HumanoidArm arm = hand == InteractionHand.MAIN_HAND
+                ? player.avatarRenderState.mainArm : player.avatarRenderState.mainArm.getOpposite();
+        if (PhoneCallView.hideHeldItem(arm, stack)) {
+            ci.cancel();
+            return;
+        }
+
+        pose.pushPose();
+        if (!ClientSmoke.drawing() || ClientSmoke.hand() != hand) return;
+        float elapsed = ClientSmoke.ticks() + dt;
+        float rise = Math.min(1, elapsed / 8f);
+        rise = rise * rise * (3 - 2 * rise);
+        float side = arm == HumanoidArm.RIGHT ? -1 : 1;
+        var device = ClientMod.device(stack);
+        boolean effectStick = device != null && device.model().kind().equals("effect_stick");
+        pose.translate((effectStick ? .43f : .46f) * side * rise,
+                (effectStick ? .35f : .32f) * rise + (float) Math.sin(elapsed * .18f) * .012f,
+                (effectStick ? -.14f : -.18f) * rise);
+        pose.rotate(Axis.XP.rotation((effectStick ? -.18f : -.22f) * rise));
     }
+
     @Inject(method="submitArmWithItem",at=@At(value="INVOKE",target="Lnet/minecraft/client/renderer/item/ItemStackRenderState;submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;III)V"))
     private void vaporworks$mouth(PlayerRenderState player,FirstPersonHandsAndItemsRenderState hands,float dt,float pitch,InteractionHand hand,float swing,ItemStack stack,float equip,PoseStack pose,SubmitNodeCollector collector,int light,CallbackInfo ci){
         var device=ClientMod.device(stack);
@@ -42,6 +71,25 @@ public abstract class HandMixin {
         var renderer=net.minecraft.client.Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(net.minecraft.client.Minecraft.getInstance().player);
         if(renderer instanceof net.minecraft.client.renderer.entity.player.AvatarRenderer avatar){if(side>0)avatar.renderRightHand(pose,collector,light,player.avatarRenderState.skin.body().texturePath(),player.avatarRenderState.showRightSleeve);else avatar.renderLeftHand(pose,collector,light,player.avatarRenderState.skin.body().texturePath(),player.avatarRenderState.showLeftSleeve);}pose.popPose();
     }
-    @Inject(method="submitArmWithItem",at=@At("RETURN"))
-    private void vaporworks$restore(PlayerRenderState player,FirstPersonHandsAndItemsRenderState hands,float dt,float pitch,InteractionHand hand,float swing,ItemStack stack,float equip,PoseStack pose,SubmitNodeCollector collector,int light,CallbackInfo ci){pose.popPose();}
+
+    @Inject(method = "submitHandsWithItems", at = @At("RETURN"))
+    private void vaporworks$callHandset(float delta, PoseStack pose, SubmitNodeCollector collector,
+                                       PlayerRenderState player, FirstPersonHandsAndItemsRenderState hands, CallbackInfo ci) {
+        if (!PhoneCallView.inHand()) return;
+        var mc = Minecraft.getInstance();
+        int light = mc.getEntityRenderDispatcher().getPackedLightCoords(mc.player, delta);
+        pose.pushPose();
+        float shift = CallHandsetVisual.horizontalAdjustment();
+        CallHandsetVisual.positionLeftArm(pose, shift);
+        renderPlayerHand(pose, collector, light, HumanoidArm.LEFT, player);
+        pose.popPose();
+        CallHandsetVisual.submit(pose, collector, light, shift);
+    }
+
+    @Inject(method = "submitArmWithItem", at = @At("RETURN"))
+    private void vaporworks$restore(PlayerRenderState player, FirstPersonHandsAndItemsRenderState hands,
+                                    float dt, float pitch, InteractionHand hand, float swing, ItemStack stack,
+                                    float equip, PoseStack pose, SubmitNodeCollector collector, int light, CallbackInfo ci) {
+        pose.popPose();
+    }
 }

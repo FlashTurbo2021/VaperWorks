@@ -4,13 +4,21 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.item.ItemStack;
 
 public final class LandlineScreen extends LandlineControls {
     public LandlineScreen(Kind kind, ItemFrame frame) {
         super(kind, frame);
+    }
+
+    public static Screen forItem(ItemStack stack, ItemFrame frame, boolean sneaking) {
+        Kind kind = kind(stack);
+        if (kind == Kind.CELLPHONE) return sneaking ? null : new CellphoneScreen(frame);
+        return kind == null ? null : new LandlineScreen(kind, frame);
     }
 
     @Override
@@ -22,7 +30,7 @@ public final class LandlineScreen extends LandlineControls {
     public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float partial) {
         g.fill(0, 0, width, height, 0x770a100e);
 
-        boolean rotary = kind != Kind.KEYPAD;
+        boolean rotary = kind.rotary();
         boolean antique = kind == Kind.ANTIQUE;
         int border = rotary ? antique ? 0xff382217 : 0xff171b1d : 0xff605b4d;
         int edge = rotary ? antique ? 0xff81552f : 0xff363b3e : 0xffb7ae96;
@@ -54,7 +62,7 @@ public final class LandlineScreen extends LandlineControls {
 
         g.nextStratum();
         String heading = switch (kind) {
-            case KEYPAD -> "СТАЦИОНАРНЫЙ";
+            case KEYPAD, CELLPHONE -> "СТАЦИОНАРНЫЙ";
             case ROTARY -> "ДИСКОВЫЙ";
             case ANTIQUE -> "АНТИКВАРНЫЙ";
         };
@@ -139,7 +147,7 @@ public final class LandlineScreen extends LandlineControls {
         g.text(font, label, left + x, top + y, color, false);
     }
 
-    private static final class Key extends AbstractButton {
+    static final class Key extends AbstractButton {
         private final int color;
         private final Runnable action;
 

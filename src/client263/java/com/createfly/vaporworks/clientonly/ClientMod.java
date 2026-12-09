@@ -25,6 +25,7 @@ public final class ClientMod implements ClientModInitializer {
                 } catch(Exception error) { LOG.error("Unable to reload content pack",error); }
             });
         RelayClient.init();
+        com.createfly.vaporworks.client.PhoneCallView.registerKey();
         ClientTickEvents.END_CLIENT_TICK.register(mc->{RelayClient.tick(mc);com.createfly.vaporworks.client.PhoneClient.tickCalls(mc);HookahMarkers.tick(mc);HookahHoses.tick(mc);ClientSmoke.tick(mc);ClientVisualToken.tick(mc);BoomboxAudio.tick(mc);BoomboxCarry.tick(mc);if(mc.level==null)BoomboxAudio.stopIfLoaded();});
         ClientLifecycleEvents.CLIENT_STOPPING.register(mc->{com.createfly.vaporworks.client.PhoneClient.shutdown();RelayClient.close();BoomboxAudio.stop();});
         ItemTooltipCallback.EVENT.register((stack,context,flag,lines)->{

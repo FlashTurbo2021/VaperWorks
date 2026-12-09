@@ -175,9 +175,19 @@ public final class ClientOnlyTest {
             contacts(photoAlice,photoBob,"photos.example");
             var photoImage=new java.awt.image.BufferedImage(160,120,java.awt.image.BufferedImage.TYPE_INT_RGB);var randomPhoto=new Random(7);for(int y=0;y<120;y++)for(int x=0;x<160;x++)photoImage.setRGB(x,y,randomPhoto.nextInt());
             Path photoSource=temp.resolve("photo.png");javax.imageio.ImageIO.write(photoImage,"png",photoSource.toFile());var photoParts=PhotoMessages.encode(photoSource);check(photoParts.size()>1,"HTTP photo uses multiple messages");
-            for(String part:photoParts){var upload=payload("message","photos.example");upload.addProperty("target",photoBob.account());upload.addProperty("body",part);request(photoAlice,upload);}
+            var secondPhotoParts=PhotoMessages.encode(photoSource);
+            check(!photoParts.getFirst().equals(secondPhotoParts.getFirst()),"Repeated photo sends have distinct IDs");
+            for(var sending:List.of(photoParts,secondPhotoParts))for(int i=0;i<sending.size();i+=20){
+                var upload=payload("attachment","photos.example");upload.addProperty("target",photoBob.account());
+                var batch=new JsonArray();for(String part:sending.subList(i,Math.min(i+20,sending.size())))batch.add(part);upload.add("parts",batch);
+                request(photoAlice,upload);request(photoAlice,upload); // retry must not duplicate a send
+            }
             var deliveredPhotos=request(photoBob,payload("sync","photos.example")).getAsJsonArray("messages");
-            check(PhotoMessages.decode(deliveredPhotos,temp.resolve("photo-cache")).size()==1,"Actual signed HTTP relay delivers and reconstructs photo");
+            var decodedPhotos=PhotoMessages.decode(deliveredPhotos,temp.resolve("photo-cache"));
+            check(decodedPhotos.size()==2,"Repeated photo reaches recipient twice, while retries are deduplicated");
+            var firstImage=javax.imageio.ImageIO.read(temp.resolve("photo-cache").resolve(decodedPhotos.get(0).ref().substring(PhotoMessages.REF.length())+".png").toFile());
+            var secondImage=javax.imageio.ImageIO.read(temp.resolve("photo-cache").resolve(decodedPhotos.get(1).ref().substring(PhotoMessages.REF.length())+".png").toFile());
+            check(firstImage.getWidth()==secondImage.getWidth()&&firstImage.getHeight()==secondImage.getHeight()&&java.util.Arrays.equals(firstImage.getRGB(0,0,firstImage.getWidth(),firstImage.getHeight(),null,0,firstImage.getWidth()),secondImage.getRGB(0,0,secondImage.getWidth(),secondImage.getHeight(),null,0,secondImage.getWidth())),"Repeated sends retain identical pixels");
             check(PhotoMessages.decode(request(e,payload("sync","photos.example")).getAsJsonArray("messages"),temp.resolve("forbidden-photo-cache")).isEmpty(),"Photo inherits private message access control");
             Identity roundAlice=new Identity(temp.resolve("round-alice")),roundBob=new Identity(temp.resolve("round-bob"));
             request(roundAlice,payload("sync","rounds.example"));request(roundBob,payload("sync","rounds.example"));

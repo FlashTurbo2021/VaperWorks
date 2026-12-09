@@ -19,7 +19,15 @@ public final class PhoneClient {
     private static long nextSync;
     private static Ledger ledger;
     private static Path ledgerPath;
-    private static final class Ledger {int coins=500,color=0xffffff,strap=0x30363b,mode,ringtone,notification;long daily;Integer modelColor;Map<String,Integer> phoneColors=new HashMap<>();String customRingtone="",ringtoneName="";}
+    private static final class Ledger {int coins=500,color=0xffffff,strap=0x30363b,mode,ringtone,notification;long daily;Integer modelColor;Map<String,Integer> phoneColors=new HashMap<>();String customRingtone="",ringtoneName="";boolean preferFox;}
+    public static boolean preferFox(){return ledger().preferFox;}
+    public static void preferFox(boolean value){ledger().preferFox=value;save();}
+    public static void openPreferred(){
+        if(preferFox()&&FoxMobileApp.open(Minecraft.getInstance()))return;
+        open();
+        if(preferFox()&&Minecraft.getInstance().gui.screen() instanceof PhoneScreen screen)
+            screen.feedback(net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("voicechat")?"Не удалось открыть Fox Mobile":"Для Fox Mobile нужен Simple Voice Chat");
+    }
     public static String ringtoneTitle(){var l=ledger();return l.customRingtone!=null&&!l.customRingtone.isBlank()?l.ringtoneName:PhoneAlerts.RINGTONES[Math.floorMod(l.ringtone,3)];}
     public static void importRingtone(Path source,PhoneScreen screen){
         Path destination=RelayClient.DIR.resolve("ringtones/"+hash(scope())+".pcm");var account=ledger();
@@ -35,7 +43,7 @@ public final class PhoneClient {
         if(l.modelColor!=null)return l.modelColor;
         return l.color!=0xffffff?Integer.valueOf(l.color):null;
     }
-    public static boolean isPhone(ItemStack stack){if(LaptopDevices.isLaptop(stack))return true;var d=ClientMod.device(stack);return d!=null&&d.model().kind().equals("phone");}
+    public static boolean isPhone(ItemStack stack){if(LaptopDevices.isLaptop(stack)||LandlineScreen.kind(stack)==LandlineControls.Kind.KEYPAD)return true;var d=ClientMod.device(stack);return d!=null&&d.model().kind().equals("phone");}
     public static String device(){var p=Minecraft.getInstance().player;if(p==null)return "samsung";var stack=p.getMainHandItem();if(!isPhone(stack))stack=p.getOffhandItem();var d=ClientMod.device(stack);return d==null?"samsung":d.model().id();}
     private static String scope(){var mc=Minecraft.getInstance();String server=mc.getCurrentServer()==null?"singleplayer:"+(mc.getSingleplayerServer()==null?"local":mc.getSingleplayerServer().getWorldData().getLevelName()):RelayClient.normalizeRoom(mc.getCurrentServer().ip);return server+"|"+(mc.player==null?"":mc.player.getUUID());}
     private static String hash(String s){try{return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(s.getBytes(java.nio.charset.StandardCharsets.UTF_8))).substring(0,24);}catch(Exception e){throw new IllegalStateException(e);}}
@@ -70,7 +78,7 @@ public final class PhoneClient {
             List<String> members=new ArrayList<>(),admins=new ArrayList<>();if(g.has("members"))for(var id:g.getAsJsonArray("members"))members.add(id.getAsString());if(g.has("admins"))for(var id:g.getAsJsonArray("admins"))admins.add(id.getAsString());return new PhoneData.Group(target,str(g,"name"),str(g,"owner"),members,g.has("channel")&&g.get("channel").getAsBoolean(),admins);}
         return null;
     }
-    static void tick(PhoneScreen screen){if(cards!=null&&cards.botStep(System.currentTimeMillis()))screen.acceptCards(new PhoneDurak.State(List.of(),cards.view(Minecraft.getInstance().player.getUUID().toString()),""));long now=System.currentTimeMillis();if(now>=nextSync){nextSync=now+500;screen.refresh();screen.refreshGroup();}}
+    static void tick(PhoneScreen screen){if(cards!=null&&cards.botStep(System.currentTimeMillis()))screen.acceptCards(new PhoneDurak.State(List.of(),cards.view(Minecraft.getInstance().player.getUUID().toString()),""));long now=System.currentTimeMillis();if(now>=nextSync){nextSync=now+500;screen.refresh();screen.refreshGroup();screen.refreshNumberDirectory();}}
     private static String contactNoticeScope="";
     private static final Set<String> contactNotices=new HashSet<>();
     private static final Map<String,String> pendingContactNotices=new LinkedHashMap<>();
@@ -102,7 +110,7 @@ public final class PhoneClient {
         pendingContactNotices.keySet().retainAll(active);
         contactNotices.retainAll(active);
     }
-    public static void relayUpdated(){contactNotifications();var mc=Minecraft.getInstance();if(mc.player!=null&&mc.gui.screen() instanceof PhoneScreen screen){screen.refresh();screen.refreshGroup();acceptOnlineCards(screen);screen.acceptFour(RelayClient.view.has("four")?RelayClient.view.getAsJsonObject("four"):new JsonObject());}}
+    public static void relayUpdated(){contactNotifications();var mc=Minecraft.getInstance();if(mc.player!=null&&mc.gui.screen() instanceof PhoneScreen screen){screen.refresh();screen.refreshGroup();screen.refreshNumberDirectory();acceptOnlineCards(screen);screen.acceptFour(RelayClient.view.has("four")?RelayClient.view.getAsJsonObject("four"):new JsonObject());}}
     private static void acceptOnlineCards(PhoneScreen screen){
         if(!onlineCards||!RelayClient.view.has("durak"))return;
         try{var state=RelayClient.view.getAsJsonObject("durak").deepCopy();
@@ -131,6 +139,7 @@ public final class PhoneClient {
     public static void tickCalls(Minecraft mc){
         if(mc.player!=null&&mc.gui.screen() instanceof PhoneScreen screen)tick(screen);
         VoiceBridgeCalls.tick(mc);
+        PhoneCallView.tick(mc);
         if(!VoiceBridgeCalls.incoming()||mc.player==null) {stopRinging(mc);return;}
         var l=ledger();
         if(l.mode!=0){stopRinging(mc);if(l.mode==1&&System.currentTimeMillis()>=nextVibration){nextVibration=System.currentTimeMillis()+4000;vibrationUntil=System.currentTimeMillis()+800;}return;}
@@ -164,9 +173,9 @@ public final class PhoneClient {
 
             case "boomboxcontrol" -> {if(target.equals("strapcolor")){l.strap=value&0xffffff;save();screen.feedback("Цвет ремня сохранён");}}
             case "callaudio" -> VoiceBridgeCalls.audio(value);
-            case "accept" -> VoiceBridgeCalls.accept();
+            case "accept" -> VoiceBridgeCalls.accept(value!=0);
             case "hangup" -> VoiceBridgeCalls.hangup();
-            case "dial" -> {VoiceBridgeCalls.call(target);screen.feedback(RelayClient.status);}
+            case "dial" -> {VoiceBridgeCalls.call(target,value!=0);screen.feedback(RelayClient.status);}
             case "durak" -> {
                 if(target.equals("online")||target.equals("join")||target.equals("list")&&cards==null||onlineCards&&!target.equals("bots")){
                     onlineCards=true;cards=null;var request=new JsonObject();request.addProperty("op","durak");request.addProperty("action",target.equals("online")?"create":target);request.addProperty("table",text);request.addProperty("value",value);RelayClient.send(request);acceptOnlineCards(screen);return;

@@ -9,6 +9,8 @@
     "FrameMixin",
     "HoseVisibilityMixin",
     "HandMixin",
+    "CallCameraRenderMixin",
+    "CallPhoneScreenMixin",
     "HoseProjectionMixin",
     "PlayerPoseMixin",
     "SmokingHeldItemMixin",

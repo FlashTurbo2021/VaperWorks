@@ -38,9 +38,9 @@ public final class ClientSmoke {
         if(mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit&&hit.getEntity() instanceof net.minecraft.world.entity.decoration.ItemFrame frame){
             // Empty/other frames and Shift+click must reach vanilla insertion/rotation.
             if(mc.player.isShiftKeyDown())return false;
-            var landline=LandlineScreen.kind(frame.getItem());
+            var landline=LandlineScreen.forItem(frame.getItem(),frame,false);
             if(landline!=null){
-                mc.gui.setScreen(new LandlineScreen(landline,frame));
+                mc.gui.setScreen(landline);
                 return true;
             }
             var profile=KsepsMonitors.profile(frame.getItem());
@@ -49,9 +49,13 @@ public final class ClientSmoke {
             var screen=new com.createfly.vaporworks.client.PhoneScreen(com.createfly.vaporworks.client.PhoneClient.snapshot(),profile);screen.attachLaptopFrame(frame.getUUID());mc.gui.setScreen(screen);return true;}
         for(InteractionHand hand:InteractionHand.values()){
             var heldStack=mc.player.getItemInHand(hand);
-            var landline=LandlineScreen.kind(heldStack);
+            if(com.createfly.vaporworks.client.PhoneClient.isPhone(heldStack)&&!LaptopDevices.isLaptop(heldStack)){
+                com.createfly.vaporworks.client.PhoneClient.openPreferred();
+                return true;
+            }
+            var landline=LandlineScreen.forItem(heldStack,null,mc.player.isShiftKeyDown());
             if(landline!=null){
-                mc.gui.setScreen(new LandlineScreen(landline,null));
+                mc.gui.setScreen(landline);
                 return true;
             }
             if(LaptopDevices.isLaptop(heldStack)){com.createfly.vaporworks.client.PhoneClient.openComputer(heldStack);return true;}
@@ -66,7 +70,6 @@ public final class ClientSmoke {
                 }
                 return true;
             }
-            if(d.model().kind().equals("phone")){com.createfly.vaporworks.client.PhoneClient.open();return true;}
             if(d.model().kind().equals("boombox")){mc.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.literal("Управление бумбоксом: телефон → Музыка"),true);return true;}
         }
         return false;

@@ -16,7 +16,9 @@ public final class VoiceBridgeCalls {
     private static UUID legacyGroup,legacyPeer;
     private static String legacyName="";
     private static final Set<UUID> seenLegacy=new HashSet<>();
-    private static boolean caller,joined;
+    private static boolean caller,joined,numberedCall,video;
+    private static String numberedName="";
+    private static UUID numberedUuid;
     private static boolean wasMuted,wasDisabled,audioChanged;
     private static boolean ready(){
         if(!FabricLoader.getInstance().isModLoaded("voicechat")){RelayClient.status="Установи Simple Voice Chat для звонков";return false;}
@@ -24,7 +26,10 @@ public final class VoiceBridgeCalls {
     }
     static void externalEnded(){if(audioChanged)try{Adapter.audio(wasMuted,wasDisabled);}catch(LinkageError|RuntimeException ignored){}audioChanged=false;}
     public static boolean idle(){return phase.equals("idle");}
-    public static void call(String target){
+    public static boolean video() { return video; }
+    public static String sceneCallId() { return video && phase.equals("active") && !numberedCall ? id : ""; }
+    public static void call(String target) { call(target,false); }
+    public static void call(String target,boolean withVideo){
         String contactAccount=target;
         if(target.startsWith("svc:")){contactAccount="";for(var value:RelayClient.list("users")){var user=value.getAsJsonObject();if(user.has("uuid")&&target.substring(4).equals(user.get("uuid").getAsString())){contactAccount=user.get("account").getAsString();break;}}}
         if(!RelayClient.isContact(contactAccount)){RelayClient.status="Сначала обменяйтесь контактами: Shift + ПКМ с телефоном";return;}
@@ -43,32 +48,97 @@ public final class VoiceBridgeCalls {
         if(target.startsWith("svc:")){Adapter.legacyDial(UUID.fromString(target.substring(4)));return;}
         if(RelayClient.endpoint.isEmpty()||RelayClient.room.isEmpty()){RelayClient.status="Подключи сервис MAX в настройках телефона";return;}
         if(VoiceBridge.api.getGroup()!=null){RelayClient.status="Сначала выйди из текущей голосовой группы";return;}
-        peer=target;id=UUID.randomUUID().toString();password=UUID.randomUUID().toString().replace("-","").substring(0,20);caller=true;scope=RelayClient.room;
+        video=withVideo;peer=target;id=UUID.randomUUID().toString();password=UUID.randomUUID().toString().replace("-","").substring(0,20);caller=true;scope=RelayClient.room;
         phase="outgoing";deadline=System.currentTimeMillis()+30000;signal("invite");publish();
     }
-    private static void signal(String action){if(legacyPeer!=null)return;JsonObject p=new JsonObject();p.addProperty("action",action);p.addProperty("id",id);if(action.equals("invite"))p.addProperty("password",password);RelayClient.message(peer,PREFIX+p);}
+    public static boolean numberReady(){
+        if(!idle()||!PhoneClient.comms.state.phase().equals("idle")||CallCompatibility.busy()
+                ||!FabricLoader.getInstance().isModLoaded("voicechat"))return false;
+        try{return VoiceBridge.api!=null&&!VoiceBridge.api.isDisconnected()&&VoiceBridge.api.getGroup()==null;}
+        catch(LinkageError|RuntimeException e){return false;}
+    }
+    static String currentNumberCall(){return numberedCall?id:"";}
+
+    public static String dialNumber(String number){
+        if(!RelayClient.phoneDirectory().has("number"))return "Сервис MAX ещё не поддерживает номера";
+        if(!idle()||CallCompatibility.busy())return "Заверши текущий вызов";
+        if(number.isBlank())return "Введи номер";
+        if(!ready())return RelayClient.status;
+        if(!numberReady())return "Сначала выйди из текущей голосовой группы";
+
+        var request=new JsonObject();
+        String callId=UUID.randomUUID().toString();
+        String secret=UUID.randomUUID().toString().replace("-","").substring(0,20);
+        request.addProperty("op","phone_dial");
+        request.addProperty("number",number);
+        request.addProperty("id",callId);
+        request.addProperty("password",secret);
+        if(!RelayClient.enqueue(request))return RelayClient.status;
+
+        peer="";id=callId;password=secret;caller=true;scope=RelayClient.room;
+        numberedCall=true;numberedName=number;numberedUuid=null;
+        phase="outgoing";deadline=System.currentTimeMillis()+30000;publish();
+        return "";
+    }
+
+    static void numberResult(JsonObject result){
+        if(!numberedCall||!caller||!phase.equals("outgoing")||!id.equals(value(result,"id")))return;
+        if(result.has("error")){reset(value(result,"error"));return;}
+        peer=value(result,"peer");
+        numberedName=value(result,"name");
+        numberedUuid=playerId(value(result,"uuid"));
+        publish();
+    }
+    private static String value(JsonObject object,String key){return object.has(key)?object.get(key).getAsString():"";}
+    private static UUID playerId(String value){
+        try{return UUID.fromString(value);}catch(IllegalArgumentException e){return null;}
+    }
+    private static void signal(String action){
+        if(legacyPeer!=null)return;
+        if(numberedCall){numberSignal(id,action);return;}
+        JsonObject p=new JsonObject();p.addProperty("action",action);p.addProperty("id",id);
+        if(action.equals("invite"))p.addProperty("password",password);
+        if(action.equals("invite")||action.equals("accept"))p.addProperty("video",video);
+        RelayClient.message(peer,PREFIX+p);
+    }
+    private static void numberSignal(String callId,String action){
+        var request=new JsonObject();
+        request.addProperty("op","phone_signal");
+        request.addProperty("action",action);
+        request.addProperty("id",callId);
+        RelayClient.send(request);
+    }
     public static void receive(JsonObject message){
         String body=message.get("body").getAsString(),sender=message.get("sender").getAsString();
         if(!body.startsWith(PREFIX)||sender.equals(RelayClient.account)||System.currentTimeMillis()/1000-message.get("at").getAsLong()>35)return;
         try{
             JsonObject p=JsonParser.parseString(body.substring(PREFIX.length())).getAsJsonObject();String action=p.get("action").getAsString(),incoming=p.get("id").getAsString();UUID.fromString(incoming);
+            boolean numbered=p.has("numbered")&&p.get("numbered").getAsBoolean();
             if(action.equals("invite")){
-                if(!phase.equals("idle")||CallCompatibility.busy()||!ready())return;
+                if(numbered?!numberReady():!phase.equals("idle")||CallCompatibility.busy()||!ready()){
+                    if(numbered)numberSignal(incoming,"end");
+                    return;
+                }
                 String secret=p.get("password").getAsString();if(!secret.matches("[a-zA-Z0-9]{20}"))return;
+                video=!numbered&&p.has("video")&&p.get("video").getAsBoolean();
+                numberedCall=numbered;numberedName=value(p,"name");numberedUuid=playerId(value(p,"uuid"));
                 peer=sender;id=incoming;password=secret;caller=false;scope=RelayClient.room;phase="incoming";deadline=System.currentTimeMillis()+30000;publish();
-            }else if(sender.equals(peer)&&incoming.equals(id)){
-                if(action.equals("accept")&&caller&&phase.equals("outgoing")){phase="connecting";deadline=System.currentTimeMillis()+12000;Adapter.create();publish();}
+            }else if(sender.equals(peer)&&incoming.equals(id)&&numbered==numberedCall){
+                if(action.equals("accept")&&caller&&phase.equals("outgoing")){video=video&&p.has("video")&&p.get("video").getAsBoolean();phase="connecting";deadline=System.currentTimeMillis()+12000;Adapter.create();publish();}
                 else if(action.equals("end"))reset("Вызов завершён");
             }
         }catch(RuntimeException|LinkageError e){ClientMod.LOG.debug("Ignored unavailable call signal",e);}
     }
-    public static void accept(){if(phase.equals("idle")&&CallCompatibility.external()){CallCompatibility.accept();return;}if(!phase.equals("incoming")||!ready())return;if(legacyPeer!=null){phase="connecting";deadline=System.currentTimeMillis()+12000;Adapter.acceptLegacy();publish();return;}signal("accept");phase="connecting";deadline=System.currentTimeMillis()+12000;nextJoin=0;publish();}
+    public static void accept(){accept(false);}
+    public static void accept(boolean withVideo){if(phase.equals("idle")&&CallCompatibility.external()){CallCompatibility.accept();return;}if(!phase.equals("incoming")||!ready())return;if(legacyPeer!=null){phase="connecting";deadline=System.currentTimeMillis()+12000;Adapter.acceptLegacy();publish();return;}video=video&&withVideo;signal("accept");phase="connecting";deadline=System.currentTimeMillis()+12000;nextJoin=0;publish();}
     public static void hangup(){if(phase.equals("idle")&&CallCompatibility.external()){CallCompatibility.hangup();return;}if(phase.equals("idle"))return;UUID decline=legacyPeer!=null&&phase.equals("incoming")?legacyPeer:null;signal("end");reset("Вызов завершён");if(decline!=null){Adapter.declineLegacy(decline);}}
     private static void reset(String status){
+        boolean wasNumbered=numberedCall;
         if(joined||phase.equals("connecting")&&caller)try{Adapter.leave();}catch(LinkageError|RuntimeException ignored){}
         if(audioChanged)try{Adapter.audio(wasMuted,wasDisabled);}catch(LinkageError|RuntimeException ignored){}audioChanged=false;
         if(legacyPeer!=null)try{Adapter.leaveLegacy();}catch(LinkageError|RuntimeException ignored){}
-        legacyPeer=null;legacyGroup=null;legacyName="";phase="idle";peer=id=password="";joined=false;publish();RelayClient.status=status;
+        legacyPeer=null;legacyGroup=null;legacyName="";video=false;numberedCall=false;numberedName="";numberedUuid=null;phase="idle";peer=id=password="";joined=false;publish();RelayClient.status=status;
+        if(wasNumbered&&Minecraft.getInstance().gui.screen() instanceof PhoneScreen screen)screen.numberFeedback(status);
     }
     public static boolean incoming(){return phase.equals("incoming")||phase.equals("idle")&&PhoneClient.comms.state.phase().equals("incoming");}
     public static void tick(Minecraft mc){
@@ -81,7 +151,26 @@ public final class VoiceBridgeCalls {
         if(phase.equals("active")){if(!ready()||!Adapter.connected())hangup();}
         if(!phase.equals("idle")&&!peerPresent(mc))hangup();
     }
+    /** Resolves the other participant without sending a position or requesting chunks. */
+    public static UUID videoPeer() {
+        if (numberedUuid != null) return numberedUuid;
+        if (legacyPeer != null) return legacyPeer;
+        String contact = PhoneClient.comms.state.peer();
+        if (contact.startsWith("svc:")) {
+            try { return UUID.fromString(contact.substring(4)); }
+            catch (IllegalArgumentException ignored) { return null; }
+        }
+        for (var entry : RelayClient.list("users")) {
+            var user = entry.getAsJsonObject();
+            if (!user.get("account").getAsString().equals(contact)) continue;
+            try { return UUID.fromString(user.get("uuid").getAsString()); }
+            catch (IllegalArgumentException ignored) { return null; }
+        }
+        return null;
+    }
+
     private static boolean peerPresent(Minecraft mc){
+        if(numberedCall&&numberedUuid!=null)return mc.getConnection()!=null&&mc.getConnection().getPlayerInfo(numberedUuid)!=null;
         if(legacyPeer!=null)return mc.getConnection()!=null&&mc.getConnection().getPlayerInfo(legacyPeer)!=null;
         for(var v:RelayClient.list("users")){var u=v.getAsJsonObject();if(u.get("account").getAsString().equals(peer))try{return mc.getConnection()!=null&&mc.getConnection().getPlayerInfo(UUID.fromString(u.get("uuid").getAsString()))!=null;}catch(IllegalArgumentException ignored){return false;}}
         return true;
@@ -89,7 +178,7 @@ public final class VoiceBridgeCalls {
     public static void audio(int flags){if(!phase.equals("active")&&!PhoneClient.comms.state.phase().equals("active"))return;try{if(!audioChanged){wasMuted=VoiceBridge.api.isMuted();wasDisabled=VoiceBridge.api.isDisabled();audioChanged=true;}Adapter.audio((flags&1)!=0,(flags&2)!=0);}catch(LinkageError|RuntimeException e){RelayClient.status="Не удалось изменить звук звонка";}}
     private static String group(){return legacyPeer!=null?legacyName:"VW-"+id.substring(0,12);}
     private static void publish(){
-        String name=peer;for(var v:RelayClient.list("users")){var u=v.getAsJsonObject();if(u.get("account").getAsString().equals(peer))name=u.get("nick").getAsString();}
+        String name=numberedCall?numberedName:peer;for(var v:RelayClient.list("users")){var u=v.getAsJsonObject();if(u.get("account").getAsString().equals(peer))name=u.get("nick").getAsString();}
         if(legacyPeer!=null&&Minecraft.getInstance().getConnection()!=null){var player=Minecraft.getInstance().getConnection().getPlayerInfo(legacyPeer);if(player!=null)name=player.getProfile().name();}
         var state=new PhoneComms.State(phase,peer,name,true,false,0,"");PhoneClient.comms.state=state;
         if(Minecraft.getInstance().gui.screen() instanceof PhoneScreen screen)screen.acceptComms(state);

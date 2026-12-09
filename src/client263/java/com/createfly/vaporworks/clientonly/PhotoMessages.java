@@ -26,10 +26,21 @@ public final class PhotoMessages {
             double scale=Math.min(1,edge/(double)Math.max(image.getWidth(),image.getHeight()));
             var resized=new BufferedImage(Math.max(1,(int)(image.getWidth()*scale)),Math.max(1,(int)(image.getHeight()*scale)),BufferedImage.TYPE_INT_RGB);
             var g=resized.createGraphics();try{g.drawImage(image,0,0,resized.getWidth(),resized.getHeight(),null);}finally{g.dispose();}
-            var out=new ByteArrayOutputStream();ImageIO.write(resized,"png",out);bytes=out.toByteArray();if(bytes.length<=MAX_BYTES)break;
+            var out=new ByteArrayOutputStream();ImageIO.write(resized,"png",out);bytes=out.toByteArray();if(bytes.length+64<=MAX_BYTES)break;
         }
-        if(bytes==null||bytes.length>MAX_BYTES)throw new IOException("Не удалось уменьшить фото для отправки");
-        return parts(bytes);
+        if(bytes==null||bytes.length+64>MAX_BYTES)throw new IOException("Не удалось уменьшить фото для отправки");
+        return parts(uniquePng(bytes));
+    }
+    // A valid ancillary PNG chunk gives each send a distinct content hash while
+    // keeping the original image and the existing attachment protocol intact.
+    private static byte[] uniquePng(byte[] png)throws IOException {
+        byte[] payload=("VaporworksSend\0"+UUID.randomUUID()).getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
+        byte[] type={'t','E','X','t'};
+        var out=new ByteArrayOutputStream(png.length+payload.length+12);
+        var data=new DataOutputStream(out);
+        data.write(png,0,png.length-12);data.writeInt(payload.length);data.write(type);data.write(payload);
+        var crc=new java.util.zip.CRC32();crc.update(type);crc.update(payload);data.writeInt((int)crc.getValue());
+        data.write(png,png.length-12,12);return out.toByteArray();
     }
     public static boolean isAttachment(String body){return body.startsWith(PREFIX)||body.startsWith(RoundMessages.PREFIX);}
     public static List<String> roundParts(byte[] bytes)throws Exception {return parts(bytes,RoundMessages.PREFIX);}

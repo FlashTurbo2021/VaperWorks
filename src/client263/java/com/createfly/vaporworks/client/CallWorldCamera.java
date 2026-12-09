@@ -1,0 +1,460 @@
+package com.createfly.vaporworks.client;
+
+import com.createfly.vaporworks.clientonly.ClientMod;
+import com.mojang.blaze3d.ProjectionType;
+import com.mojang.blaze3d.pipeline.TextureTarget;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.Projection;
+import net.minecraft.client.renderer.ProjectionMatrixBuffer;
+import net.minecraft.client.renderer.SubmitNodeStorage;
+import net.minecraft.client.renderer.WeatherEffectRenderer;
+import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.client.renderer.state.level.ParticlesRenderState;
+import net.minecraft.client.renderer.state.level.WeatherRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.attribute.EnvironmentAttributes;
+import org.joml.Matrix4f;
+import org.joml.Vector4f;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/** Draws an independent low-resolution view without moving the gameplay camera. */
+final class CallWorldCamera {
+    static final int RANGE = 14;
+    static final float FOV = 72;
+    private static final long FRAME_INTERVAL = 33_000_000L;
+    private static final long BLOCK_INTERVAL = 110_000_000L;
+    private static final long RETRY_INTERVAL = 1_000_000_000L;
+    private record FigureModel(Entity model, CallSceneFrame.Figure figure) {}
+    private final Map<Integer, FigureModel> remoteModels = new HashMap<>();
+    private final Map<Integer, CallSceneFrame.Figure> earlierFigures = new HashMap<>();
+    private ClientLevel previousLevel;
+    private UUID previousPeer;
+    private CallSceneFrame nextRemoteFrame;
+    private CallScene.Lens initialLens;
+    private Vec3 relativeShift = Vec3.ZERO;
+    private long interpolateFrom, interpolateFor, nextBlocks, nextModelTick;
+    private int nextSyntheticId = 1_500_000;
+    private List<CallScene.Block> localBlocks = List.of();
+    private ClientLevel blockLevel;
+    private CallScene.Lens blockLens;
+    private TextureTarget target;
+    private final Projection perspective = new Projection();
+    private ProjectionMatrixBuffer projection;
+    private Player source;
+    private boolean sourceSelfie;
+    private CallSceneFrame remoteSource;
+    private WeatherEffectRenderer weather;
+    private final WeatherRenderState weatherState = new WeatherRenderState();
+    private final ParticlesRenderState particles = new ParticlesRenderState();
+
+    private static final class ParticleLens extends Camera {
+        ParticleLens(CallScene.Lens lens) {
+            setPosition(lens.position());
+            rotation().set(lens.orientation());
+        }
+    }
+    private long nextFrame;
+    private boolean failed;
+
+    boolean ready(Player subject) {
+        return source == subject && target != null && !failed;
+    }
+
+    boolean ready(CallSceneFrame frame) {
+        return frame != null && frame == remoteSource && target != null && !failed;
+    }
+
+    void capture(Minecraft mc, CallSceneFrame frame, UUID peer) {
+        long now = System.nanoTime();
+        if (now < nextFrame || (frame == remoteSource && now - interpolateFrom >= interpolateFor
+                && frame.weather().intensity == 0 && frame.figures().stream().allMatch(f -> f.emote().isEmpty()))) return;
+        nextFrame = now + FRAME_INTERVAL;
+        try {
+            if (target == null) createTarget();
+            if (frame != nextRemoteFrame || previousLevel != mc.level || !peer.equals(previousPeer)) {
+                startRemoteFrame(mc, frame, peer, now);
+            }
+            float alpha = Math.min(1, (float) (now - interpolateFrom) / interpolateFor);
+            boolean tickModels = now >= nextModelTick;
+            if (tickModels) nextModelTick = now + 50_000_000L;
+            drawRemote(mc, frame, alpha, tickModels);
+            remoteSource = frame;
+            source = null;
+            failed = false;
+        } catch (RuntimeException error) {
+            retry(now, error);
+        }
+    }
+
+    private void startRemoteFrame(Minecraft mc, CallSceneFrame frame, UUID peer, long now) {
+        var before = nextRemoteFrame;
+        boolean continuous = before != null && previousLevel == mc.level && peer.equals(previousPeer)
+                && frame.streamId() != 0 && frame.streamId() == before.streamId();
+        relativeShift = continuous ? Vec3.atLowerCornerOf(before.offset()).subtract(Vec3.atLowerCornerOf(frame.offset())) : Vec3.ZERO;
+        initialLens = continuous ? CallSceneFrame.lens(before.lens().position().add(relativeShift), before.lens().orientation())
+                : frame.lens();
+        if (initialLens.position().distanceToSqr(frame.lens().position()) > 25) initialLens = frame.lens();
+        interpolateFor = continuous ? Math.clamp(now - interpolateFrom, 170_000_000L, 500_000_000L) : 1;
+        interpolateFrom = now;
+        earlierFigures.clear();
+        if (continuous) before.figures().forEach(figure -> earlierFigures.put(figure.id(), figure));
+        else remoteModels.clear();
+        remoteModels.keySet().retainAll(frame.figures().stream().map(CallSceneFrame.Figure::id).toList());
+        for (int i = 0; i < frame.figures().size(); i++) {
+            var figure = frame.figures().get(i);
+            var prior = remoteModels.get(figure.id());
+            Entity model = prior == null || prior.figure().type() != figure.type()
+                    ? CallSceneFrame.createEntity(mc, peer, figure, i == 0) : prior.model();
+            if (model == null) continue;
+            boolean newModel = prior == null || model != prior.model();
+            if (newModel) model.setId(nextSyntheticId++);
+            if (newModel || !figure.items().equals(prior.figure().items())) {
+                CallSceneFrame.equip(model, figure);
+            }
+            if (prior == null ? !figure.emote().isEmpty() : !figure.emote().equals(prior.figure().emote())) {
+                CallSceneFrame.playEmote(model, figure.emote());
+            }
+            remoteModels.put(figure.id(), new FigureModel(model, figure));
+        }
+        nextRemoteFrame = frame;
+        previousLevel = mc.level;
+        previousPeer = peer;
+    }
+
+    boolean failed() { return failed; }
+
+    private void retry(long now, RuntimeException error) {
+        ClientMod.LOG.warn("Phone camera could not render a frame", error);
+        failed = true;
+        source = null;
+        remoteSource = null;
+        nextFrame = now + RETRY_INTERVAL;
+    }
+
+    void capture(Minecraft mc, Player subject) { capture(mc, subject, false); }
+
+    /** @param selfie frames the caller himself, the same way a call frames its peer. */
+    void capture(Minecraft mc, Player subject, boolean selfie) {
+        long now = System.nanoTime();
+        if (now < nextFrame && (failed || source == subject && selfie == sourceSelfie)) return;
+        nextFrame = now + FRAME_INTERVAL;
+        try {
+            if (target == null) createTarget();
+            float delta = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+            CallScene.Lens lens = selfieLens(mc.level, subject, delta);
+            CameraRenderState camera = cameraState(lens);
+            drawWorld(mc, subject, lens, camera, delta, selfie);
+            source = subject;
+            sourceSelfie = selfie;
+            remoteSource = null;
+            failed = false;
+        } catch (RuntimeException error) {
+            retry(now, error);
+        }
+    }
+
+    static CallScene.Lens selfieLens(ClientLevel level, Player subject, float delta) {
+        Vec3 body = subject.getPosition(delta);
+        Vec3 eye = body.add(0, subject.getEyeHeight(), 0);
+        Vec3 forward = Vec3.directionFromRotation(0, subject.getViewYRot(delta));
+        Vec3 left = new Vec3(forward.z, 0, -forward.x);
+        Vec3 focus = body.add(0, subject.getBbHeight() * .76, 0);
+        Vec3 desired = eye.add(forward.scale(1.85)).add(left.scale(.25)).add(0, -.10, 0);
+        var hit = level.clip(new ClipContext(eye, desired, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, subject));
+        if (hit.getType() != HitResult.Type.MISS) {
+            Vec3 fromEye = hit.getLocation().subtract(eye);
+            desired = eye.add(fromEye.normalize().scale(Math.max(.12, fromEye.length() - .14)));
+        }
+        Vec3 direction = focus.subtract(desired).normalize();
+        Matrix4f view = new Matrix4f().lookAlong((float) direction.x, (float) direction.y, (float) direction.z, 0, 1, 0);
+        return new CallScene.Lens(desired, view, view.getNormalizedRotation(new org.joml.Quaternionf()).conjugate(),
+                RANGE, (float) Math.tan(Math.toRadians(FOV / 2)));
+    }
+
+    static List<CallScene.Block> visibleBlocks(ClientLevel level, CallScene.Lens lens) {
+        BlockPos origin = BlockPos.containing(lens.position());
+        int radius = lens.range() + 1;
+        int bottom = Math.max(level.getMinY(), origin.getY() - radius);
+        int top = Math.min(level.getMaxY(), origin.getY() + radius);
+        var blocks = new ArrayList<CallScene.Block>();
+        var cursor = new BlockPos.MutableBlockPos();
+        var sides = net.minecraft.core.Direction.values();
+        for (int x = origin.getX() - radius; x <= origin.getX() + radius; x++) {
+            for (int z = origin.getZ() - radius; z <= origin.getZ() + radius; z++) {
+                if (!level.getChunkSource().hasChunk(x >> 4, z >> 4)) continue;
+                for (int y = bottom; y <= top; y++) {
+                    if (!lens.includes(x + .5, y + .5, z + .5, 1)) continue;
+                    cursor.set(x, y, z);
+                    var state = level.getBlockState(cursor);
+                    if (state.isAir()) continue;
+                    if (state.isSolidRender()) {
+                        boolean enclosed = true;
+                        for (var side : sides) {
+                            if (!level.getBlockState(cursor.relative(side)).isSolidRender()) {
+                                enclosed = false;
+                                break;
+                            }
+                        }
+                        if (enclosed) continue;
+                    }
+                    blocks.add(new CallScene.Block(cursor.immutable(), state));
+                }
+            }
+        }
+        if (blocks.size() <= 600) return blocks;
+        blocks.sort(Comparator.comparingDouble(block -> block.pos().distToCenterSqr(lens.position())));
+        return blocks.subList(0, 600);
+    }
+
+    private static CameraRenderState cameraState(CallScene.Lens lens) {
+        CameraRenderState camera = new CameraRenderState();
+        camera.pos = lens.position();
+        camera.blockPos = BlockPos.containing(camera.pos);
+        camera.initialized = true;
+        camera.orientation = lens.orientation();
+        return camera;
+    }
+
+    private static void submitEntities(Minecraft mc, Player subject, CameraRenderState camera,
+                                       CallScene.Lens lens, float delta, PoseStack pose, SubmitNodeStorage nodes,
+                                       boolean selfie) {
+        Vec3 origin = lens.position();
+        AABB bounds = new AABB(origin.x, origin.y, origin.z, origin.x, origin.y, origin.z).inflate(RANGE);
+        submitEntity(mc, subject, camera, delta, pose, nodes, -1, selfie);
+        mc.level.getEntities(subject, bounds, entity -> !entity.isInvisibleTo(mc.player)
+                        && lens.includes(entity.getX(), entity.getY() + entity.getBbHeight() * .5, entity.getZ(), 1))
+                .stream()
+                .sorted(Comparator.comparingDouble(entity -> entity.distanceToSqr(origin)))
+                .limit(CallScene.MAX_ENTITIES - 1)
+                .forEach(entity -> submitEntity(mc, entity, camera, delta, pose, nodes));
+    }
+
+    private static void submitEntity(Minecraft mc, Entity entity, CameraRenderState camera, float delta,
+                                     PoseStack pose, SubmitNodeStorage nodes) {
+        submitEntity(mc, entity, camera, delta, pose, nodes, -1, false);
+    }
+
+    private static void submitEntity(Minecraft mc, Entity entity, CameraRenderState camera, float delta,
+                                     PoseStack pose, SubmitNodeStorage nodes, int light, boolean selfie) {
+        var dispatcher = mc.getEntityRenderDispatcher();
+        var state = dispatcher.extractEntity(entity, delta);
+        state.nameTag = null;
+        state.outlineColor = 0;
+        if (light >= 0) state.lightCoords = light;
+        if (selfie && state instanceof net.minecraft.client.renderer.entity.state.AvatarRenderState avatar) {
+            if (PhoneCallView.isPhoneItem(avatar.leftHandItemStack)) avatar.leftHandItemState.clear();
+            if (PhoneCallView.isPhoneItem(avatar.rightHandItemStack)) avatar.rightHandItemState.clear();
+        }
+        dispatcher.submit(state, camera, state.x - camera.pos.x, state.y - camera.pos.y,
+                state.z - camera.pos.z, pose, nodes);
+    }
+
+    void close() {
+        if (target != null) target.destroyBuffers();
+        if (projection != null) projection.close();
+        if (weather != null) weather.close();
+        weather = null;
+        target = null;
+        projection = null;
+        source = null;
+        remoteSource = null;
+        failed = false;
+        nextFrame = 0;
+        nextRemoteFrame = null;
+        previousLevel = blockLevel = null;
+        previousPeer = null;
+        blockLens = null;
+        localBlocks = List.of();
+        remoteModels.clear();
+        earlierFigures.clear();
+    }
+
+    private void createTarget() {
+        target = new TextureTarget("Phone call camera", CallScene.WIDTH, CallScene.HEIGHT,
+                com.mojang.renderpearl.api.GpuFormat.RGBA8_UNORM, com.mojang.renderpearl.api.GpuFormat.D32_FLOAT);
+        projection = new ProjectionMatrixBuffer("Phone call camera projection");
+    }
+
+    private void block(Minecraft mc, SubmitNodeStorage nodes, PoseStack pose, BlockPos pos,
+                       net.minecraft.world.level.block.state.BlockState state, int light, int[] tints) {
+        var model = mc.getModelManager().getBlockStateModelSet().get(state);
+        var parts = new java.util.ArrayList<net.minecraft.client.renderer.block.dispatch.BlockStateModelPart>(1);
+        model.collectParts(net.minecraft.util.RandomSource.create(state.getSeed(pos)), parts);
+        var type = model.hasMaterialFlag(net.minecraft.client.resources.model.geometry.BakedQuad.FLAG_TRANSLUCENT)
+                ? net.minecraft.client.renderer.rendertype.RenderTypes.translucentMovingBlock()
+                : net.minecraft.client.renderer.rendertype.RenderTypes.cutoutMovingBlock();
+        nodes.submitBlockModel(pose, type, parts, tints, light, OverlayTexture.NO_OVERLAY, 0);
+    }
+
+    private void drawWorld(Minecraft mc, Player subject, CallScene.Lens lens,
+                           CameraRenderState camera, float delta, boolean selfie) {
+        var nodes = new SubmitNodeStorage();
+        var pose = new PoseStack();
+        long now = System.nanoTime();
+        if (blockLens == null || blockLevel != mc.level || now >= nextBlocks
+                || blockLens.position().distanceToSqr(lens.position()) > .64
+                || Math.abs(blockLens.orientation().dot(lens.orientation())) < .996) {
+            localBlocks = visibleBlocks(mc.level, lens);
+            blockLevel = mc.level;
+            blockLens = lens;
+            nextBlocks = now + BLOCK_INTERVAL;
+        }
+        for (var block : localBlocks) {
+            var pos = block.pos();
+            var state = block.state();
+            pose.pushPose();
+            pose.translate(pos.getX() - camera.pos.x, pos.getY() - camera.pos.y, pos.getZ() - camera.pos.z);
+            if (state.getRenderShape() == RenderShape.MODEL) {
+                var colors = mc.getBlockColors().getTintSources(state);
+                int[] tints = new int[colors.size()];
+                for (int i = 0; i < tints.length; i++) tints[i] = colors.get(i).colorInWorld(state, mc.level, pos);
+                int light = net.minecraft.util.LightCoordsUtil.pack(
+                        CallScene.light(mc.level, pos, LightLayer.BLOCK), CallScene.light(mc.level, pos, LightLayer.SKY));
+                block(mc,nodes,pose,pos,state,light,tints);
+            }
+            if (state.hasBlockEntity()) {
+                var blockEntity = mc.level.getBlockEntity(pos);
+                if (blockEntity != null) {
+                    var dispatcher = mc.getBlockEntityRenderDispatcher();
+                    var render = dispatcher.tryExtractRenderState(blockEntity, delta, null, false);
+                    if (render != null) dispatcher.submit(render, pose, nodes, camera);
+                }
+            }
+            pose.popPose();
+        }
+        submitEntities(mc, subject, camera, lens, delta, pose, nodes, selfie);
+        perspective.setupPerspective(.06f, RANGE + 1, FOV, CallScene.WIDTH, CallScene.HEIGHT);
+        var frustum = new Frustum(lens.view(), perspective.getMatrix(new Matrix4f()));
+        frustum.prepare(camera.pos.x, camera.pos.y, camera.pos.z);
+        weatherState.reset();
+        if (mc.level.getRainLevel(delta) > 0) {
+            if (weather == null) weather = new WeatherEffectRenderer();
+            weather.extractRenderState(mc.level, delta, camera.pos, weatherState);
+        }
+        try {
+            mc.particleEngine.extract(particles, frustum, new ParticleLens(lens), delta);
+            particles.submit(nodes, camera);
+            var color = mc.level.environmentAttributes().getValue(EnvironmentAttributes.SKY_COLOR, camera.pos);
+            render(mc, lens, new Vector4f(color.x(),color.y(),color.z(),1), nodes, weatherState);
+        } finally {
+            particles.reset();
+        }
+    }
+
+    private void drawRemote(Minecraft mc, CallSceneFrame frame, float alpha, boolean tickModels) {
+        var q = new org.joml.Quaternionf(initialLens.orientation()).slerp(frame.lens().orientation(), alpha);
+        var lens = CallSceneFrame.lens(initialLens.position().lerp(frame.lens().position(), alpha), q);
+        var camera=cameraState(lens);
+        var nodes=new SubmitNodeStorage();
+        var pose=new PoseStack();
+        for(var cell:frame.blocks()){
+            var state=net.minecraft.world.level.block.Block.stateById(cell.model());
+            if(state.getRenderShape()!=RenderShape.MODEL)continue;
+            var pos=cell.pos();
+            pose.pushPose();
+            pose.translate(pos.getX()-camera.pos.x,pos.getY()-camera.pos.y,pos.getZ()-camera.pos.z);
+            block(mc,nodes,pose,pos,state,cell.light(),cell.tints());
+            pose.popPose();
+        }
+        for (var figure : frame.figures()) {
+            var present = remoteModels.get(figure.id());
+            if (present == null || present.figure() != figure) continue;
+            var model = present.model();
+            var prior = earlierFigures.get(figure.id());
+            CallSceneFrame.poseEntity(model, figure, prior, relativeShift, alpha);
+            if (tickModels) {
+                model.tickCount++;
+                if (!figure.emote().isEmpty()) CallSceneFrame.advanceEmote(model);
+                if (model instanceof net.minecraft.world.entity.LivingEntity living) {
+                    var motion = prior == null || alpha >= 1 ? Vec3.ZERO : figure.pos().subtract(prior.pos().add(relativeShift));
+                    float speed = Math.min(1, (float) motion.horizontalDistance() * 240_000_000f / interpolateFor);
+                    living.walkAnimation.update(speed, .4f, 1);
+                }
+            }
+            submitEntity(mc, model, camera, 1, pose, nodes, figure.light(), false);
+        }
+        if(!frame.vapor().isEmpty()){
+            var cloud=new net.minecraft.client.renderer.state.level.QuadParticleRenderState();
+            var sprite=mc.getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.PARTICLES).getSprite(
+                    net.minecraft.resources.Identifier.fromNamespaceAndPath("vaporworks","particle/vapor_cloud"));
+            for(var puff:frame.vapor()){
+                var pos=puff.pos().subtract(camera.pos);
+                cloud.add(net.minecraft.client.particle.SingleQuadParticle.Layer.TRANSLUCENT,
+                        (float)pos.x,(float)pos.y,(float)pos.z,q.x,q.y,q.z,q.w,puff.size(),
+                        sprite.getU0(),sprite.getU1(),sprite.getV0(),sprite.getV1(),puff.color(),puff.light());
+            }
+            cloud.submit(nodes,camera);
+        }
+        perspective.setupPerspective(.06f,RANGE+1,FOV,CallScene.WIDTH,CallScene.HEIGHT);
+        render(mc,lens,frame.sky(),nodes,frame.weather());
+    }
+
+    private void render(Minecraft mc, CallScene.Lens lens, Vector4f sky, SubmitNodeStorage nodes,
+                        WeatherRenderState precipitation) {
+        boolean wet=!precipitation.rainColumns.isEmpty()||!precipitation.snowColumns.isEmpty();
+        if(wet){
+            if(weather==null)weather=new WeatherEffectRenderer();
+            weather.prepare(lens.position(),precipitation);
+        }
+        var originalProjection = RenderSystem.getProjectionMatrixBuffer();
+        var originalType = RenderSystem.getProjectionType();
+        var modelView = RenderSystem.getModelViewStack();
+        modelView.pushMatrix().set(lens.view());
+        try {
+            RenderSystem.setProjectionMatrix(projection.getBuffer(perspective), ProjectionType.PERSPECTIVE);
+            var features = mc.gameRenderer.featureRenderDispatcher();
+            var encoder = RenderSystem.getDevice().createCommandEncoder();
+            try (var frame = features.prepareFrame(nodes);
+                 var pass = encoder.createRenderPass(() -> "Phone call view",
+                         target.getColorTextureView(), java.util.Optional.of(sky),
+                         target.getDepthTextureView(), java.util.OptionalDouble.of(0))) {
+                RenderSystem.bindDefaultUniforms(pass);
+                net.minecraft.client.renderer.feature.FeatureRenderDispatcher.renderAllFeatures(pass, frame);
+                if (wet) weather.render(precipitation, pass);
+            }
+        } finally {
+            modelView.popMatrix();
+            RenderSystem.setProjectionMatrix(originalProjection, originalType);
+        }
+    }
+
+    com.mojang.blaze3d.pipeline.RenderTarget renderTarget() {
+        return target;
+    }
+
+    /** The live call frame as a sampled texture, for the 3D handset display. */
+    com.mojang.renderpearl.api.textures.GpuTextureView displayView() {
+        return target == null ? null : target.getColorTextureView();
+    }
+
+    com.mojang.renderpearl.api.textures.GpuSampler displaySampler() {
+        return RenderSystem.getSamplerCache().getClampToEdge(com.mojang.renderpearl.api.textures.FilterMode.LINEAR);
+    }
+
+    void blit(GuiGraphicsExtractor graphics, int x, int y, int w, int h, float u, float v) {
+        graphics.blit(target.getColorTextureView(), RenderSystem.getSamplerCache()
+                        .getClampToEdge(com.mojang.renderpearl.api.textures.FilterMode.LINEAR),
+                x, y, x + w, y + h, u, 1 - u, 1 - v, v);
+    }
+}
