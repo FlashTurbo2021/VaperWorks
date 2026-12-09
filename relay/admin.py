@@ -3,6 +3,7 @@ import hashlib, hmac, json, secrets, time, threading, os, re, base64, struct
 from pathlib import Path
 from http.cookies import SimpleCookie
 from urllib.parse import urlsplit, parse_qs
+import phone_directory as phone
 
 COOKIE='__Host-vw_admin'
 SCHEMA='''CREATE TABLE IF NOT EXISTS admin_audit(id INTEGER PRIMARY KEY,at INTEGER,operator TEXT,action TEXT,room TEXT,detail TEXT);
@@ -85,6 +86,19 @@ class Admin:
             if op=='rooms' and h.command=='GET':
                 rows=[r[0] for r in db.execute('SELECT room FROM users UNION SELECT room FROM messages ORDER BY room')]
                 return self.reply(h,200,dict(rooms=rows))
+            if op=='phone' and h.command=='GET':
+                return self.reply(h,200,phone.admin_view(db,room))
+            if op=='phone' and h.command=='POST':
+                try:
+                    db.execute('BEGIN IMMEDIATE')
+                    detail=phone.admin_update(db,room,data)
+                    db.execute('INSERT INTO admin_audit(at,operator,action,room,detail) VALUES(?,?,?,?,?)',
+                               (int(now),user,'phone_'+data['action'],room,detail))
+                    db.commit()
+                except phone.PhoneError as error:
+                    db.rollback()
+                    return self.reply(h,400,{'error':str(error)})
+                return self.reply(h,200,{'ok':True,'id':detail})
             if op=='photo' and h.command=='GET':
                 digest=params.get('id',[''])[0];sender=params.get('sender',[''])[0];target=params.get('target',[''])[0]
                 if not re.fullmatch('[a-f0-9]{64}',digest):return self.reply(h,400,{'error':'Invalid photo'})

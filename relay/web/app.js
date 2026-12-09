@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id);let csrf='',tab='players',offset=0,before='',busy=false,refreshQueued=false,playerSearch='',smokeTarget='';
-const names={players:'Игроки',messages:'Переписки MAX',smoke:'Студия дыма',rules:'Наборы восстановления',audit:'Журнал действий'};
+const names={players:'Игроки',phone:'Номера и организации',messages:'Переписки MAX',smoke:'Студия дыма',rules:'Наборы восстановления',audit:'Журнал действий'};
 function notice(text,error=false){$('status').textContent=text;$('status').classList.toggle('error',error)}
 function signedIn(user){$('login').hidden=true;$('workspace').hidden=false;$('logout').hidden=false;$('identity').textContent=user}
 function signedOut(){$('login').hidden=false;$('workspace').hidden=true;$('logout').hidden=true;$('password').value='';resetPlayerTable();$('identity').textContent='Защищённый вход';$('title').textContent='Добро пожаловать';csrf=''}
@@ -100,13 +100,73 @@ async function loadSmokePlayers(){
     }));
     if([...$('target').options].some(option => option.value === selected)) $('target').value = selected;
 }
+let phonePlayers = [], phoneOrganizations = [];
+function phoneOption(value, label){
+    const option = node('option', label);
+    option.value = value;
+    return option;
+}
+function phonePlayerNumber(){
+    const account = $('phone-player').value;
+    $('phone-player-number').value = phonePlayers.find(player => player.account === account)?.number ?? '';
+}
+function phoneOrganization(){
+    const org = phoneOrganizations.find(org => org.id === $('phone-org').value);
+    $('phone-org-name').value = org?.name ?? '';
+    $('phone-org-number').value = org?.number ?? '';
+    $('phone-leader').value = org?.leader ?? '';
+    $('phone-roster').textContent = org?.members.length ? 'Участники: ' + org.members.map(member => member.nick).join(', ') : '';
+}
+async function loadPhone(){
+    const selectedRoom = room();
+    const result = await api('phone', undefined, {room:selectedRoom});
+    if(!csrf || tab !== 'phone' || room() !== selectedRoom) return;
+    phonePlayers = result.players;
+    phoneOrganizations = result.organizations;
+    const selectedOrg = $('phone-org').value;
+    for(const id of ['phone-player', 'phone-leader']){
+        const select = $(id);
+        const previous = select.value;
+        select.replaceChildren(phoneOption('', 'Выберите игрока'),
+            ...phonePlayers.map(player => phoneOption(player.account, player.nick + ' · ' + player.account.slice(0, 8))));
+        if(phonePlayers.some(player => player.account === previous)) select.value = previous;
+    }
+    $('phone-org').replaceChildren(phoneOption('', 'Новая организация'),
+        ...phoneOrganizations.map(org => phoneOption(org.id, org.name + ' · ' + org.number + ' · ' + org.leaderNick)));
+    if(phoneOrganizations.some(org => org.id === selectedOrg)) $('phone-org').value = selectedOrg;
+    phonePlayerNumber();
+    phoneOrganization();
+}
+$('phone-player').onchange = phonePlayerNumber;
+$('phone-org').onchange = phoneOrganization;
+for(const [formId, action] of [['phone-player-form', 'player'], ['phone-org-form', 'organization']]){
+    $(formId).onsubmit = async event => {
+        event.preventDefault();
+        const selectedRoom = room();
+        const submit = event.submitter;
+        const fields = Object.fromEntries(new FormData(event.currentTarget));
+        submit.disabled = true;
+        try{
+            const result = await api('phone', {...fields, room:selectedRoom, action});
+            if(tab === 'phone' && selectedRoom === room()){
+                await loadPhone();
+                if(action === 'organization' && result.id){
+                    $('phone-org').value = result.id;
+                    phoneOrganization();
+                }
+                notice('Сохранено');
+            }
+        }catch(error){notice(error.message, true)}
+        finally{submit.disabled = false}
+    };
+}
 async function loadRooms(){const r=await api('rooms'),selected=room();$('room').replaceChildren(...r.rooms.map(v=>{const o=node('option',v);o.value=v;return o}));if(r.rooms.includes(selected))$('room').value=selected;else if(r.rooms.includes('play.neft.games'))$('room').value='play.neft.games';$('room').disabled=!r.rooms.length}
 function messageBody(m){const match=/^\[vw-photo:1\]([a-f0-9]{64}):(\d+):(\d+):/.exec(m.body);if(!match)return node('pre',m.body);if(Number(match[2])!==0)return null;const a=node('a');a.href='/admin/api/photo?'+new URLSearchParams({room:room(),sender:m.sender,target:m.target,id:match[1]});a.target='_blank';a.rel='noopener';const img=node('img');img.src=a.href;img.alt='Фото от '+m.nick;img.loading='lazy';img.className='message-photo';img.onerror=()=>{a.replaceChildren(node('span','Фото недоступно или ещё загружается'))};a.append(img);return a}
-async function refresh(){if(!csrf)return;if(busy){refreshQueued=true;return}busy=true;try{notice('');await loadRooms();if(tab==='players')await loadPlayers();if(tab==='smoke')await loadSmokePlayers();if(tab==='messages'){const r=await api('messages',undefined,{room:room(),q:$('search').value,account:$('account').value,...(before?{before}:{})});const list=$('message-list');if(!before)list.replaceChildren();for(const m of r.rows){const content=messageBody(m);if(!content)continue;const card=node('article',undefined,'message');card.append(node('header',m.nick+' → '+m.recipient+' · '+date(m.at)),content,node('small','Сообщение #'+m.id));list.append(card)}before=r.rows.length?String(r.rows.at(-1).id):before;$('older').disabled=r.rows.length<100;if(!list.children.length)list.append(node('p','Сообщений нет'));const g=await api('groups',undefined,{room:room()});$('groups-list').replaceChildren(...g.rows.map(v=>node('div',v.name+' · '+v.members+' участников · '+v.id)))}if(tab==='rules'){const r=await api('rules',undefined,{room:room()});$('rule-json').value=JSON.stringify(r.rules,null,2)}if(tab==='audit'){const r=await api('audit');$('audit-list').replaceChildren(...r.rows.map(v=>node('div',date(v.at)+' · '+v.operator+' · '+v.action+' · '+v.room+' · '+v.detail)))}$('updated').textContent='Обновлено '+new Date().toLocaleTimeString('ru-RU')}catch(e){notice(e.message,true)}finally{busy=false;if(refreshQueued){refreshQueued=false;refresh()}}}
+async function refresh(){if(!csrf)return;if(busy){refreshQueued=true;return}busy=true;try{notice('');await loadRooms();if(tab==='players')await loadPlayers();if(tab==='phone')await loadPhone();if(tab==='smoke')await loadSmokePlayers();if(tab==='messages'){const r=await api('messages',undefined,{room:room(),q:$('search').value,account:$('account').value,...(before?{before}:{})});const list=$('message-list');if(!before)list.replaceChildren();for(const m of r.rows){const content=messageBody(m);if(!content)continue;const card=node('article',undefined,'message');card.append(node('header',m.nick+' → '+m.recipient+' · '+date(m.at)),content,node('small','Сообщение #'+m.id));list.append(card)}before=r.rows.length?String(r.rows.at(-1).id):before;$('older').disabled=r.rows.length<100;if(!list.children.length)list.append(node('p','Сообщений нет'));const g=await api('groups',undefined,{room:room()});$('groups-list').replaceChildren(...g.rows.map(v=>node('div',v.name+' · '+v.members+' участников · '+v.id)))}if(tab==='rules'){const r=await api('rules',undefined,{room:room()});$('rule-json').value=JSON.stringify(r.rules,null,2)}if(tab==='audit'){const r=await api('audit');$('audit-list').replaceChildren(...r.rows.map(v=>node('div',date(v.at)+' · '+v.operator+' · '+v.action+' · '+v.room+' · '+v.detail)))}$('updated').textContent='Обновлено '+new Date().toLocaleTimeString('ru-RU')}catch(e){notice(e.message,true)}finally{busy=false;if(refreshQueued){refreshQueued=false;refresh()}}}
 $('login-form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{const r=await api('login',{user:$('user').value,password:$('password').value});csrf=r.csrf;$('password').value='';signedIn(r.user);selectTab('players');await refresh()}catch(err){notice(err.message,true)}finally{b.disabled=false}};
 $('logout').onclick=async()=>{try{await api('logout',{});signedOut();notice('Вы вышли')}catch(e){notice(e.message,true)}};
 for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{selectTab(b.dataset.tab);before='';refresh()};
-$('room').onchange=()=>{if(!globalPlayers())offset=0;before='';smokeTarget='';$('contacts-form').reset();refresh()};
+$('room').onchange=()=>{if(!globalPlayers())offset=0;before='';smokeTarget='';$('contacts-form').reset();$('phone-player-form').reset();$('phone-org-form').reset();refresh()};
 function resetPlayerTable(){
     offset=0;
     $('players-body').replaceChildren();

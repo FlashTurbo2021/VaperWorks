@@ -4,6 +4,7 @@ import argparse, base64, hashlib, json, math, re, secrets, sqlite3, time
 from ipaddress import ip_address
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from threading import Lock
 from cryptography.hazmat.primitives.serialization import load_der_public_key
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
@@ -41,21 +42,57 @@ def canonical_ip(value):
 
 from durak import Tables
 from four import FourGames
+import phone_directory as phone
 
 class Relay:
     def __init__(self,path,recovery_rules=None):
         self.path=str(path)
         self.durak=Tables()
         self.four=FourGames()
+        self.scene_lock=Lock()
+        self.call_scenes={}
         self.recovery_rules_path=Path(recovery_rules) if recovery_rules else Path(path).parent/"recovery-rules.json"
         with self.db() as db:
-            db.executescript(SCHEMA)
+            db.executescript(SCHEMA + phone.SCHEMA)
             db.execute('BEGIN IMMEDIATE')
             columns={column['name'] for column in db.execute('PRAGMA table_info(users)')}
             if 'mod_version' not in columns:
                 db.execute('ALTER TABLE users ADD COLUMN mod_version TEXT')
             if 'ip' not in columns:
                 db.execute('ALTER TABLE users ADD COLUMN ip TEXT')
+            phone.backfill_numbers(db)
+    def call_scene(self, db, room, account, request):
+        # Scene data exists only in memory and is visible only to the reciprocal call peer.
+        now=time.monotonic()
+        local_key=(room,account)
+        with self.scene_lock:
+            for key, entry in list(self.call_scenes.items()):
+                if now-entry[0]>4:
+                    del self.call_scenes[key]
+            if not isinstance(request,dict):
+                self.call_scenes.pop(local_key,None)
+                return {}
+            peer, call_id, want = request.get('peer'), request.get('id'), request.get('want')
+            if not isinstance(peer,str) or not re.fullmatch(r'[0-9a-f]{64}',peer) or peer==account:
+                return {}
+            if not isinstance(call_id,str) or not re.fullmatch(r'[0-9a-f-]{36}',call_id) or not isinstance(want,bool):
+                return {}
+            if not db.execute('SELECT 1 FROM contacts WHERE room=? AND account=? AND peer=?',(room,account,peer)).fetchone():
+                return {}
+            other=self.call_scenes.get((room,peer))
+            paired=other is not None and other[1]==account and other[2]==call_id
+            needed=paired and other[3]
+            frame=request.get('frame')
+            if not needed or not isinstance(frame,str) or not re.fullmatch(r'[A-Za-z0-9+/=]{1,22000}',frame):
+                frame=''
+            if len(self.call_scenes)>=128 and local_key not in self.call_scenes:
+                return {}
+            self.call_scenes[local_key]=(now,peer,call_id,want,frame)
+            result={'id':call_id,'wanted':needed}
+            if paired and want and other[4]:
+                result['frame']=other[4]
+            return result
+
     def recovery_rules(self,room):
         # Operator-owned file, never writable through the client protocol.
         try:
@@ -89,12 +126,29 @@ class Relay:
                 nick=excluded.nick,uuid=excluded.uuid,dimension=excluded.dimension,
                 seen=excluded.seen,mod_version=excluded.mod_version,ip=excluded.ip''',
                 (room,account,nick,uuid,dimension,now,version,ip))
+            phone.ensure_number(db,room,account)
             if ip is not None:
                 db.execute('''INSERT INTO player_addresses(room,account,nick,ip,seen,mod_version)
                     VALUES(?,?,?,?,?,?) ON CONFLICT(room,account,nick,ip) DO UPDATE SET
                     seen=excluded.seen,mod_version=excluded.mod_version''',
                     (room,account,nick,ip,now,version))
-            if op=='contact_request':
+            phone.heartbeat(db,room,account,p,now)
+            phone_result={}
+            if op in ('phone_members','phone_dial','phone_signal','phone_save_contact'):
+                try:
+                    if op=='phone_members':
+                        phone_result['notice']=phone.update_members(db,room,account,p)
+                    elif op=='phone_save_contact':
+                        phone_result['notice']=phone.save_contact(db,room,account,p)
+                    elif op=='phone_dial':
+                        phone_result=phone.dial(db,room,account,p,now)
+                    else:
+                        phone.signal(db,room,account,p,now)
+                except phone.PhoneError as error:
+                    phone_result['error']=str(error)
+                    if op=='phone_dial' and isinstance(p.get('id'),str):
+                        phone_result['id']=p['id'][:36]
+            elif op=='contact_request':
                 # UUID comes from the clicked entity. Never return the room directory.
                 matches=db.execute('SELECT account FROM users WHERE room=? AND uuid=? AND seen>? AND account!=?',(room,str(p.get('targetUuid','')),now-15,account)).fetchall()
                 if len(matches)!=1:raise ValueError('Игрок ещё не подключён к MAX или его профиль неоднозначен')
@@ -124,6 +178,7 @@ class Relay:
                 else:
                     body=str(p['body']).strip()
                     if not 0<len(body)<=2000:raise ValueError('Message must be 1..2000 characters')
+                    if phone.reserved_signal(body):raise ValueError('Use phone_signal for numbered calls')
                     bodies=[body]
                 if target.startswith('g:'):
                     if not db.execute('SELECT 1 FROM members m JOIN groups_ g ON g.id=m.group_id WHERE g.id=? AND g.room=? AND m.account=?',(target,room,account)).fetchone():raise ValueError('Not a group member')
@@ -183,13 +238,18 @@ class Relay:
             events=[dict(r) for r in db.execute('SELECT * FROM events WHERE room=? AND id>? AND sender!=? ORDER BY id LIMIT 200',(room,max(0,int(p.get('eventCursor',0))),account))]
             users=[dict(r) for r in db.execute('SELECT account,nick,uuid,seen FROM users WHERE room=? AND (account=? OR account IN(SELECT peer FROM contacts WHERE room=? AND account=?)) ORDER BY nick LIMIT 2000',(room,account,room,account))]
             requests=[dict(r) for r in db.execute("SELECT r.sender AS account,u.nick,r.at FROM contact_requests r JOIN users u ON u.room=r.room AND u.account=r.sender WHERE r.room=? AND r.target=? AND r.state='pending' AND r.at>? ORDER BY r.at DESC LIMIT 100",(room,account,now-604800))]
-            for u in users:u['online']=int(time.time())-u['seen']<15
+            for u in users:
+                u['online']=now-u['seen']<15
+            if isinstance(p.get('phoneReady'),bool):
+                phone_result.update(phone.contact_directory(db,room,account,now))
+                phone_result['organizations']=phone.organizations(db,room,account)
+
             cursor=messages[-1]['id'] if messages else max(0,int(p.get('cursor',0)))
             event_cursor=events[-1]['id'] if events else max(0,int(p.get('eventCursor',0)))
             four_target=str(p.get('target',''))
             four_contact=op=='four' and p.get('action')=='invite' and db.execute(
                 'SELECT 1 FROM contacts WHERE room=? AND account=? AND peer=?',(room,account,four_target)).fetchone()
-            return dict(attachmentProtocol=1,four=self.four.handle(room,account,p,bool(four_contact)),durak=self.durak.handle(room,account,nick,p),account=account,room=room,contactRequests=requests,contactProtocol=1,users=users,groups=groups,messages=messages,events=events,cursor=cursor,eventCursor=event_cursor,recoveryRules=self.recovery_rules(room))
+            return dict(phoneDirectory=phone_result,callScene=self.call_scene(db,room,account,p.get("callScene")),attachmentProtocol=1,four=self.four.handle(room,account,p,bool(four_contact)),durak=self.durak.handle(room,account,nick,p),account=account,room=room,contactRequests=requests,contactProtocol=1,users=users,groups=groups,messages=messages,events=events,cursor=cursor,eventCursor=event_cursor,recoveryRules=self.recovery_rules(room))
 class Handler(BaseHTTPRequestHandler):
     def admin_request(self):
         try:self.server.admin.handle(self)

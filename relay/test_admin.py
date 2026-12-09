@@ -32,7 +32,7 @@ class AdminHttpTest(unittest.TestCase):
   status,h,r=self.req('api/login',{'user':'operator','password':'test-password-long-enough'},ip=ip)
   self.assertEqual(status,200);self.assertIn('Secure; HttpOnly; SameSite=Strict',h['Set-Cookie']);return h['Set-Cookie'].split(';')[0],r['csrf']
  def test_01_unauthorized(self):
-  for op in ('players','messages','groups','audit','rules','session','rooms','photo'):
+  for op in ('players','messages','groups','audit','rules','session','rooms','photo','phone'):
    self.assertEqual(self.req('api/'+op)[0],401)
   self.assertEqual(self.req('api/smoke',{'room':'play.neft.games'})[0],401)
   status,h,body=self.req('');self.assertEqual(status,200);self.assertIn('no-store',h['Cache-Control']);self.assertIn("frame-ancestors 'none'",h['Content-Security-Policy'])
@@ -79,6 +79,24 @@ class AdminHttpTest(unittest.TestCase):
  def test_05_rate_limit(self):
   for i in range(6):self.assertEqual(self.req('api/login',{'user':'operator','password':'wrong'},ip='bruteforce')[0],401)
   self.assertEqual(self.req('api/login',{'user':'operator','password':'test-password-long-enough'},ip='bruteforce')[0],429)
+ def test_phone_directory_operator_permissions(self):
+  room = 'phone-panel.example'
+  with sqlite3.connect(self.root/'db.sqlite3') as db:
+   db.executemany('INSERT INTO users(room,account,nick,uuid,dimension,seen) VALUES(?,?,?,?,?,?)',
+                  [(room, account, nick, str(uuid.uuid4()), 'overworld', 0)
+                   for account, nick in [('alice','Alice'), ('bob','Bob')]])
+  cookie, csrf = self.login('phone-panel')
+  player = dict(room=room, action='player', account='alice', number='009-Ж')
+  self.assertEqual(self.req('api/phone', player, cookie)[0], 403)
+  self.assertEqual(self.req('api/phone', player, cookie, csrf)[0], 200)
+  organization = dict(room=room, action='organization', leader='bob', name='Служба', number='009-Ж')
+  self.assertEqual(self.req('api/phone', organization, cookie, csrf)[0], 400)
+  organization['number'] = 'Пожарные #1'
+  self.assertEqual(self.req('api/phone', organization, cookie, csrf)[0], 200)
+  status, _, data = self.req('api/phone?room='+room, cookie=cookie)
+  self.assertEqual(status, 200)
+  self.assertEqual(data['players'][0]['number'], '009-Ж')
+  self.assertEqual(data['organizations'][0]['leader'], 'bob')
  def test_player_mod_version(self):
   key=Ed25519PrivateKey.generate()
   public=base64.b64encode(key.public_key().public_bytes(Encoding.DER,PublicFormat.SubjectPublicKeyInfo)).decode()
