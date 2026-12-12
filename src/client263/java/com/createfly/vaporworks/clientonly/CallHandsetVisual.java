@@ -45,12 +45,13 @@ public final class CallHandsetVisual {
     private static Screen screen(String model, boolean unfolded) {
         if (unfolded) {
             switch (model) {
-                case "handset_008", "handset_010": return new Screen(.42f, .45f, 15.58f, 15.55f, 7.30f);
+                case "handset_008": return new Screen(.2684f, .45f, 15.7316f, 15.55f, 7.412f);
+                case "handset_010": return new Screen(.42f, .45f, 15.58f, 15.55f, 7.30f);
                 case "handset_009": return new Screen(4.1f, .43f, 11.9f, 15.57f, 7.30f);
             }
         }
         return switch (model) {
-            case "handset_008" -> new Screen(3.08f, 1.76f, 12.92f, 14.24f, 6.58f);
+            case "handset_008" -> new Screen(4.0624f, 1.0112f, 11.9376f, 14.9888f, 6.9066f);
             case "handset_009" -> new Screen(4.27f, 5.76f, 11.73f, 11.63f, 6.09f);
             case PhoneHandset.MI_9T -> new Screen(4.57f, .44f, 11.43f, 15.70f, 7.51f);
             default -> new Screen(3.72f, .20f, 12.28f, 15.80f, 6.58f);
@@ -293,12 +294,13 @@ public final class CallHandsetVisual {
 
     public static void positionLeftArm(PoseStack pose, float horizontalAdjustment) {
         var handset = PhoneCallView.handset(Minecraft.getInstance().player);
-        var face = screen(handset.model(), PhoneHandMode.unfolded());
+        boolean unfolded = PhoneHandMode.unfolded();
+        var face = screen(handset.model(), unfolded);
         float size = wideOpen(handset.model()) ? .27f : .31f;
         float edge = (8 - face.right()) * MODEL_SCALE * size / 16;
         // Anchor the wrist at the lower outside corner of the physical left hand.
         pose.translate(HANDSET_X + horizontalAdjustment + edge + .017f,
-                GRIP_Y, HANDSET_Z + .026f);
+                GRIP_Y - (handset.model().equals("handset_008") && !unfolded ? .018f : 0), HANDSET_Z + .026f);
         pose.rotate(new Quaternionf().rotationTo(0, 1, 0, .12f, .32f, -.38f));
         pose.scale(.46f, .46f, .46f);
         pose.translate(-6 / 16f, -12 / 16f, 0);

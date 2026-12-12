@@ -3,7 +3,7 @@ package com.createfly.vaporworks.client;
 import com.createfly.vaporworks.PhoneLock;
 
 enum PhoneFold {
-    DUO(300, 620, 27, 0xb7b6c9),
+    DUO(248, 444, 23, 0xb7b6c9),
     FLIP(236, 236, 16, 0x9683bb),
     FOLD(236, 394, 15, 0x8594a7);
 
@@ -30,6 +30,12 @@ enum PhoneFold {
 
     float displayWidth(float openness) {
         return closedWidth+(openWidth-closedWidth)*openness;
+    }
+
+    float duoVisibleWidth(float openness) {
+        float projection = leafProjection(openness);
+        float half = openWidth / 2f;
+        return projection > 0 ? half * (1 + projection) : half + (closedWidth - half) * -projection;
     }
 
     // Positive until the moving leaf is edge-on, then its outer face comes into view.

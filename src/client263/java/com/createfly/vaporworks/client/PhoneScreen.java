@@ -1105,7 +1105,8 @@ public final class PhoneScreen extends Screen {
         double angle=contentAngle();
         int panelHeight=flipCover()?220:ph;
         double halfWidth=(pw+12)*Math.abs(Math.cos(angle))/2+(panelHeight+12)*Math.abs(Math.sin(angle))/2;
-        return Math.round((float)(width/2d+halfWidth*phoneScale()))+6;
+        return Math.min(width - hingeButtonWidth() - 3,
+                Math.round((float)(width/2d+halfWidth*phoneScale()))+6);
     }
     private int hingeButtonY() {
         return height/2-15+(flipCover()?Math.round(PhoneFold.DISPLAY_HEIGHT*phoneScale()/4):0);
@@ -1141,7 +1142,8 @@ public final class PhoneScreen extends Screen {
         if(squareMonitor())return (Math.min(width,height)-32)/780f;
         if(laptop)return Math.min((width-32-(hardware==null?0:2*(foldButtonWidth()+10)))/780f,(height-32)/(hardware==null?520f:laptopExpanded()?990f:590f));double a=phoneAngle(),c=Math.abs(Math.cos(a)),sn=Math.abs(Math.sin(a));
         if(foldable!=null){
-            float bodyWidth=foldable.openWidth+12;
+            float bodyWidth=(foldable==PhoneFold.DUO
+                    ? foldable.duoVisibleWidth(handsetHinge()) : foldable.openWidth)+12;
             float bodyHeight=PhoneFold.DISPLAY_HEIGHT+12;
             float usableWidth=Math.max(12,width-2*(hingeButtonWidth()+9));
             return Math.min(1f,(float)Math.min(usableWidth/(bodyWidth*c+bodyHeight*sn),
