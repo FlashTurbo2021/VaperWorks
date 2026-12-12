@@ -132,75 +132,3402 @@
     }
   },
   "elements": [
-    {"name":"oversized metal frame","from":[3.5,0.58,6.9],"to":[12.5,15.42,9.1],"faces":{"north":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"south":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"east":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"west":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0}}},
-    {"name":"oversized metal frame lower bevel","from":[3.849,-0.2,6.9],"to":[12.151,0.06,9.1],"faces":{"north":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"south":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"east":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"west":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"down":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0}}},
-    {"name":"oversized metal frame upper bevel","from":[3.849,15.94,6.9],"to":[12.151,16.2,9.1],"faces":{"north":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"south":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"east":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"west":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"up":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0}}},
-    {"name":"oversized metal frame lower bevel","from":[3.605,0.06,6.9],"to":[12.395,0.32,9.1],"faces":{"north":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"south":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"east":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"west":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"down":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0}}},
-    {"name":"oversized metal frame upper bevel","from":[3.605,15.68,6.9],"to":[12.395,15.94,9.1],"faces":{"north":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"south":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"east":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"west":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"up":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0}}},
-    {"name":"oversized metal frame lower bevel","from":[3.511,0.32,6.9],"to":[12.489,0.58,9.1],"faces":{"north":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"south":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"east":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"west":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"down":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0}}},
-    {"name":"oversized metal frame upper bevel","from":[3.511,15.42,6.9],"to":[12.489,15.68,9.1],"faces":{"north":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"south":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"east":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"west":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"up":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0}}},
-    {"name":"front black glass","from":[3.6,0.7,6.65],"to":[12.4,15.3,6.93],"faces":{"north":{"uv":[0,0,16,16],"texture":"#display"},"south":{"uv":[0,0,16,16],"texture":"#display"},"east":{"uv":[0,0,16,16],"texture":"#display"},"west":{"uv":[0,0,16,16],"texture":"#display"}}},
-    {"name":"front black glass lower bevel","from":[3.913,0.0,6.65],"to":[12.087,0.233,6.93],"faces":{"north":{"uv":[0,0,16,16],"texture":"#display"},"south":{"uv":[0,0,16,16],"texture":"#display"},"east":{"uv":[0,0,16,16],"texture":"#display"},"west":{"uv":[0,0,16,16],"texture":"#display"},"down":{"uv":[0,0,16,16],"texture":"#display"}}},
-    {"name":"front black glass upper bevel","from":[3.913,15.767,6.65],"to":[12.087,16.0,6.93],"faces":{"north":{"uv":[0,0,16,16],"texture":"#display"},"south":{"uv":[0,0,16,16],"texture":"#display"},"east":{"uv":[0,0,16,16],"texture":"#display"},"west":{"uv":[0,0,16,16],"texture":"#display"},"up":{"uv":[0,0,16,16],"texture":"#display"}}},
-    {"name":"front black glass lower bevel","from":[3.694,0.233,6.65],"to":[12.306,0.467,6.93],"faces":{"north":{"uv":[0,0,16,16],"texture":"#display"},"south":{"uv":[0,0,16,16],"texture":"#display"},"east":{"uv":[0,0,16,16],"texture":"#display"},"west":{"uv":[0,0,16,16],"texture":"#display"},"down":{"uv":[0,0,16,16],"texture":"#display"}}},
-    {"name":"front black glass upper bevel","from":[3.694,15.533,6.65],"to":[12.306,15.767,6.93],"faces":{"north":{"uv":[0,0,16,16],"texture":"#display"},"south":{"uv":[0,0,16,16],"texture":"#display"},"east":{"uv":[0,0,16,16],"texture":"#display"},"west":{"uv":[0,0,16,16],"texture":"#display"},"up":{"uv":[0,0,16,16],"texture":"#display"}}},
-    {"name":"front black glass lower bevel","from":[3.61,0.467,6.65],"to":[12.39,0.7,6.93],"faces":{"north":{"uv":[0,0,16,16],"texture":"#display"},"south":{"uv":[0,0,16,16],"texture":"#display"},"east":{"uv":[0,0,16,16],"texture":"#display"},"west":{"uv":[0,0,16,16],"texture":"#display"},"down":{"uv":[0,0,16,16],"texture":"#display"}}},
-    {"name":"front black glass upper bevel","from":[3.61,15.3,6.65],"to":[12.39,15.533,6.93],"faces":{"north":{"uv":[0,0,16,16],"texture":"#display"},"south":{"uv":[0,0,16,16],"texture":"#display"},"east":{"uv":[0,0,16,16],"texture":"#display"},"west":{"uv":[0,0,16,16],"texture":"#display"},"up":{"uv":[0,0,16,16],"texture":"#display"}}},
-    {"name":"large lit display","from":[3.72,0.9,6.58],"to":[12.28,15.1,6.72],"faces":{"north":{"uv":[0,0,16,16],"texture":"#display"},"south":{"uv":[0,0,16,16],"texture":"#display"},"east":{"uv":[0,0,16,16],"texture":"#display"},"west":{"uv":[0,0,16,16],"texture":"#display"}}},
-    {"name":"large lit display lower bevel","from":[4.033,0.2,6.58],"to":[11.967,0.433,6.72],"faces":{"north":{"uv":[0,0,16,16],"texture":"#display"},"south":{"uv":[0,0,16,16],"texture":"#display"},"east":{"uv":[0,0,16,16],"texture":"#display"},"west":{"uv":[0,0,16,16],"texture":"#display"},"down":{"uv":[0,0,16,16],"texture":"#display"}}},
-    {"name":"large lit display upper bevel","from":[4.033,15.567,6.58],"to":[11.967,15.8,6.72],"faces":{"north":{"uv":[0,0,16,16],"texture":"#display"},"south":{"uv":[0,0,16,16],"texture":"#display"},"east":{"uv":[0,0,16,16],"texture":"#display"},"west":{"uv":[0,0,16,16],"texture":"#display"},"up":{"uv":[0,0,16,16],"texture":"#display"}}},
-    {"name":"large lit display lower bevel","from":[3.814,0.433,6.58],"to":[12.186,0.667,6.72],"faces":{"north":{"uv":[0,0,16,16],"texture":"#display"},"south":{"uv":[0,0,16,16],"texture":"#display"},"east":{"uv":[0,0,16,16],"texture":"#display"},"west":{"uv":[0,0,16,16],"texture":"#display"},"down":{"uv":[0,0,16,16],"texture":"#display"}}},
-    {"name":"large lit display upper bevel","from":[3.814,15.333,6.58],"to":[12.186,15.567,6.72],"faces":{"north":{"uv":[0,0,16,16],"texture":"#display"},"south":{"uv":[0,0,16,16],"texture":"#display"},"east":{"uv":[0,0,16,16],"texture":"#display"},"west":{"uv":[0,0,16,16],"texture":"#display"},"up":{"uv":[0,0,16,16],"texture":"#display"}}},
-    {"name":"large lit display lower bevel","from":[3.73,0.667,6.58],"to":[12.27,0.9,6.72],"faces":{"north":{"uv":[0,0,16,16],"texture":"#display"},"south":{"uv":[0,0,16,16],"texture":"#display"},"east":{"uv":[0,0,16,16],"texture":"#display"},"west":{"uv":[0,0,16,16],"texture":"#display"},"down":{"uv":[0,0,16,16],"texture":"#display"}}},
-    {"name":"large lit display upper bevel","from":[3.73,15.1,6.58],"to":[12.27,15.333,6.72],"faces":{"north":{"uv":[0,0,16,16],"texture":"#display"},"south":{"uv":[0,0,16,16],"texture":"#display"},"east":{"uv":[0,0,16,16],"texture":"#display"},"west":{"uv":[0,0,16,16],"texture":"#display"},"up":{"uv":[0,0,16,16],"texture":"#display"}}},
-    {"name":"earpiece","from":[7.9,15.2,6.7],"to":[8.1,15.3,6.72],"faces":{"north":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"south":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"east":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"west":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"up":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"down":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"}}},
-    {"name":"Pro camera island","from":[3.9,10.52,9.05],"to":[9.1,14.58,9.6],"faces":{"north":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"south":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"east":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"west":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"}}},
-    {"name":"Pro camera island lower bevel","from":[4.042,10.1,9.05],"to":[8.958,10.31,9.6],"faces":{"north":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"south":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"east":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"west":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"down":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"}}},
-    {"name":"Pro camera island upper bevel","from":[4.042,14.79,9.05],"to":[8.958,15.0,9.6],"faces":{"north":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"south":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"east":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"west":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"up":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"}}},
-    {"name":"Pro camera island lower bevel","from":[3.913,10.31,9.05],"to":[9.087,10.52,9.6],"faces":{"north":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"south":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"east":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"west":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"down":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"}}},
-    {"name":"Pro camera island upper bevel","from":[3.913,14.58,9.05],"to":[9.087,14.79,9.6],"faces":{"north":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"south":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"east":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"west":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"up":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"}}},
-    {"name":"lens 0","from":[4.6,14.04,9.6],"to":[5.8,14.16,9.85],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
-    {"name":"lens 0 lower bevel","from":[4.783,13.5,9.6],"to":[5.617,13.77,9.85],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"down":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
-    {"name":"lens 0 upper bevel","from":[4.783,14.43,9.6],"to":[5.617,14.7,9.85],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"up":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
-    {"name":"lens 0 lower bevel","from":[4.617,13.77,9.6],"to":[5.783,14.04,9.85],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"down":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
-    {"name":"lens 0 upper bevel","from":[4.617,14.16,9.6],"to":[5.783,14.43,9.85],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"up":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
-    {"name":"lens 0 optical glass","from":[4.74,14.035,9.84],"to":[5.66,14.165,9.875],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
-    {"name":"lens 0 optical glass lower bevel","from":[4.874,13.64,9.84],"to":[5.526,13.838,9.875],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"down":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
-    {"name":"lens 0 optical glass upper bevel","from":[4.874,14.362,9.84],"to":[5.526,14.56,9.875],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"up":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
-    {"name":"lens 0 optical glass lower bevel","from":[4.753,13.838,9.84],"to":[5.647,14.035,9.875],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"down":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
-    {"name":"lens 0 optical glass upper bevel","from":[4.753,14.165,9.84],"to":[5.647,14.362,9.875],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"up":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
-    {"name":"lens 1","from":[4.6,11.34,9.6],"to":[5.8,11.46,9.85],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
-    {"name":"lens 1 lower bevel","from":[4.783,10.8,9.6],"to":[5.617,11.07,9.85],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"down":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
-    {"name":"lens 1 upper bevel","from":[4.783,11.73,9.6],"to":[5.617,12.0,9.85],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"up":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
-    {"name":"lens 1 lower bevel","from":[4.617,11.07,9.6],"to":[5.783,11.34,9.85],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"down":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
-    {"name":"lens 1 upper bevel","from":[4.617,11.46,9.6],"to":[5.783,11.73,9.85],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"up":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
-    {"name":"lens 1 optical glass","from":[4.74,11.335,9.84],"to":[5.66,11.465,9.875],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
-    {"name":"lens 1 optical glass lower bevel","from":[4.874,10.94,9.84],"to":[5.526,11.138,9.875],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"down":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
-    {"name":"lens 1 optical glass upper bevel","from":[4.874,11.662,9.84],"to":[5.526,11.86,9.875],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"up":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
-    {"name":"lens 1 optical glass lower bevel","from":[4.753,11.138,9.84],"to":[5.647,11.335,9.875],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"down":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
-    {"name":"lens 1 optical glass upper bevel","from":[4.753,11.465,9.84],"to":[5.647,11.662,9.875],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"up":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
-    {"name":"lens 2","from":[7,12.74,9.6],"to":[8.2,12.86,9.85],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
-    {"name":"lens 2 lower bevel","from":[7.183,12.2,9.6],"to":[8.017,12.47,9.85],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"down":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
-    {"name":"lens 2 upper bevel","from":[7.183,13.13,9.6],"to":[8.017,13.4,9.85],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"up":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
-    {"name":"lens 2 lower bevel","from":[7.017,12.47,9.6],"to":[8.183,12.74,9.85],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"down":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
-    {"name":"lens 2 upper bevel","from":[7.017,12.86,9.6],"to":[8.183,13.13,9.85],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"up":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
-    {"name":"lens 2 optical glass","from":[7.14,12.735,9.84],"to":[8.06,12.865,9.875],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
-    {"name":"lens 2 optical glass lower bevel","from":[7.274,12.34,9.84],"to":[7.926,12.537,9.875],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"down":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
-    {"name":"lens 2 optical glass upper bevel","from":[7.274,13.062,9.84],"to":[7.926,13.26,9.875],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"up":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
-    {"name":"lens 2 optical glass lower bevel","from":[7.153,12.537,9.84],"to":[8.047,12.735,9.875],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"down":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
-    {"name":"lens 2 optical glass upper bevel","from":[7.153,12.865,9.84],"to":[8.047,13.062,9.875],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"up":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
-    {"name":"hardware/side power key","from":[12.45,11.2,7.39],"to":[12.64,12.35,7.66],"faces":{"north":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"south":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"east":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"west":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"up":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"down":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0}}},
-    {"name":"hardware/volume rail","from":[3.36,10.9,7.39],"to":[3.57,13.0,7.66],"faces":{"north":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"south":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"east":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"west":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"up":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"down":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0}}},
-    {"name":"hardware/charging port","from":[7.4,-0.218,7.83],"to":[8.6,-0.18,8.17],"faces":{"north":{"uv":[0,0,1,1],"texture":"#hardware"},"south":{"uv":[0,0,1,1],"texture":"#hardware"},"west":{"uv":[0,0,1,1],"texture":"#hardware"},"east":{"uv":[0,0,1,1],"texture":"#hardware"},"up":{"uv":[0,0,1,1],"texture":"#hardware"},"down":{"uv":[0,0,1,1],"texture":"#hardware"}}},
-    {"name":"hardware/flash","from":[8.5,13.7,9.1],"to":[8.83,14.03,9.155],"faces":{"north":{"uv":[14,2,15,3],"texture":"#hardware"},"south":{"uv":[14,2,15,3],"texture":"#hardware"},"west":{"uv":[14,2,15,3],"texture":"#hardware"},"east":{"uv":[14,2,15,3],"texture":"#hardware"},"up":{"uv":[14,2,15,3],"texture":"#hardware"},"down":{"uv":[14,2,15,3],"texture":"#hardware"}}},
-    {"name":"hardware/speaker grille","from":[5.85,-0.219,7.93],"to":[5.95,-0.18,8.07],"faces":{"north":{"uv":[0,0,1,1],"texture":"#hardware"},"south":{"uv":[0,0,1,1],"texture":"#hardware"},"west":{"uv":[0,0,1,1],"texture":"#hardware"},"east":{"uv":[0,0,1,1],"texture":"#hardware"},"up":{"uv":[0,0,1,1],"texture":"#hardware"},"down":{"uv":[0,0,1,1],"texture":"#hardware"}}},
-    {"name":"hardware/speaker grille","from":[6.11,-0.219,7.93],"to":[6.21,-0.18,8.07],"faces":{"north":{"uv":[0,0,1,1],"texture":"#hardware"},"south":{"uv":[0,0,1,1],"texture":"#hardware"},"west":{"uv":[0,0,1,1],"texture":"#hardware"},"east":{"uv":[0,0,1,1],"texture":"#hardware"},"up":{"uv":[0,0,1,1],"texture":"#hardware"},"down":{"uv":[0,0,1,1],"texture":"#hardware"}}},
-    {"name":"hardware/speaker grille","from":[6.37,-0.219,7.93],"to":[6.47,-0.18,8.07],"faces":{"north":{"uv":[0,0,1,1],"texture":"#hardware"},"south":{"uv":[0,0,1,1],"texture":"#hardware"},"west":{"uv":[0,0,1,1],"texture":"#hardware"},"east":{"uv":[0,0,1,1],"texture":"#hardware"},"up":{"uv":[0,0,1,1],"texture":"#hardware"},"down":{"uv":[0,0,1,1],"texture":"#hardware"}}},
-    {"name":"hardware/front sensor","from":[6.99,15.275,6.531],"to":[9.01,15.335,6.57],"faces":{"north":{"uv":[0,0,1,1],"texture":"#hardware"},"south":{"uv":[0,0,1,1],"texture":"#hardware"},"west":{"uv":[0,0,1,1],"texture":"#hardware"},"east":{"uv":[0,0,1,1],"texture":"#hardware"}}},
-    {"name":"hardware/front sensor lower bevel","from":[7.059,15.07,6.531],"to":[8.941,15.172,6.57],"faces":{"north":{"uv":[0,0,1,1],"texture":"#hardware"},"south":{"uv":[0,0,1,1],"texture":"#hardware"},"west":{"uv":[0,0,1,1],"texture":"#hardware"},"east":{"uv":[0,0,1,1],"texture":"#hardware"},"down":{"uv":[0,0,1,1],"texture":"#hardware"}}},
-    {"name":"hardware/front sensor upper bevel","from":[7.059,15.438,6.531],"to":[8.941,15.54,6.57],"faces":{"north":{"uv":[0,0,1,1],"texture":"#hardware"},"south":{"uv":[0,0,1,1],"texture":"#hardware"},"west":{"uv":[0,0,1,1],"texture":"#hardware"},"east":{"uv":[0,0,1,1],"texture":"#hardware"},"up":{"uv":[0,0,1,1],"texture":"#hardware"}}},
-    {"name":"hardware/front sensor lower bevel","from":[6.997,15.172,6.531],"to":[9.003,15.275,6.57],"faces":{"north":{"uv":[0,0,1,1],"texture":"#hardware"},"south":{"uv":[0,0,1,1],"texture":"#hardware"},"west":{"uv":[0,0,1,1],"texture":"#hardware"},"east":{"uv":[0,0,1,1],"texture":"#hardware"},"down":{"uv":[0,0,1,1],"texture":"#hardware"}}},
-    {"name":"hardware/front sensor upper bevel","from":[6.997,15.335,6.531],"to":[9.003,15.438,6.57],"faces":{"north":{"uv":[0,0,1,1],"texture":"#hardware"},"south":{"uv":[0,0,1,1],"texture":"#hardware"},"west":{"uv":[0,0,1,1],"texture":"#hardware"},"east":{"uv":[0,0,1,1],"texture":"#hardware"},"up":{"uv":[0,0,1,1],"texture":"#hardware"}}},
-    {"name":"hardware/front optics","from":[8.03,15.21,6.524],"to":[8.21,15.4,6.54],"faces":{"north":{"uv":[5,1,7,3],"texture":"#hardware"},"south":{"uv":[5,1,7,3],"texture":"#hardware"},"west":{"uv":[5,1,7,3],"texture":"#hardware"},"east":{"uv":[5,1,7,3],"texture":"#hardware"},"up":{"uv":[5,1,7,3],"texture":"#hardware"},"down":{"uv":[5,1,7,3],"texture":"#hardware"}}}
+    {
+      "name": "oversized metal frame",
+      "from": [3.5, 1.0, 6.9],
+      "to": [12.5, 15.0, 9.1],
+      "faces": {
+        "north": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "south": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "east": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "west": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "down": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "up": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0}
+      }
+    },
+    {
+      "name": "oversized metal frame lower bevel",
+      "from": [4.22, -0.2, 6.9],
+      "to": [11.78, -0.0, 9.1],
+      "faces": {
+        "north": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "south": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "east": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "west": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "down": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0}
+      }
+    },
+    {
+      "name": "oversized metal frame upper bevel",
+      "from": [4.22, 16.0, 6.9],
+      "to": [11.78, 16.2, 9.1],
+      "faces": {
+        "north": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "south": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "east": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "west": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "up": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0}
+      }
+    },
+    {
+      "name": "oversized metal frame lower bevel",
+      "from": [3.906, -0.0, 6.9],
+      "to": [12.094, 0.2, 9.1],
+      "faces": {
+        "north": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "south": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "east": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "west": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "down": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0}
+      }
+    },
+    {
+      "name": "oversized metal frame upper bevel",
+      "from": [3.906, 15.8, 6.9],
+      "to": [12.094, 16.0, 9.1],
+      "faces": {
+        "north": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "south": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "east": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "west": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "up": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0}
+      }
+    },
+    {
+      "name": "oversized metal frame lower bevel",
+      "from": [3.725, 0.2, 6.9],
+      "to": [12.275, 0.4, 9.1],
+      "faces": {
+        "north": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "south": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "east": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "west": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "down": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0}
+      }
+    },
+    {
+      "name": "oversized metal frame upper bevel",
+      "from": [3.725, 15.6, 6.9],
+      "to": [12.275, 15.8, 9.1],
+      "faces": {
+        "north": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "south": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "east": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "west": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "up": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0}
+      }
+    },
+    {
+      "name": "oversized metal frame lower bevel",
+      "from": [3.609, 0.4, 6.9],
+      "to": [12.391, 0.6, 9.1],
+      "faces": {
+        "north": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "south": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "east": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "west": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "down": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0}
+      }
+    },
+    {
+      "name": "oversized metal frame upper bevel",
+      "from": [3.609, 15.4, 6.9],
+      "to": [12.391, 15.6, 9.1],
+      "faces": {
+        "north": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "south": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "east": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "west": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "up": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0}
+      }
+    },
+    {
+      "name": "oversized metal frame lower bevel",
+      "from": [3.538, 0.6, 6.9],
+      "to": [12.462, 0.8, 9.1],
+      "faces": {
+        "north": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "south": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "east": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "west": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "down": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0}
+      }
+    },
+    {
+      "name": "oversized metal frame upper bevel",
+      "from": [3.538, 15.2, 6.9],
+      "to": [12.462, 15.4, 9.1],
+      "faces": {
+        "north": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "south": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "east": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "west": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "up": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0}
+      }
+    },
+    {
+      "name": "oversized metal frame lower bevel",
+      "from": [3.504, 0.8, 6.9],
+      "to": [12.496, 1.0, 9.1],
+      "faces": {
+        "north": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "south": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "east": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "west": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "down": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0}
+      }
+    },
+    {
+      "name": "oversized metal frame upper bevel",
+      "from": [3.504, 15.0, 6.9],
+      "to": [12.496, 15.2, 9.1],
+      "faces": {
+        "north": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "south": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "east": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "west": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
+        "up": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0}
+      }
+    },
+    {
+      "name": "front black glass",
+      "from": [3.6, 1.1, 6.65],
+      "to": [12.4, 14.9, 6.93],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "down": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "up": {"uv": [0, 0, 16, 16], "texture": "#display"}
+      }
+    },
+    {
+      "name": "front black glass lower bevel",
+      "from": [4.26, 0.0, 6.65],
+      "to": [11.74, 0.183, 6.93],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "down": {"uv": [0, 0, 16, 16], "texture": "#display"}
+      }
+    },
+    {
+      "name": "front black glass upper bevel",
+      "from": [4.26, 15.817, 6.65],
+      "to": [11.74, 16.0, 6.93],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "up": {"uv": [0, 0, 16, 16], "texture": "#display"}
+      }
+    },
+    {
+      "name": "front black glass lower bevel",
+      "from": [3.972, 0.183, 6.65],
+      "to": [12.028, 0.367, 6.93],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "down": {"uv": [0, 0, 16, 16], "texture": "#display"}
+      }
+    },
+    {
+      "name": "front black glass upper bevel",
+      "from": [3.972, 15.633, 6.65],
+      "to": [12.028, 15.817, 6.93],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "up": {"uv": [0, 0, 16, 16], "texture": "#display"}
+      }
+    },
+    {
+      "name": "front black glass lower bevel",
+      "from": [3.807, 0.367, 6.65],
+      "to": [12.193, 0.55, 6.93],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "down": {"uv": [0, 0, 16, 16], "texture": "#display"}
+      }
+    },
+    {
+      "name": "front black glass upper bevel",
+      "from": [3.807, 15.45, 6.65],
+      "to": [12.193, 15.633, 6.93],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "up": {"uv": [0, 0, 16, 16], "texture": "#display"}
+      }
+    },
+    {
+      "name": "front black glass lower bevel",
+      "from": [3.7, 0.55, 6.65],
+      "to": [12.3, 0.733, 6.93],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "down": {"uv": [0, 0, 16, 16], "texture": "#display"}
+      }
+    },
+    {
+      "name": "front black glass upper bevel",
+      "from": [3.7, 15.267, 6.65],
+      "to": [12.3, 15.45, 6.93],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "up": {"uv": [0, 0, 16, 16], "texture": "#display"}
+      }
+    },
+    {
+      "name": "front black glass lower bevel",
+      "from": [3.635, 0.733, 6.65],
+      "to": [12.365, 0.917, 6.93],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "down": {"uv": [0, 0, 16, 16], "texture": "#display"}
+      }
+    },
+    {
+      "name": "front black glass upper bevel",
+      "from": [3.635, 15.083, 6.65],
+      "to": [12.365, 15.267, 6.93],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "up": {"uv": [0, 0, 16, 16], "texture": "#display"}
+      }
+    },
+    {
+      "name": "front black glass lower bevel",
+      "from": [3.604, 0.917, 6.65],
+      "to": [12.396, 1.1, 6.93],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "down": {"uv": [0, 0, 16, 16], "texture": "#display"}
+      }
+    },
+    {
+      "name": "front black glass upper bevel",
+      "from": [3.604, 14.9, 6.65],
+      "to": [12.396, 15.083, 6.93],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "up": {"uv": [0, 0, 16, 16], "texture": "#display"}
+      }
+    },
+    {
+      "name": "large lit display",
+      "from": [3.72, 1.24, 6.58],
+      "to": [12.28, 14.76, 6.72],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "down": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "up": {"uv": [0, 0, 16, 16], "texture": "#display"}
+      }
+    },
+    {
+      "name": "large lit display lower bevel",
+      "from": [4.344, 0.2, 6.58],
+      "to": [11.656, 0.373, 6.72],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "down": {"uv": [0, 0, 16, 16], "texture": "#display"}
+      }
+    },
+    {
+      "name": "large lit display upper bevel",
+      "from": [4.344, 15.627, 6.58],
+      "to": [11.656, 15.8, 6.72],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "up": {"uv": [0, 0, 16, 16], "texture": "#display"}
+      }
+    },
+    {
+      "name": "large lit display lower bevel",
+      "from": [4.072, 0.373, 6.58],
+      "to": [11.928, 0.547, 6.72],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "down": {"uv": [0, 0, 16, 16], "texture": "#display"}
+      }
+    },
+    {
+      "name": "large lit display upper bevel",
+      "from": [4.072, 15.453, 6.58],
+      "to": [11.928, 15.627, 6.72],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "up": {"uv": [0, 0, 16, 16], "texture": "#display"}
+      }
+    },
+    {
+      "name": "large lit display lower bevel",
+      "from": [3.915, 0.547, 6.58],
+      "to": [12.085, 0.72, 6.72],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "down": {"uv": [0, 0, 16, 16], "texture": "#display"}
+      }
+    },
+    {
+      "name": "large lit display upper bevel",
+      "from": [3.915, 15.28, 6.58],
+      "to": [12.085, 15.453, 6.72],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "up": {"uv": [0, 0, 16, 16], "texture": "#display"}
+      }
+    },
+    {
+      "name": "large lit display lower bevel",
+      "from": [3.815, 0.72, 6.58],
+      "to": [12.185, 0.893, 6.72],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "down": {"uv": [0, 0, 16, 16], "texture": "#display"}
+      }
+    },
+    {
+      "name": "large lit display upper bevel",
+      "from": [3.815, 15.107, 6.58],
+      "to": [12.185, 15.28, 6.72],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "up": {"uv": [0, 0, 16, 16], "texture": "#display"}
+      }
+    },
+    {
+      "name": "large lit display lower bevel",
+      "from": [3.753, 0.893, 6.58],
+      "to": [12.247, 1.067, 6.72],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "down": {"uv": [0, 0, 16, 16], "texture": "#display"}
+      }
+    },
+    {
+      "name": "large lit display upper bevel",
+      "from": [3.753, 14.933, 6.58],
+      "to": [12.247, 15.107, 6.72],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "up": {"uv": [0, 0, 16, 16], "texture": "#display"}
+      }
+    },
+    {
+      "name": "large lit display lower bevel",
+      "from": [3.724, 1.067, 6.58],
+      "to": [12.276, 1.24, 6.72],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "down": {"uv": [0, 0, 16, 16], "texture": "#display"}
+      }
+    },
+    {
+      "name": "large lit display upper bevel",
+      "from": [3.724, 14.76, 6.58],
+      "to": [12.276, 14.933, 6.72],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
+        "up": {"uv": [0, 0, 16, 16], "texture": "#display"}
+      }
+    },
+    {
+      "name": "earpiece",
+      "from": [
+        7.9,
+        15.2,
+        6.7
+      ],
+      "to": [
+        8.1,
+        15.3,
+        6.72
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.0,
+            0.0,
+            11.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            8.0,
+            0.0,
+            11.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            0.0,
+            11.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            0.0,
+            11.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            8.0,
+            0.0,
+            11.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            8.0,
+            0.0,
+            11.75,
+            3.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "Pro camera island",
+      "from": [3.92, 11.06, 9.04],
+      "to": [12.08, 14.52, 9.6],
+      "faces": {
+        "north": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "south": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "east": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "west": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "down": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "up": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"}
+      }
+    },
+    {
+      "name": "Pro camera island lower bevel",
+      "from": [4.328, 10.38, 9.04],
+      "to": [11.672, 10.493, 9.6],
+      "faces": {
+        "north": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "south": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "east": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "west": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "down": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"}
+      }
+    },
+    {
+      "name": "Pro camera island upper bevel",
+      "from": [4.328, 15.087, 9.04],
+      "to": [11.672, 15.2, 9.6],
+      "faces": {
+        "north": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "south": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "east": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "west": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "up": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"}
+      }
+    },
+    {
+      "name": "Pro camera island lower bevel",
+      "from": [4.15, 10.493, 9.04],
+      "to": [11.85, 10.607, 9.6],
+      "faces": {
+        "north": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "south": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "east": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "west": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "down": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"}
+      }
+    },
+    {
+      "name": "Pro camera island upper bevel",
+      "from": [4.15, 14.973, 9.04],
+      "to": [11.85, 15.087, 9.6],
+      "faces": {
+        "north": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "south": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "east": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "west": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "up": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"}
+      }
+    },
+    {
+      "name": "Pro camera island lower bevel",
+      "from": [4.048, 10.607, 9.04],
+      "to": [11.952, 10.72, 9.6],
+      "faces": {
+        "north": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "south": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "east": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "west": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "down": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"}
+      }
+    },
+    {
+      "name": "Pro camera island upper bevel",
+      "from": [4.048, 14.86, 9.04],
+      "to": [11.952, 14.973, 9.6],
+      "faces": {
+        "north": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "south": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "east": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "west": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "up": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"}
+      }
+    },
+    {
+      "name": "Pro camera island lower bevel",
+      "from": [3.982, 10.72, 9.04],
+      "to": [12.018, 10.833, 9.6],
+      "faces": {
+        "north": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "south": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "east": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "west": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "down": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"}
+      }
+    },
+    {
+      "name": "Pro camera island upper bevel",
+      "from": [3.982, 14.747, 9.04],
+      "to": [12.018, 14.86, 9.6],
+      "faces": {
+        "north": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "south": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "east": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "west": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "up": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"}
+      }
+    },
+    {
+      "name": "Pro camera island lower bevel",
+      "from": [3.942, 10.833, 9.04],
+      "to": [12.058, 10.947, 9.6],
+      "faces": {
+        "north": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "south": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "east": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "west": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "down": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"}
+      }
+    },
+    {
+      "name": "Pro camera island upper bevel",
+      "from": [3.942, 14.633, 9.04],
+      "to": [12.058, 14.747, 9.6],
+      "faces": {
+        "north": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "south": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "east": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "west": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "up": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"}
+      }
+    },
+    {
+      "name": "Pro camera island lower bevel",
+      "from": [3.922, 10.947, 9.04],
+      "to": [12.078, 11.06, 9.6],
+      "faces": {
+        "north": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "south": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "east": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "west": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "down": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"}
+      }
+    },
+    {
+      "name": "Pro camera island upper bevel",
+      "from": [3.922, 14.52, 9.04],
+      "to": [12.078, 14.633, 9.6],
+      "faces": {
+        "north": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "south": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "east": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "west": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
+        "up": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"}
+      }
+    },
+    {
+      "name": "lens 0",
+      "from": [
+        4.6,
+        14.04,
+        9.6
+      ],
+      "to": [
+        5.8,
+        14.16,
+        9.85
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "lens 0 lower bevel",
+      "from": [
+        4.783,
+        13.5,
+        9.6
+      ],
+      "to": [
+        5.617,
+        13.77,
+        9.85
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "lens 0 upper bevel",
+      "from": [
+        4.783,
+        14.43,
+        9.6
+      ],
+      "to": [
+        5.617,
+        14.7,
+        9.85
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "lens 0 lower bevel",
+      "from": [
+        4.617,
+        13.77,
+        9.6
+      ],
+      "to": [
+        5.783,
+        14.04,
+        9.85
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "lens 0 upper bevel",
+      "from": [
+        4.617,
+        14.16,
+        9.6
+      ],
+      "to": [
+        5.783,
+        14.43,
+        9.85
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "lens 0 optical glass",
+      "from": [
+        4.74,
+        14.035,
+        9.84
+      ],
+      "to": [
+        5.66,
+        14.165,
+        9.875
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "lens 0 optical glass lower bevel",
+      "from": [
+        4.874,
+        13.64,
+        9.84
+      ],
+      "to": [
+        5.526,
+        13.838,
+        9.875
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "lens 0 optical glass upper bevel",
+      "from": [
+        4.874,
+        14.362,
+        9.84
+      ],
+      "to": [
+        5.526,
+        14.56,
+        9.875
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "lens 0 optical glass lower bevel",
+      "from": [
+        4.753,
+        13.838,
+        9.84
+      ],
+      "to": [
+        5.647,
+        14.035,
+        9.875
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "lens 0 optical glass upper bevel",
+      "from": [
+        4.753,
+        14.165,
+        9.84
+      ],
+      "to": [
+        5.647,
+        14.362,
+        9.875
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "lens 1",
+      "from": [
+        4.6,
+        11.34,
+        9.6
+      ],
+      "to": [
+        5.8,
+        11.46,
+        9.85
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "lens 1 lower bevel",
+      "from": [
+        4.783,
+        10.8,
+        9.6
+      ],
+      "to": [
+        5.617,
+        11.07,
+        9.85
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "lens 1 upper bevel",
+      "from": [
+        4.783,
+        11.73,
+        9.6
+      ],
+      "to": [
+        5.617,
+        12.0,
+        9.85
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "lens 1 lower bevel",
+      "from": [
+        4.617,
+        11.07,
+        9.6
+      ],
+      "to": [
+        5.783,
+        11.34,
+        9.85
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "lens 1 upper bevel",
+      "from": [
+        4.617,
+        11.46,
+        9.6
+      ],
+      "to": [
+        5.783,
+        11.73,
+        9.85
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "lens 1 optical glass",
+      "from": [
+        4.74,
+        11.335,
+        9.84
+      ],
+      "to": [
+        5.66,
+        11.465,
+        9.875
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "lens 1 optical glass lower bevel",
+      "from": [
+        4.874,
+        10.94,
+        9.84
+      ],
+      "to": [
+        5.526,
+        11.138,
+        9.875
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "lens 1 optical glass upper bevel",
+      "from": [
+        4.874,
+        11.662,
+        9.84
+      ],
+      "to": [
+        5.526,
+        11.86,
+        9.875
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "lens 1 optical glass lower bevel",
+      "from": [
+        4.753,
+        11.138,
+        9.84
+      ],
+      "to": [
+        5.647,
+        11.335,
+        9.875
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "lens 1 optical glass upper bevel",
+      "from": [
+        4.753,
+        11.465,
+        9.84
+      ],
+      "to": [
+        5.647,
+        11.662,
+        9.875
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "lens 2",
+      "from": [
+        7,
+        12.74,
+        9.6
+      ],
+      "to": [
+        8.2,
+        12.86,
+        9.85
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "lens 2 lower bevel",
+      "from": [
+        7.183,
+        12.2,
+        9.6
+      ],
+      "to": [
+        8.017,
+        12.47,
+        9.85
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "lens 2 upper bevel",
+      "from": [
+        7.183,
+        13.13,
+        9.6
+      ],
+      "to": [
+        8.017,
+        13.4,
+        9.85
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "lens 2 lower bevel",
+      "from": [
+        7.017,
+        12.47,
+        9.6
+      ],
+      "to": [
+        8.183,
+        12.74,
+        9.85
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "lens 2 upper bevel",
+      "from": [
+        7.017,
+        12.86,
+        9.6
+      ],
+      "to": [
+        8.183,
+        13.13,
+        9.85
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "lens 2 optical glass",
+      "from": [
+        7.14,
+        12.735,
+        9.84
+      ],
+      "to": [
+        8.06,
+        12.865,
+        9.875
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "lens 2 optical glass lower bevel",
+      "from": [
+        7.274,
+        12.34,
+        9.84
+      ],
+      "to": [
+        7.926,
+        12.537,
+        9.875
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "lens 2 optical glass upper bevel",
+      "from": [
+        7.274,
+        13.062,
+        9.84
+      ],
+      "to": [
+        7.926,
+        13.26,
+        9.875
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "lens 2 optical glass lower bevel",
+      "from": [
+        7.153,
+        12.537,
+        9.84
+      ],
+      "to": [
+        8.047,
+        12.735,
+        9.875
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "lens 2 optical glass upper bevel",
+      "from": [
+        7.153,
+        12.865,
+        9.84
+      ],
+      "to": [
+        8.047,
+        13.062,
+        9.875
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            12.0,
+            0.0,
+            15.75,
+            3.75
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "hardware/side power key",
+      "from": [
+        12.45,
+        11.2,
+        7.39
+      ],
+      "to": [
+        12.64,
+        12.35,
+        7.66
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "name": "hardware/volume rail",
+      "from": [
+        3.36,
+        10.9,
+        7.39
+      ],
+      "to": [
+        3.57,
+        13.0,
+        7.66
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "name": "hardware/charging port",
+      "from": [
+        7.4,
+        -0.218,
+        7.83
+      ],
+      "to": [
+        8.6,
+        -0.18,
+        8.17
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "hardware/flash",
+      "from": [10.94, 14.215, 9.59],
+      "to": [11.43, 14.295, 9.68],
+      "faces": {
+        "north": {"uv": [14, 2, 15, 3], "texture": "#hardware"},
+        "south": {"uv": [14, 2, 15, 3], "texture": "#hardware"},
+        "west": {"uv": [14, 2, 15, 3], "texture": "#hardware"},
+        "east": {"uv": [14, 2, 15, 3], "texture": "#hardware"},
+        "up": {"uv": [14, 2, 15, 3], "texture": "#hardware"},
+        "down": {"uv": [14, 2, 15, 3], "texture": "#hardware"}
+      }
+    },
+    {
+      "name": "hardware/flash lower bevel",
+      "from": [11.032, 14.01, 9.59],
+      "to": [11.338, 14.078, 9.68],
+      "faces": {
+        "north": {"uv": [14, 2, 15, 3], "texture": "#hardware"},
+        "south": {"uv": [14, 2, 15, 3], "texture": "#hardware"},
+        "west": {"uv": [14, 2, 15, 3], "texture": "#hardware"},
+        "east": {"uv": [14, 2, 15, 3], "texture": "#hardware"},
+        "up": {"uv": [14, 2, 15, 3], "texture": "#hardware"},
+        "down": {"uv": [14, 2, 15, 3], "texture": "#hardware"}
+      }
+    },
+    {
+      "name": "hardware/flash upper bevel",
+      "from": [11.032, 14.432, 9.59],
+      "to": [11.338, 14.5, 9.68],
+      "faces": {
+        "north": {"uv": [14, 2, 15, 3], "texture": "#hardware"},
+        "south": {"uv": [14, 2, 15, 3], "texture": "#hardware"},
+        "west": {"uv": [14, 2, 15, 3], "texture": "#hardware"},
+        "east": {"uv": [14, 2, 15, 3], "texture": "#hardware"},
+        "up": {"uv": [14, 2, 15, 3], "texture": "#hardware"},
+        "down": {"uv": [14, 2, 15, 3], "texture": "#hardware"}
+      }
+    },
+    {
+      "name": "hardware/flash lower bevel",
+      "from": [10.967, 14.078, 9.59],
+      "to": [11.403, 14.147, 9.68],
+      "faces": {
+        "north": {"uv": [14, 2, 15, 3], "texture": "#hardware"},
+        "south": {"uv": [14, 2, 15, 3], "texture": "#hardware"},
+        "west": {"uv": [14, 2, 15, 3], "texture": "#hardware"},
+        "east": {"uv": [14, 2, 15, 3], "texture": "#hardware"},
+        "up": {"uv": [14, 2, 15, 3], "texture": "#hardware"},
+        "down": {"uv": [14, 2, 15, 3], "texture": "#hardware"}
+      }
+    },
+    {
+      "name": "hardware/flash upper bevel",
+      "from": [10.967, 14.363, 9.59],
+      "to": [11.403, 14.432, 9.68],
+      "faces": {
+        "north": {"uv": [14, 2, 15, 3], "texture": "#hardware"},
+        "south": {"uv": [14, 2, 15, 3], "texture": "#hardware"},
+        "west": {"uv": [14, 2, 15, 3], "texture": "#hardware"},
+        "east": {"uv": [14, 2, 15, 3], "texture": "#hardware"},
+        "up": {"uv": [14, 2, 15, 3], "texture": "#hardware"},
+        "down": {"uv": [14, 2, 15, 3], "texture": "#hardware"}
+      }
+    },
+    {
+      "name": "hardware/flash lower bevel",
+      "from": [10.943, 14.147, 9.59],
+      "to": [11.427, 14.215, 9.68],
+      "faces": {
+        "north": {"uv": [14, 2, 15, 3], "texture": "#hardware"},
+        "south": {"uv": [14, 2, 15, 3], "texture": "#hardware"},
+        "west": {"uv": [14, 2, 15, 3], "texture": "#hardware"},
+        "east": {"uv": [14, 2, 15, 3], "texture": "#hardware"},
+        "up": {"uv": [14, 2, 15, 3], "texture": "#hardware"},
+        "down": {"uv": [14, 2, 15, 3], "texture": "#hardware"}
+      }
+    },
+    {
+      "name": "hardware/flash upper bevel",
+      "from": [10.943, 14.295, 9.59],
+      "to": [11.427, 14.363, 9.68],
+      "faces": {
+        "north": {"uv": [14, 2, 15, 3], "texture": "#hardware"},
+        "south": {"uv": [14, 2, 15, 3], "texture": "#hardware"},
+        "west": {"uv": [14, 2, 15, 3], "texture": "#hardware"},
+        "east": {"uv": [14, 2, 15, 3], "texture": "#hardware"},
+        "up": {"uv": [14, 2, 15, 3], "texture": "#hardware"},
+        "down": {"uv": [14, 2, 15, 3], "texture": "#hardware"}
+      }
+    },
+    {
+      "name": "Rear depth sensor",
+      "from": [10.98, 11.24, 9.59],
+      "to": [11.48, 11.3, 9.68],
+      "faces": {
+        "north": {"uv": [12.0, 0.0, 15.75, 3.75], "texture": "#all"},
+        "south": {"uv": [12.0, 0.0, 15.75, 3.75], "texture": "#all"},
+        "east": {"uv": [12.0, 0.0, 15.75, 3.75], "texture": "#all"},
+        "west": {"uv": [12.0, 0.0, 15.75, 3.75], "texture": "#all"}
+      }
+    },
+    {
+      "name": "Rear depth sensor lower bevel",
+      "from": [11.078, 11.02, 9.59],
+      "to": [11.382, 11.093, 9.68],
+      "faces": {
+        "north": {"uv": [12.0, 0.0, 15.75, 3.75], "texture": "#all"},
+        "south": {"uv": [12.0, 0.0, 15.75, 3.75], "texture": "#all"},
+        "east": {"uv": [12.0, 0.0, 15.75, 3.75], "texture": "#all"},
+        "west": {"uv": [12.0, 0.0, 15.75, 3.75], "texture": "#all"}
+      }
+    },
+    {
+      "name": "Rear depth sensor upper bevel",
+      "from": [11.078, 11.447, 9.59],
+      "to": [11.382, 11.52, 9.68],
+      "faces": {
+        "north": {"uv": [12.0, 0.0, 15.75, 3.75], "texture": "#all"},
+        "south": {"uv": [12.0, 0.0, 15.75, 3.75], "texture": "#all"},
+        "east": {"uv": [12.0, 0.0, 15.75, 3.75], "texture": "#all"},
+        "west": {"uv": [12.0, 0.0, 15.75, 3.75], "texture": "#all"}
+      }
+    },
+    {
+      "name": "Rear depth sensor lower bevel",
+      "from": [11.009, 11.093, 9.59],
+      "to": [11.451, 11.167, 9.68],
+      "faces": {
+        "north": {"uv": [12.0, 0.0, 15.75, 3.75], "texture": "#all"},
+        "south": {"uv": [12.0, 0.0, 15.75, 3.75], "texture": "#all"},
+        "east": {"uv": [12.0, 0.0, 15.75, 3.75], "texture": "#all"},
+        "west": {"uv": [12.0, 0.0, 15.75, 3.75], "texture": "#all"}
+      }
+    },
+    {
+      "name": "Rear depth sensor upper bevel",
+      "from": [11.009, 11.373, 9.59],
+      "to": [11.451, 11.447, 9.68],
+      "faces": {
+        "north": {"uv": [12.0, 0.0, 15.75, 3.75], "texture": "#all"},
+        "south": {"uv": [12.0, 0.0, 15.75, 3.75], "texture": "#all"},
+        "east": {"uv": [12.0, 0.0, 15.75, 3.75], "texture": "#all"},
+        "west": {"uv": [12.0, 0.0, 15.75, 3.75], "texture": "#all"}
+      }
+    },
+    {
+      "name": "Rear depth sensor lower bevel",
+      "from": [10.983, 11.167, 9.59],
+      "to": [11.477, 11.24, 9.68],
+      "faces": {
+        "north": {"uv": [12.0, 0.0, 15.75, 3.75], "texture": "#all"},
+        "south": {"uv": [12.0, 0.0, 15.75, 3.75], "texture": "#all"},
+        "east": {"uv": [12.0, 0.0, 15.75, 3.75], "texture": "#all"},
+        "west": {"uv": [12.0, 0.0, 15.75, 3.75], "texture": "#all"}
+      }
+    },
+    {
+      "name": "Rear depth sensor upper bevel",
+      "from": [10.983, 11.3, 9.59],
+      "to": [11.477, 11.373, 9.68],
+      "faces": {
+        "north": {"uv": [12.0, 0.0, 15.75, 3.75], "texture": "#all"},
+        "south": {"uv": [12.0, 0.0, 15.75, 3.75], "texture": "#all"},
+        "east": {"uv": [12.0, 0.0, 15.75, 3.75], "texture": "#all"},
+        "west": {"uv": [12.0, 0.0, 15.75, 3.75], "texture": "#all"}
+      }
+    },
+    {
+      "name": "hardware/speaker grille",
+      "from": [
+        5.85,
+        -0.219,
+        7.93
+      ],
+      "to": [
+        5.95,
+        -0.18,
+        8.07
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "hardware/speaker grille",
+      "from": [
+        6.11,
+        -0.219,
+        7.93
+      ],
+      "to": [
+        6.21,
+        -0.18,
+        8.07
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "hardware/speaker grille",
+      "from": [
+        6.37,
+        -0.219,
+        7.93
+      ],
+      "to": [
+        6.47,
+        -0.18,
+        8.07
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "hardware/front sensor",
+      "from": [
+        6.99,
+        15.275,
+        6.531
+      ],
+      "to": [
+        9.01,
+        15.335,
+        6.57
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "hardware/front sensor lower bevel",
+      "from": [
+        7.059,
+        15.07,
+        6.531
+      ],
+      "to": [
+        8.941,
+        15.172,
+        6.57
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "hardware/front sensor upper bevel",
+      "from": [
+        7.059,
+        15.438,
+        6.531
+      ],
+      "to": [
+        8.941,
+        15.54,
+        6.57
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "hardware/front sensor lower bevel",
+      "from": [
+        6.997,
+        15.172,
+        6.531
+      ],
+      "to": [
+        9.003,
+        15.275,
+        6.57
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "hardware/front sensor upper bevel",
+      "from": [
+        6.997,
+        15.335,
+        6.531
+      ],
+      "to": [
+        9.003,
+        15.438,
+        6.57
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "hardware/front optics",
+      "from": [
+        8.03,
+        15.21,
+        6.524
+      ],
+      "to": [
+        8.21,
+        15.4,
+        6.54
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            1,
+            7,
+            3
+          ],
+          "texture": "#hardware"
+        },
+        "south": {
+          "uv": [
+            5,
+            1,
+            7,
+            3
+          ],
+          "texture": "#hardware"
+        },
+        "west": {
+          "uv": [
+            5,
+            1,
+            7,
+            3
+          ],
+          "texture": "#hardware"
+        },
+        "east": {
+          "uv": [
+            5,
+            1,
+            7,
+            3
+          ],
+          "texture": "#hardware"
+        },
+        "up": {
+          "uv": [
+            5,
+            1,
+            7,
+            3
+          ],
+          "texture": "#hardware"
+        },
+        "down": {
+          "uv": [
+            5,
+            1,
+            7,
+            3
+          ],
+          "texture": "#hardware"
+        }
+      }
+    }
   ]
 }
