@@ -28,9 +28,23 @@ final class PhoneAvatars {
         }
         var skin=cached.get(account);if(skin==null)return false;
         int x=cx-size/2,y=cy-size/2;
-        graphics.blit(RenderPipelines.GUI_TEXTURED,skin,x,y,8,8,size,size,8,8,64,64,-1);
-        graphics.blit(RenderPipelines.GUI_TEXTURED,skin,x,y,40,8,size,size,8,8,64,64,-1);
+        double radius=size/2.0;
+        for(int from=0;from<size;){
+            int inset=circleInset(from,radius),to=from+1;
+            while(to<size&&circleInset(to,radius)==inset)to++;
+            graphics.enableScissor(x+inset,y+from,x+size-inset,y+to);
+            graphics.blit(RenderPipelines.GUI_TEXTURED,skin,x,y,8,8,size,size,8,8,64,64,-1);
+            graphics.blit(RenderPipelines.GUI_TEXTURED,skin,x,y,40,8,size,size,8,8,64,64,-1);
+            graphics.disableScissor();
+            from=to;
+        }
         return true;
     }
+
+    private static int circleInset(int row,double radius){
+        double dy=row+.5-radius;
+        return (int)Math.round(radius-Math.sqrt(radius*radius-dy*dy));
+    }
+
     private PhoneAvatars(){}
 }
