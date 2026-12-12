@@ -19,8 +19,10 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 
-abstract class LandlineControls extends Screen {
+public abstract class LandlineControls extends Screen {
     protected static final int WIDTH = 296, HEIGHT = 184;
     protected static final int MOBILE_WIDTH = 228, MOBILE_HEIGHT = 174;
     private static final int PAGE_SIZE = 5;
@@ -46,7 +48,20 @@ abstract class LandlineControls extends Screen {
     protected final Kind kind;
     private final RotaryDial dial = new RotaryDial();
 
-    private record Contact(String account, String name) {}
+    protected record Contact(String account, String name, String number) {}
+
+    protected interface NumberBook {
+        String provider();
+        List<Contact> contacts();
+        void dial(String number, BooleanSupplier ready, Consumer<String> done);
+
+        void call(Contact contact, BooleanSupplier ready, Consumer<String> done);
+    }
+
+    private final NumberBook numberBook;
+    private boolean dialing, ownsNumberCall;
+    private int dialRequest;
+    private String numberFeedback = "";
 
     private final ItemFrame frame;
     private final Map<String, String> extensions = new HashMap<>();
@@ -61,9 +76,14 @@ abstract class LandlineControls extends Screen {
     private AbstractButton call, hangup, previous, next;
 
     protected LandlineControls(Kind kind, ItemFrame frame) {
+        this(kind, frame, null);
+    }
+
+    protected LandlineControls(Kind kind, ItemFrame frame, NumberBook numberBook) {
         super(Component.literal(kind.label));
         this.kind = kind;
         this.frame = frame;
+        this.numberBook = numberBook;
     }
 
     public static boolean recognizes(ItemStack stack) {
@@ -140,11 +160,15 @@ abstract class LandlineControls extends Screen {
 
     protected abstract AbstractButton createKey(String label, int x, int y, int w, int h, int color, Runnable action);
 
+    protected Kind heldKind(ItemStack stack) {
+        return kind(stack);
+    }
+
     private boolean available() {
         if (minecraft.player == null || !minecraft.player.isAlive()) return false;
-        if (frame == null) return kind(minecraft.player.getMainHandItem()) == kind || kind(minecraft.player.getOffhandItem()) == kind;
+        if (frame == null) return heldKind(minecraft.player.getMainHandItem()) == kind || heldKind(minecraft.player.getOffhandItem()) == kind;
         return frame.level() == minecraft.level && frame.isAlive()
-                && frame.distanceToSqr(minecraft.player) <= 36 && kind(frame.getItem()) == kind;
+                && frame.distanceToSqr(minecraft.player) <= 36 && heldKind(frame.getItem()) == kind;
     }
 
     @Override
@@ -160,7 +184,12 @@ abstract class LandlineControls extends Screen {
 
     @Override
     public void removed() {
-        if (ownedPeer != null && ownedPeer.equals(PhoneClient.comms.state.peer())) VoiceBridgeCalls.hangup();
+        dialRequest++;
+        dialing = false;
+        if ((ownsNumberCall && !idle()) || (ownedPeer != null && ownedPeer.equals(PhoneClient.comms.state.peer()))) {
+            VoiceBridgeCalls.hangup();
+        }
+        ownsNumberCall = false;
         ownedPeer = null;
         super.removed();
     }
@@ -175,32 +204,25 @@ abstract class LandlineControls extends Screen {
     }
 
     private void updateControls() {
-        var directory = RelayClient.list("users");
-        if (!directory.equals(lastDirectory)) {
-            lastDirectory = directory;
-            contacts = directory.asList().stream().map(value -> value.getAsJsonObject())
-                    .map(user -> new Contact(user.get("account").getAsString(), user.get("nick").getAsString()))
-                    .filter(contact -> !contact.account().equals(RelayClient.account))
-                    .sorted(java.util.Comparator.comparing(Contact::account))
-                    .toList();
-            for (Contact contact : contacts) {
-                extensions.computeIfAbsent(contact.account(), ignored -> String.valueOf(extensions.size() + 1));
-            }
-            contacts = contacts.stream().sorted(java.util.Comparator.comparingInt(c -> Integer.parseInt(extension(c)))).toList();
+        if (numberBook == null) {
+            updateExtensions();
+        } else {
+            contacts = numberBook.contacts();
         }
         String phase = PhoneClient.comms.state.phase();
         if (phase.equals("idle") && !previousPhase.equals("idle")) {
             ownedPeer = null;
-            feedback = "Вызов завершён";
+            ownsNumberCall = false;
+            if (numberFeedback.isEmpty()) feedback = "Вызов завершён";
         }
         previousPhase = phase;
         boolean idle = idle();
         if (!idle) dial.cancel();
-        boolean canDial = idle && !dial.busy();
+        boolean canDial = idle && !dial.busy() && !dialing;
         for (var key : dialKeys) key.active = canDial;
         call.active = phase.equals("incoming") || (canDial && !digits.isEmpty());
         call.setMessage(Component.literal(phase.equals("incoming") ? "Ответить" : "Вызов"));
-        hangup.active = !idle;
+        hangup.active = !idle || dialing;
         page = Math.min(page, pages() - 1);
         for (int row = 0; row < PAGE_SIZE; row++) {
             int index = page * PAGE_SIZE + row;
@@ -209,11 +231,27 @@ abstract class LandlineControls extends Screen {
             key.active = canDial;
             if (key.visible) {
                 Contact contact = contacts.get(index);
-                key.setMessage(Component.literal(extension(contact) + "  " + contact.name()));
+                key.setMessage(Component.literal(numberBook == null ? extension(contact) + "  " + contact.name() : contact.name()));
             }
         }
         previous.active = page > 0;
         next.active = page + 1 < pages();
+    }
+
+    private void updateExtensions() {
+        var directory = RelayClient.list("users");
+        if (!directory.equals(lastDirectory)) {
+            lastDirectory = directory;
+            contacts = directory.asList().stream().map(value -> value.getAsJsonObject())
+                    .map(user -> new Contact(user.get("account").getAsString(), user.get("nick").getAsString(), ""))
+                    .filter(contact -> !contact.account().equals(RelayClient.account))
+                    .sorted(java.util.Comparator.comparing(Contact::account))
+                    .toList();
+            for (Contact contact : contacts) {
+                extensions.computeIfAbsent(contact.account(), ignored -> String.valueOf(extensions.size() + 1));
+            }
+            contacts = contacts.stream().sorted(java.util.Comparator.comparingInt(c -> Integer.parseInt(extension(c)))).toList();
+        }
     }
 
     private String extension(Contact contact) {
@@ -230,22 +268,28 @@ abstract class LandlineControls extends Screen {
     }
 
     private void select(int row) {
-        setDigits(extension(contacts.get(page * PAGE_SIZE + row)));
+        int index = page * PAGE_SIZE + row;
+        if (index >= contacts.size()) return;
+        Contact contact = contacts.get(index);
+        if (numberBook == null) setDigits(extension(contact));
+        else startNumberCall(contact);
     }
 
-    private void append(char digit) {
-        if (digits.length() < MAX_DIGITS) setDigits(digits + digit);
+    private void append(int character) {
+        int max = numberBook == null ? MAX_DIGITS : 128;
+        String next = digits + Character.toString(character);
+        if (next.length() <= max) setDigits(next);
     }
 
     private void setDigits(String value) {
-        if (!idle() || dial.busy()) return;
+        if (!idle() || dial.busy() || dialing) return;
         digits = value;
-        feedback = "";
+        feedback = numberFeedback = "";
         updateControls();
     }
 
     private void backspace() {
-        if (!digits.isEmpty()) setDigits(digits.substring(0, digits.length() - 1));
+        if (!digits.isEmpty()) setDigits(digits.substring(0, digits.offsetByCodePoints(digits.length(), -1)));
     }
 
     private Contact dialedContact() {
@@ -262,6 +306,10 @@ abstract class LandlineControls extends Screen {
             VoiceBridgeCalls.accept();
             if (PhoneClient.comms.state.phase().equals("connecting")) ownedPeer = PhoneClient.comms.state.peer();
         } else if (phase.equals("idle") && !digits.isEmpty()) {
+            if (numberBook != null) {
+                startNumberCall(null);
+                return;
+            }
             Contact contact = dialedContact();
             if (contact == null) {
                 feedback = "Нет такого номера";
@@ -277,14 +325,45 @@ abstract class LandlineControls extends Screen {
         updateControls();
     }
 
+    private void startNumberCall(Contact contact) {
+        if (!available() || !idle() || dial.busy() || dialing) return;
+        int request = ++dialRequest;
+        dialing = true;
+        feedback = numberFeedback = "";
+        BooleanSupplier ready = () -> request == dialRequest && available();
+        Consumer<String> done = error -> {
+            if (request != dialRequest) return;
+            dialing = false;
+            feedback = error;
+            ownsNumberCall = error.isEmpty() && !idle();
+            updateControls();
+        };
+        if (contact == null) numberBook.dial(digits.strip(), ready, done);
+        else numberBook.call(contact, ready, done);
+        updateControls();
+    }
+
+    public void numberFeedback(String status) {
+        numberFeedback = status;
+    }
+
     private void hangup() {
-        VoiceBridgeCalls.hangup();
+        if (dialing) {
+            dialRequest++;
+            dialing = false;
+        } else {
+            VoiceBridgeCalls.hangup();
+        }
         updateControls();
     }
 
     protected String displayNumber() {
         if (!idle()) return PhoneClient.comms.state.name();
         return digits.isEmpty() ? "—" : digits;
+    }
+
+    protected String displayNumber(int width) {
+        return font.plainSubstrByWidth(displayNumber(), width, numberBook != null && idle());
     }
 
     protected String displayStatus() {
@@ -294,7 +373,10 @@ abstract class LandlineControls extends Screen {
             case "connecting" -> "Соединение…";
             case "active" -> "Разговор";
             default -> {
+                if (dialing) yield "Поиск номера…";
+                if (!numberFeedback.isEmpty()) yield numberFeedback;
                 if (!feedback.isEmpty()) yield feedback;
+                if (numberBook != null) yield numberBook.provider();
                 Contact contact = dialedContact();
                 yield contact != null ? contact.name() : "Наберите добавочный";
             }
@@ -307,7 +389,7 @@ abstract class LandlineControls extends Screen {
 
     protected String directoryStatus() {
         if (!contacts.isEmpty()) return "";
-        if (RelayClient.endpoint.isEmpty()) return "Подключите MAX";
+        if (numberBook == null && RelayClient.endpoint.isEmpty()) return "Подключите MAX";
         return "Нет контактов";
     }
 
@@ -321,7 +403,7 @@ abstract class LandlineControls extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (kind.rotary() && idle() && event.button() == InputConstants.MOUSE_BUTTON_LEFT
+        if (kind.rotary() && idle() && !dialing && event.button() == InputConstants.MOUSE_BUTTON_LEFT
                 && dial.press(event.x() - left, event.y() - top)) {
             updateControls();
             return true;
@@ -349,8 +431,10 @@ abstract class LandlineControls extends Screen {
 
     @Override
     public boolean charTyped(CharacterEvent event) {
-        if (event.codepoint() >= '0' && event.codepoint() <= '9') {
-            append((char) event.codepoint());
+        int character = event.codepoint();
+        if (character >= '0' && character <= '9'
+                || numberBook != null && !Character.isISOControl(character)) {
+            append(character);
             return true;
         }
         return super.charTyped(event);

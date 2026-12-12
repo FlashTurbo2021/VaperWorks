@@ -12,7 +12,7 @@ import net.minecraft.world.item.ItemStack;
 
 public final class LandlineScreen extends LandlineControls {
     public LandlineScreen(Kind kind, ItemFrame frame) {
-        super(kind, frame);
+        super(kind, frame, new LandlineNumberBook());
     }
 
     public static Kind kind(ItemStack stack) {
@@ -21,6 +21,9 @@ public final class LandlineScreen extends LandlineControls {
         var name = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
         return name != null && name.getString().strip().equalsIgnoreCase("Phone") ? Kind.KEYPAD : null;
     }
+
+    @Override
+    protected Kind heldKind(ItemStack stack) { return kind(stack); }
 
     public static boolean recognizes(ItemStack stack) { return kind(stack) != null; }
 
@@ -80,8 +83,8 @@ public final class LandlineScreen extends LandlineControls {
             case ANTIQUE -> "АНТИКВАРНЫЙ";
         };
         label(g, heading, 51, 11, ink);
-        label(g, "ДОБАВОЧНЫЕ", 193, 20, ink);
-        label(g, font.plainSubstrByWidth(displayNumber(), 109), 57, 33, 0xff263321);
+        label(g, "КОНТАКТЫ", 193, 20, ink);
+        label(g, displayNumber(109), 57, 33, 0xff263321);
         String status = displayStatus();
         float statusScale = Math.min(1f, 109f / Math.max(1, font.width(status)));
         g.pose().pushMatrix();

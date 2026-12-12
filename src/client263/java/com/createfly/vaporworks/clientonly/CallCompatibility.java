@@ -8,6 +8,9 @@ import net.minecraft.client.Minecraft;
 import java.lang.reflect.*;
 import java.nio.file.*;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 
 /** Optional adapters reuse the installed mod's manager, networking and lifecycle. */
 public final class CallCompatibility {
@@ -56,6 +59,74 @@ public final class CallCompatibility {
             tick(mc);
         }catch(ReflectiveOperationException|RuntimeException e){failure(e);}
     }
+    public record FoxContact(String name, String number) {}
+
+    public static List<FoxContact> foxContacts() {
+        try {
+            Object config = foxConfig();
+            if (config == null) return List.of();
+            var contacts = (List<?>) config.getClass().getField("contacts").get(config);
+            var profiles = Class.forName(FOX + "phone.ServerProfiles");
+            var result = new LinkedHashMap<String, FoxContact>();
+            for (Object contact : contacts) {
+                var type = contact.getClass();
+                String scope = (String) type.getField("server").get(contact);
+                String number = (String) type.getField("number").get(contact);
+                if (number == null || number.isBlank()
+                        || !Boolean.TRUE.equals(invoke(profiles, "matches", scope))) continue;
+                String name = (String) type.getField("nickname").get(contact);
+                if (name == null || name.isBlank()) name = (String) type.getField("name").get(contact);
+                result.putIfAbsent(number, new FoxContact(name == null || name.isBlank() ? number : name, number));
+            }
+            return List.copyOf(result.values());
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+            return List.of();
+        }
+    }
+
+    public static void dialFoxNumber(String number, String name, BooleanSupplier ready, Consumer<String> done) {
+        if (!number.matches("[+0-9 ()-]*[0-9][0-9 ()-]*")) {
+            done.accept("Введите номер Fox Mobile");
+            return;
+        }
+        try {
+            var mc = Minecraft.getInstance();
+            var dialer = Class.forName(FOX + "phone.PhoneDialer");
+            var organizations = Class.forName(FOX + "network.OrganizationCalls");
+            if (busy() || Boolean.TRUE.equals(invoke(organizations, "queued"))) {
+                done.accept("Сначала завершите текущий звонок");
+                return;
+            }
+            var lookup = (CompletableFuture<?>) invoke(dialer, "resolve", number);
+            lookup.whenComplete((target, error) -> mc.execute(() -> {
+                try {
+                    if (!ready.getAsBoolean()) {
+                        if (target == null && Boolean.TRUE.equals(invoke(organizations, "queued"))) invoke(organizations, "cancel");
+                        done.accept("");
+                        return;
+                    }
+                    if (error != null) {
+                        done.accept("Поиск номера недоступен");
+                    } else if (target == null) {
+                        done.accept(Boolean.TRUE.equals(invoke(organizations, "queued"))
+                                ? String.valueOf(invoke(organizations, "status")) : "Номер не найден");
+                    } else if (busy()) {
+                        done.accept("Сначала завершите текущий звонок");
+                    } else if (Boolean.TRUE.equals(invoke(dialer, "call", target, name, number))) {
+                        tick(mc);
+                        done.accept("");
+                    } else {
+                        done.accept("Абонент недоступен");
+                    }
+                } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+                    done.accept("Звонки Fox Mobile недоступны");
+                }
+            }));
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+            done.accept("Звонки Fox Mobile недоступны");
+        }
+    }
+
     private static Class<?> network()throws ClassNotFoundException{return Class.forName((loaded("svc-fox-mobile")?FOX:LEGACY)+"network.ModNetworking");}
     public static void accept(){try{var mc=Minecraft.getInstance();Object m=manager();if(mc.player!=null)invoke(network(),"sendCallAccept",mc.player.getUUID(),invoke(m,"getOtherPlayerUuid"));tick(mc);}catch(ReflectiveOperationException|RuntimeException e){failure(e);}}
     public static void hangup(){try{var mc=Minecraft.getInstance();Object m=manager();boolean incoming=phase(m).equals("incoming");Object peer=invoke(m,"getOtherPlayerUuid");if(mc.player!=null&&peer!=null)invoke(network(),incoming?"sendCallDecline":"sendCallHangup",mc.player.getUUID(),peer);invoke(m,incoming?"declineCall":"endCall");tick(mc);}catch(ReflectiveOperationException|RuntimeException e){failure(e);}}

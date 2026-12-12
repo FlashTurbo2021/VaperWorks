@@ -7,7 +7,7 @@ import net.minecraft.world.entity.decoration.ItemFrame;
 /** Call controls for the KSEPSP handheld phone. */
 final class CellphoneScreen extends LandlineControls {
     CellphoneScreen(ItemFrame frame) {
-        super(Kind.CELLPHONE, frame);
+        super(Kind.CELLPHONE, frame, new LandlineNumberBook());
     }
 
     @Override
@@ -37,9 +37,9 @@ final class CellphoneScreen extends LandlineControls {
         rect(g, 126, 41, 222, 142, 0xff364641);
 
         g.nextStratum();
-        label(g, displayNumber(), 22, 42, 79, 0xff233321);
+        label(g, displayNumber(79), 22, 42, 79, 0xff233321);
         label(g, displayStatus(), 22, 54, 79, 0xff31492e);
-        label(g, "КОНТАКТЫ MAX", 128, 28, 92, 0xffe5ebe4);
+        label(g, "КОНТАКТЫ", 128, 28, 92, 0xffe5ebe4);
         label(g, directoryStatus(), 130, 48, 89, 0xffe5ebe4);
         String page = directoryPage();
         label(g, page, 174 - font.width(page) / 2, 153, 44, 0xffe5ebe4);

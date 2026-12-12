@@ -3,6 +3,7 @@ package com.createfly.vaporworks.clientonly;
 import com.createfly.vaporworks.client.PhoneHandset;
 import com.createfly.vaporworks.PhoneComms;
 import com.createfly.vaporworks.client.PhoneClient;
+import com.createfly.vaporworks.client.LandlineControls;
 import com.createfly.vaporworks.client.PhoneScreen;
 import com.google.gson.*;
 import net.fabricmc.loader.api.FabricLoader;
@@ -203,7 +204,11 @@ public final class VoiceBridgeCalls {
         localHandset=peerHandset=null;
         cameraRevision=peerCameraRevision=0;
         cameraAnnouncementPending=false;
-        if(wasNumbered&&Minecraft.getInstance().gui.screen() instanceof PhoneScreen screen)screen.numberFeedback(status);
+        if(wasNumbered){
+            var screen=Minecraft.getInstance().gui.screen();
+            if(screen instanceof PhoneScreen phone)phone.numberFeedback(status);
+            if(screen instanceof LandlineControls landline)landline.numberFeedback(status);
+        }
     }
     public static boolean incoming(){return phase.equals("incoming")||phase.equals("idle")&&PhoneClient.comms.state.phase().equals("incoming");}
     public static void tick(Minecraft mc){
