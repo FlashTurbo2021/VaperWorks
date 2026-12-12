@@ -133,474 +133,2772 @@
   },
   "elements": [
     {
+      "name": "oversized metal frame corner",
+      "from": [
+        4.38628,
+        -0.2,
+        6.9
+      ],
+      "to": [
+        11.61372,
+        0.01,
+        9.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "name": "oversized metal frame corner",
+      "from": [
+        3.98479,
+        0.01,
+        6.9
+      ],
+      "to": [
+        12.01521,
+        0.22,
+        9.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "name": "oversized metal frame corner",
+      "from": [
+        3.77306,
+        0.22,
+        6.9
+      ],
+      "to": [
+        12.22694,
+        0.43,
+        9.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "name": "oversized metal frame corner",
+      "from": [
+        3.63798,
+        0.43,
+        6.9
+      ],
+      "to": [
+        12.36202,
+        0.64,
+        9.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "name": "oversized metal frame corner",
+      "from": [
+        3.55351,
+        0.64,
+        6.9
+      ],
+      "to": [
+        12.44649,
+        0.85,
+        9.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "name": "oversized metal frame corner",
+      "from": [
+        3.50936,
+        0.85,
+        6.9
+      ],
+      "to": [
+        12.49064,
+        1.06,
+        9.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        }
+      }
+    },
+    {
       "name": "oversized metal frame",
-      "from": [3.5, 1.0, 6.9],
-      "to": [12.5, 15.0, 9.1],
+      "from": [
+        3.5,
+        1.06,
+        6.9
+      ],
+      "to": [
+        12.5,
+        14.94,
+        9.1
+      ],
       "faces": {
-        "north": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "south": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "east": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "west": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "down": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "up": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0}
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        }
       }
     },
     {
-      "name": "oversized metal frame lower bevel",
-      "from": [4.22, -0.2, 6.9],
-      "to": [11.78, -0.0, 9.1],
+      "name": "oversized metal frame corner",
+      "from": [
+        3.50936,
+        14.94,
+        6.9
+      ],
+      "to": [
+        12.49064,
+        15.15,
+        9.1
+      ],
       "faces": {
-        "north": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "south": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "east": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "west": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "down": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0}
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        }
       }
     },
     {
-      "name": "oversized metal frame upper bevel",
-      "from": [4.22, 16.0, 6.9],
-      "to": [11.78, 16.2, 9.1],
+      "name": "oversized metal frame corner",
+      "from": [
+        3.55351,
+        15.15,
+        6.9
+      ],
+      "to": [
+        12.44649,
+        15.36,
+        9.1
+      ],
       "faces": {
-        "north": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "south": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "east": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "west": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "up": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0}
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        }
       }
     },
     {
-      "name": "oversized metal frame lower bevel",
-      "from": [3.906, -0.0, 6.9],
-      "to": [12.094, 0.2, 9.1],
+      "name": "oversized metal frame corner",
+      "from": [
+        3.63798,
+        15.36,
+        6.9
+      ],
+      "to": [
+        12.36202,
+        15.57,
+        9.1
+      ],
       "faces": {
-        "north": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "south": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "east": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "west": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "down": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0}
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        }
       }
     },
     {
-      "name": "oversized metal frame upper bevel",
-      "from": [3.906, 15.8, 6.9],
-      "to": [12.094, 16.0, 9.1],
+      "name": "oversized metal frame corner",
+      "from": [
+        3.77306,
+        15.57,
+        6.9
+      ],
+      "to": [
+        12.22694,
+        15.78,
+        9.1
+      ],
       "faces": {
-        "north": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "south": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "east": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "west": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "up": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0}
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        }
       }
     },
     {
-      "name": "oversized metal frame lower bevel",
-      "from": [3.725, 0.2, 6.9],
-      "to": [12.275, 0.4, 9.1],
+      "name": "oversized metal frame corner",
+      "from": [
+        3.98479,
+        15.78,
+        6.9
+      ],
+      "to": [
+        12.01521,
+        15.99,
+        9.1
+      ],
       "faces": {
-        "north": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "south": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "east": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "west": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "down": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0}
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        }
       }
     },
     {
-      "name": "oversized metal frame upper bevel",
-      "from": [3.725, 15.6, 6.9],
-      "to": [12.275, 15.8, 9.1],
+      "name": "oversized metal frame corner",
+      "from": [
+        4.38628,
+        15.99,
+        6.9
+      ],
+      "to": [
+        11.61372,
+        16.2,
+        9.1
+      ],
       "faces": {
-        "north": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "south": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "east": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "west": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "up": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0}
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            7.75,
+            3.75
+          ],
+          "texture": "#shell",
+          "tintindex": 0
+        }
       }
     },
     {
-      "name": "oversized metal frame lower bevel",
-      "from": [3.609, 0.4, 6.9],
-      "to": [12.391, 0.6, 9.1],
+      "name": "front black glass corner",
+      "from": [
+        4.39484,
+        0.0,
+        6.65
+      ],
+      "to": [
+        11.60516,
+        0.18833,
+        6.93
+      ],
       "faces": {
-        "north": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "south": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "east": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "west": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "down": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        }
       }
     },
     {
-      "name": "oversized metal frame upper bevel",
-      "from": [3.609, 15.4, 6.9],
-      "to": [12.391, 15.6, 9.1],
+      "name": "front black glass corner",
+      "from": [
+        4.03477,
+        0.18833,
+        6.65
+      ],
+      "to": [
+        11.96523,
+        0.37667,
+        6.93
+      ],
       "faces": {
-        "north": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "south": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "east": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "west": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "up": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        }
       }
     },
     {
-      "name": "oversized metal frame lower bevel",
-      "from": [3.538, 0.6, 6.9],
-      "to": [12.462, 0.8, 9.1],
+      "name": "front black glass corner",
+      "from": [
+        3.84489,
+        0.37667,
+        6.65
+      ],
+      "to": [
+        12.15511,
+        0.565,
+        6.93
+      ],
       "faces": {
-        "north": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "south": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "east": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "west": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "down": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        }
       }
     },
     {
-      "name": "oversized metal frame upper bevel",
-      "from": [3.538, 15.2, 6.9],
-      "to": [12.462, 15.4, 9.1],
+      "name": "front black glass corner",
+      "from": [
+        3.72374,
+        0.565,
+        6.65
+      ],
+      "to": [
+        12.27626,
+        0.75333,
+        6.93
+      ],
       "faces": {
-        "north": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "south": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "east": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "west": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "up": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        }
       }
     },
     {
-      "name": "oversized metal frame lower bevel",
-      "from": [3.504, 0.8, 6.9],
-      "to": [12.496, 1.0, 9.1],
+      "name": "front black glass corner",
+      "from": [
+        3.64799,
+        0.75333,
+        6.65
+      ],
+      "to": [
+        12.35201,
+        0.94167,
+        6.93
+      ],
       "faces": {
-        "north": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "south": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "east": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "west": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "down": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        }
       }
     },
     {
-      "name": "oversized metal frame upper bevel",
-      "from": [3.504, 15.0, 6.9],
-      "to": [12.496, 15.2, 9.1],
+      "name": "front black glass corner",
+      "from": [
+        3.60839,
+        0.94167,
+        6.65
+      ],
+      "to": [
+        12.39161,
+        1.13,
+        6.93
+      ],
       "faces": {
-        "north": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "south": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "east": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "west": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0},
-        "up": {"uv": [4.0, 0.0, 7.75, 3.75], "texture": "#shell", "tintindex": 0}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        }
       }
     },
     {
       "name": "front black glass",
-      "from": [3.6, 1.1, 6.65],
-      "to": [12.4, 14.9, 6.93],
+      "from": [
+        3.6,
+        1.13,
+        6.65
+      ],
+      "to": [
+        12.4,
+        14.87,
+        6.93
+      ],
       "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "down": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "up": {"uv": [0, 0, 16, 16], "texture": "#display"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        }
       }
     },
     {
-      "name": "front black glass lower bevel",
-      "from": [4.26, 0.0, 6.65],
-      "to": [11.74, 0.183, 6.93],
+      "name": "front black glass corner",
+      "from": [
+        3.60839,
+        14.87,
+        6.65
+      ],
+      "to": [
+        12.39161,
+        15.05833,
+        6.93
+      ],
       "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "down": {"uv": [0, 0, 16, 16], "texture": "#display"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        }
       }
     },
     {
-      "name": "front black glass upper bevel",
-      "from": [4.26, 15.817, 6.65],
-      "to": [11.74, 16.0, 6.93],
+      "name": "front black glass corner",
+      "from": [
+        3.64799,
+        15.05833,
+        6.65
+      ],
+      "to": [
+        12.35201,
+        15.24667,
+        6.93
+      ],
       "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "up": {"uv": [0, 0, 16, 16], "texture": "#display"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        }
       }
     },
     {
-      "name": "front black glass lower bevel",
-      "from": [3.972, 0.183, 6.65],
-      "to": [12.028, 0.367, 6.93],
+      "name": "front black glass corner",
+      "from": [
+        3.72374,
+        15.24667,
+        6.65
+      ],
+      "to": [
+        12.27626,
+        15.435,
+        6.93
+      ],
       "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "down": {"uv": [0, 0, 16, 16], "texture": "#display"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        }
       }
     },
     {
-      "name": "front black glass upper bevel",
-      "from": [3.972, 15.633, 6.65],
-      "to": [12.028, 15.817, 6.93],
+      "name": "front black glass corner",
+      "from": [
+        3.84489,
+        15.435,
+        6.65
+      ],
+      "to": [
+        12.15511,
+        15.62333,
+        6.93
+      ],
       "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "up": {"uv": [0, 0, 16, 16], "texture": "#display"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        }
       }
     },
     {
-      "name": "front black glass lower bevel",
-      "from": [3.807, 0.367, 6.65],
-      "to": [12.193, 0.55, 6.93],
+      "name": "front black glass corner",
+      "from": [
+        4.03477,
+        15.62333,
+        6.65
+      ],
+      "to": [
+        11.96523,
+        15.81167,
+        6.93
+      ],
       "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "down": {"uv": [0, 0, 16, 16], "texture": "#display"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        }
       }
     },
     {
-      "name": "front black glass upper bevel",
-      "from": [3.807, 15.45, 6.65],
-      "to": [12.193, 15.633, 6.93],
+      "name": "front black glass corner",
+      "from": [
+        4.39484,
+        15.81167,
+        6.65
+      ],
+      "to": [
+        11.60516,
+        16.0,
+        6.93
+      ],
       "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "up": {"uv": [0, 0, 16, 16], "texture": "#display"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        }
       }
     },
     {
-      "name": "front black glass lower bevel",
-      "from": [3.7, 0.55, 6.65],
-      "to": [12.3, 0.733, 6.93],
+      "name": "large lit display corner",
+      "from": [
+        4.41636,
+        0.2,
+        6.58
+      ],
+      "to": [
+        11.58364,
+        0.365,
+        6.72
+      ],
       "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "down": {"uv": [0, 0, 16, 16], "texture": "#display"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        }
       }
     },
     {
-      "name": "front black glass upper bevel",
-      "from": [3.7, 15.267, 6.65],
-      "to": [12.3, 15.45, 6.93],
+      "name": "large lit display corner",
+      "from": [
+        4.1009,
+        0.365,
+        6.58
+      ],
+      "to": [
+        11.8991,
+        0.53,
+        6.72
+      ],
       "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "up": {"uv": [0, 0, 16, 16], "texture": "#display"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        }
       }
     },
     {
-      "name": "front black glass lower bevel",
-      "from": [3.635, 0.733, 6.65],
-      "to": [12.365, 0.917, 6.93],
+      "name": "large lit display corner",
+      "from": [
+        3.93455,
+        0.53,
+        6.58
+      ],
+      "to": [
+        12.06545,
+        0.695,
+        6.72
+      ],
       "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "down": {"uv": [0, 0, 16, 16], "texture": "#display"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        }
       }
     },
     {
-      "name": "front black glass upper bevel",
-      "from": [3.635, 15.083, 6.65],
-      "to": [12.365, 15.267, 6.93],
+      "name": "large lit display corner",
+      "from": [
+        3.82841,
+        0.695,
+        6.58
+      ],
+      "to": [
+        12.17159,
+        0.86,
+        6.72
+      ],
       "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "up": {"uv": [0, 0, 16, 16], "texture": "#display"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        }
       }
     },
     {
-      "name": "front black glass lower bevel",
-      "from": [3.604, 0.917, 6.65],
-      "to": [12.396, 1.1, 6.93],
+      "name": "large lit display corner",
+      "from": [
+        3.76205,
+        0.86,
+        6.58
+      ],
+      "to": [
+        12.23795,
+        1.025,
+        6.72
+      ],
       "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "down": {"uv": [0, 0, 16, 16], "texture": "#display"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        }
       }
     },
     {
-      "name": "front black glass upper bevel",
-      "from": [3.604, 14.9, 6.65],
-      "to": [12.396, 15.083, 6.93],
+      "name": "large lit display corner",
+      "from": [
+        3.72735,
+        1.025,
+        6.58
+      ],
+      "to": [
+        12.27265,
+        1.19,
+        6.72
+      ],
       "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "up": {"uv": [0, 0, 16, 16], "texture": "#display"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        }
       }
     },
     {
       "name": "large lit display",
-      "from": [3.72, 1.24, 6.58],
-      "to": [12.28, 14.76, 6.72],
+      "from": [
+        3.72,
+        1.19,
+        6.58
+      ],
+      "to": [
+        12.28,
+        14.81,
+        6.72
+      ],
       "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "down": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "up": {"uv": [0, 0, 16, 16], "texture": "#display"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        }
       }
     },
     {
-      "name": "large lit display lower bevel",
-      "from": [4.344, 0.2, 6.58],
-      "to": [11.656, 0.373, 6.72],
+      "name": "large lit display corner",
+      "from": [
+        3.72735,
+        14.81,
+        6.58
+      ],
+      "to": [
+        12.27265,
+        14.975,
+        6.72
+      ],
       "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "down": {"uv": [0, 0, 16, 16], "texture": "#display"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        }
       }
     },
     {
-      "name": "large lit display upper bevel",
-      "from": [4.344, 15.627, 6.58],
-      "to": [11.656, 15.8, 6.72],
+      "name": "large lit display corner",
+      "from": [
+        3.76205,
+        14.975,
+        6.58
+      ],
+      "to": [
+        12.23795,
+        15.14,
+        6.72
+      ],
       "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "up": {"uv": [0, 0, 16, 16], "texture": "#display"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        }
       }
     },
     {
-      "name": "large lit display lower bevel",
-      "from": [4.072, 0.373, 6.58],
-      "to": [11.928, 0.547, 6.72],
+      "name": "large lit display corner",
+      "from": [
+        3.82841,
+        15.14,
+        6.58
+      ],
+      "to": [
+        12.17159,
+        15.305,
+        6.72
+      ],
       "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "down": {"uv": [0, 0, 16, 16], "texture": "#display"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        }
       }
     },
     {
-      "name": "large lit display upper bevel",
-      "from": [4.072, 15.453, 6.58],
-      "to": [11.928, 15.627, 6.72],
+      "name": "large lit display corner",
+      "from": [
+        3.93455,
+        15.305,
+        6.58
+      ],
+      "to": [
+        12.06545,
+        15.47,
+        6.72
+      ],
       "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "up": {"uv": [0, 0, 16, 16], "texture": "#display"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        }
       }
     },
     {
-      "name": "large lit display lower bevel",
-      "from": [3.915, 0.547, 6.58],
-      "to": [12.085, 0.72, 6.72],
+      "name": "large lit display corner",
+      "from": [
+        4.1009,
+        15.47,
+        6.58
+      ],
+      "to": [
+        11.8991,
+        15.635,
+        6.72
+      ],
       "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "down": {"uv": [0, 0, 16, 16], "texture": "#display"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        }
       }
     },
     {
-      "name": "large lit display upper bevel",
-      "from": [3.915, 15.28, 6.58],
-      "to": [12.085, 15.453, 6.72],
+      "name": "large lit display corner",
+      "from": [
+        4.41636,
+        15.635,
+        6.58
+      ],
+      "to": [
+        11.58364,
+        15.8,
+        6.72
+      ],
       "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "up": {"uv": [0, 0, 16, 16], "texture": "#display"}
-      }
-    },
-    {
-      "name": "large lit display lower bevel",
-      "from": [3.815, 0.72, 6.58],
-      "to": [12.185, 0.893, 6.72],
-      "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "down": {"uv": [0, 0, 16, 16], "texture": "#display"}
-      }
-    },
-    {
-      "name": "large lit display upper bevel",
-      "from": [3.815, 15.107, 6.58],
-      "to": [12.185, 15.28, 6.72],
-      "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "up": {"uv": [0, 0, 16, 16], "texture": "#display"}
-      }
-    },
-    {
-      "name": "large lit display lower bevel",
-      "from": [3.753, 0.893, 6.58],
-      "to": [12.247, 1.067, 6.72],
-      "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "down": {"uv": [0, 0, 16, 16], "texture": "#display"}
-      }
-    },
-    {
-      "name": "large lit display upper bevel",
-      "from": [3.753, 14.933, 6.58],
-      "to": [12.247, 15.107, 6.72],
-      "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "up": {"uv": [0, 0, 16, 16], "texture": "#display"}
-      }
-    },
-    {
-      "name": "large lit display lower bevel",
-      "from": [3.724, 1.067, 6.58],
-      "to": [12.276, 1.24, 6.72],
-      "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "down": {"uv": [0, 0, 16, 16], "texture": "#display"}
-      }
-    },
-    {
-      "name": "large lit display upper bevel",
-      "from": [3.724, 14.76, 6.58],
-      "to": [12.276, 14.933, 6.72],
-      "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "east": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "west": {"uv": [0, 0, 16, 16], "texture": "#display"},
-        "up": {"uv": [0, 0, 16, 16], "texture": "#display"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#display"
+        }
       }
     },
     {
@@ -721,8 +3019,24 @@
           ],
           "texture": "#all"
         },
-        "down": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"},
-        "up": {"uv": [8.0, 0.0, 11.75, 3.75], "texture": "#all"}
+        "down": {
+          "uv": [
+            8.0,
+            0.0,
+            11.75,
+            3.75
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            8.0,
+            0.0,
+            11.75,
+            3.75
+          ],
+          "texture": "#all"
+        }
       }
     },
     {

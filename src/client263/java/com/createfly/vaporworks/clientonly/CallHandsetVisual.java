@@ -11,6 +11,7 @@ import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -23,13 +24,17 @@ import org.joml.Quaternionf;
 public final class CallHandsetVisual {
     private static final Identifier SHELL =
             Identifier.fromNamespaceAndPath("vaporworks", "textures/misc/boombox_white.png");
+    private static final FontDescription PHONE_FONT =
+            new FontDescription.Resource(Identifier.fromNamespaceAndPath("vaporworks", "phone"));
     private static final float FRONT = .07f;
     private static final float MODEL_SCALE = 1.55f;
     private static final Popup LOCAL_POPUP = new Popup();
     private static final Popup PEER_POPUP = new Popup();
 
-    private record Screen(float left, float bottom, float right, float top, float depth) {
+    private record Screen(float left, float bottom, float right, float top, float depth, float corner) {
         float aspect() { return (right - left) / (top - bottom); }
+        float cornerX() { return corner * (SCREEN_RIGHT - SCREEN_LEFT) / (right - left); }
+        float cornerY() { return corner * (SCREEN_TOP - SCREEN_BOTTOM) / (top - bottom); }
 
         void position(PoseStack pose) {
             float xScale = (right - left) * MODEL_SCALE / (16 * (SCREEN_RIGHT - SCREEN_LEFT));
@@ -45,16 +50,25 @@ public final class CallHandsetVisual {
     private static Screen screen(String model, boolean unfolded) {
         if (unfolded) {
             switch (model) {
-                case "handset_008": return new Screen(.2684f, .45f, 15.7316f, 15.55f, 7.412f);
-                case "handset_010": return new Screen(.42f, .45f, 15.58f, 15.55f, 7.30f);
-                case "handset_009": return new Screen(4.1f, .43f, 11.9f, 15.57f, 7.30f);
+                case "handset_008": return new Screen(.2684f, .45f, 15.7316f, 15.55f, 7.412f, .88f);
+                case "handset_010": return new Screen(.42f, .45f, 15.58f, 15.55f, 7.30f, .84f);
+                case "handset_009": return new Screen(4.1f, .43f, 11.9f, 15.57f, 7.30f, .72f);
             }
         }
         return switch (model) {
-            case "handset_008" -> new Screen(4.0624f, 1.0112f, 11.9376f, 14.9888f, 6.9066f);
-            case "handset_009" -> new Screen(4.27f, 5.76f, 11.73f, 11.63f, 6.09f);
-            case PhoneHandset.MI_9T -> new Screen(4.57f, .44f, 11.43f, 15.70f, 7.51f);
-            default -> new Screen(3.72f, .20f, 12.28f, 15.80f, 6.58f);
+            case "handset_008" -> new Screen(4.0624f, 1.0112f, 11.9376f, 14.9888f, 6.9066f, .85f);
+            case "handset_009" -> new Screen(4.27f, 5.76f, 11.73f, 11.63f, 6.09f, .68f);
+            case PhoneHandset.MI_9T -> new Screen(4.57f, .44f, 11.43f, 15.70f, 7.51f, .55f);
+            default -> new Screen(3.72f, .20f, 12.28f, 15.80f, 6.58f, switch (model) {
+                case "handset_001", "handset_004", "handset_005" -> .99f;
+                case "handset_003" -> .76f;
+                case "handset_006" -> .79f;
+                case "handset_007", "handset_011" -> .67f;
+                case "handset_010" -> .77f;
+                case "handset_012" -> .75f;
+                case "handset_013" -> .86f;
+                default -> .70f;
+            });
         };
     }
 
@@ -137,14 +151,13 @@ public final class CallHandsetVisual {
             PhoneHandDisplay.locate(projection.getMatrix(new org.joml.Matrix4f()).mul(pose.last().pose()),
                     -halfWidth, halfWidth, center-halfHeight, center+halfHeight, FRONT + .005f);
         }
-        float radius = handset.model().equals(PhoneHandset.MI_9T) ? .054f : .093f;
         boolean showLauncher = !apps && PhoneHandMode.raised() && PhoneCallView.showingHandMenu() && !PhoneCallView.showingCallHandset();
-        if (!showLauncher) display(pose, out, SHELL, 0xff0a0e15, radius, 0, false);
+        if (!showLauncher) display(pose, out, SHELL, 0xff0a0e15, screen, 0, false);
         if (PhoneCallView.screenReady()) {
             float aspect = screen.aspect();
             float sourceAspect = CallScreenTexture.aspect();
             if (Math.abs(aspect / sourceAspect - 1) < .001f) {
-                display(pose, out, CallScreenTexture.ID, -1, radius, .003f, false);
+                display(pose, out, CallScreenTexture.ID, -1, screen, .003f, false);
             } else {
                 float halfWidth = (SCREEN_RIGHT - SCREEN_LEFT) / 2 * Math.min(1, sourceAspect / aspect);
                 float halfHeight = (SCREEN_TOP - SCREEN_BOTTOM) / 2 * Math.min(1, aspect / sourceAspect);
@@ -155,11 +168,11 @@ public final class CallHandsetVisual {
             }
         }
         if (!apps && PhoneCallView.showingCallHandset()) {
-            caption(pose, out, PhoneCallView.peerName(), .663f, .012f);
+            caption(pose, out, Component.literal(PhoneCallView.peerName()), .663f, .012f, .72f, true);
             caption(pose, out, PhoneCallView.handsetStatus(), .554f, .008f);
             menu(pose, out);
         } else if (showLauncher) {
-            launcher(pose, out, screen.aspect(), radius);
+            launcher(pose, out, screen);
         }
         frontCamera(pose, out, handset.model(), unfolded);
         pose.popPose();
@@ -169,15 +182,18 @@ public final class CallHandsetVisual {
         return PhoneHandMode.unfolded() && (model.equals("handset_008") || model.equals("handset_010"));
     }
 
-    private static void display(PoseStack pose, SubmitNodeCollector out, Identifier texture, int color, float radius, float lift, boolean topDown) {
+    private static void display(PoseStack pose, SubmitNodeCollector out, Identifier texture, int color,
+                                Screen screen, float lift, boolean topDown) {
         out.submitCustomGeometry(pose, RenderTypes.entityCutout(texture), (p, c) -> {
             float height = SCREEN_TOP - SCREEN_BOTTOM;
+            float radius = screen.cornerY();
             float z = FRONT + .002f + lift;
             panel(c, p, 0xf000f0, color, SCREEN_LEFT, SCREEN_BOTTOM + radius, SCREEN_RIGHT, SCREEN_TOP - radius,
                     z, 0, 1, v(radius / height, topDown), v(1 - radius / height, topDown));
-            for (int i = 0; i < 5; i++) {
-                float low = radius * i / 5, high = radius * (i + 1) / 5;
-                float inset = radius - (float)Math.sqrt(radius * radius - (radius-low)*(radius-low));
+            for (int i = 0; i < 6; i++) {
+                float low = radius * i / 6, high = radius * (i + 1) / 6;
+                float arc = 1 - (i + .27f) / 6;
+                float inset = screen.cornerX() * (1 - (float)Math.sqrt(1 - arc * arc));
                 float u = inset / (SCREEN_RIGHT - SCREEN_LEFT);
                 panel(c, p, 0xf000f0, color, SCREEN_LEFT + inset, SCREEN_BOTTOM + low, SCREEN_RIGHT - inset, SCREEN_BOTTOM + high,
                         z, u, 1-u, v(low/height, topDown), v(high/height, topDown));
@@ -189,10 +205,10 @@ public final class CallHandsetVisual {
 
     private static float v(float fromBottom, boolean topDown) { return topDown ? 1 - fromBottom : fromBottom; }
 
-    private static void launcher(PoseStack pose, SubmitNodeCollector out, float aspect, float radius) {
+    private static void launcher(PoseStack pose, SubmitNodeCollector out, Screen screen) {
         var launcher = PhoneHandMode.launcher();
         if (launcher == null) return;
-        display(pose, out, launcher.wallpaper(), -1, radius, 0, true);
+        display(pose, out, launcher.wallpaper(), -1, screen, 0, true);
         var time = java.time.LocalTime.now();
         caption(pose, out, "%02d:%02d".formatted(time.getHour(), time.getMinute()), .686f, .008f);
         if (PhoneHandMode.locked()) {
@@ -200,7 +216,7 @@ public final class CallHandsetVisual {
             return;
         }
         var apps = PhoneHandMode.apps();
-        float iconAspect = (SCREEN_TOP - SCREEN_BOTTOM) * aspect / (SCREEN_RIGHT - SCREEN_LEFT);
+        float iconAspect = (SCREEN_TOP - SCREEN_BOTTOM) * screen.aspect() / (SCREEN_RIGHT - SCREEN_LEFT);
         float width = Math.min(.155f, .156f / iconAspect);
         float height = width * iconAspect;
         for (int i = 0; i < apps.size(); i++) {
@@ -311,15 +327,21 @@ public final class CallHandsetVisual {
     }
 
     private static void caption(PoseStack pose, SubmitNodeCollector out, String text, float y, float scale, float maxWidth) {
-        if (text.isEmpty()) return;
+        Component label = Component.literal(text).withStyle(style -> style.withFont(PHONE_FONT));
+        caption(pose, out, label, y, scale, maxWidth, false);
+    }
+
+    private static void caption(PoseStack pose, SubmitNodeCollector out, Component label, float y,
+                                float scale, float maxWidth, boolean shadow) {
+        if (label.getString().isEmpty()) return;
         var font = Minecraft.getInstance().font;
-        int width = Math.max(1, font.width(text));
+        int width = Math.max(1, font.width(label));
         scale = Math.min(scale, maxWidth / width);
         pose.pushPose();
         pose.translate(0, y, FRONT + .007f);
         pose.scale(scale, -scale, scale);
-        out.submitText(pose, -width / 2f, 0, Component.literal(text).getVisualOrderText(),
-                true, Font.DisplayMode.NORMAL, 0xf000f0, 0xffffffff, 0, 0);
+        out.submitText(pose, -width / 2f, 0, label.getVisualOrderText(),
+                shadow, Font.DisplayMode.NORMAL, 0xf000f0, 0xffffffff, 0, 0);
         pose.popPose();
     }
 
