@@ -9,6 +9,7 @@
     "FrameMixin",
     "HoseVisibilityMixin",
     "HandMixin",
+    "PhoneHandKeysMixin",
     "CallCameraRenderMixin",
     "CallSceneItemUseAccessor",
     "CallPhoneScreenMixin",

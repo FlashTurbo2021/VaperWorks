@@ -44,7 +44,7 @@ public final class PhoneClient {
         return l.color!=0xffffff?Integer.valueOf(l.color):null;
     }
     public static boolean isPhone(ItemStack stack){if(LaptopDevices.isLaptop(stack)||LandlineScreen.kind(stack)==LandlineControls.Kind.KEYPAD)return true;var d=ClientMod.device(stack);return d!=null&&d.model().kind().equals("phone");}
-    public static String device(){var p=Minecraft.getInstance().player;if(p==null)return "samsung";var stack=p.getMainHandItem();if(!isPhone(stack))stack=p.getOffhandItem();var d=ClientMod.device(stack);return d==null?"samsung":d.model().id();}
+    public static String device(){var p=Minecraft.getInstance().player;if(p==null)return "samsung";var stack=p.getMainHandItem();if(!isPhone(stack))stack=p.getOffhandItem();if(!isPhone(stack)&&PhoneHandMode.raised())stack=PhoneHandMode.findPhone(Minecraft.getInstance());var d=ClientMod.device(stack);return d==null?"samsung":d.model().id();}
     private static String scope(){var mc=Minecraft.getInstance();String server=mc.getCurrentServer()==null?"singleplayer:"+(mc.getSingleplayerServer()==null?"local":mc.getSingleplayerServer().getWorldData().getLevelName()):RelayClient.normalizeRoom(mc.getCurrentServer().ip);return server+"|"+(mc.player==null?"":mc.player.getUUID());}
     private static String hash(String s){try{return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(s.getBytes(java.nio.charset.StandardCharsets.UTF_8))).substring(0,24);}catch(Exception e){throw new IllegalStateException(e);}}
     static Path themePath(){return RelayClient.DIR.resolve("phone-"+hash(scope())+"-"+device()+".json");}
@@ -52,6 +52,11 @@ public final class PhoneClient {
     private static Ledger ledger(){Path path=RelayClient.DIR.resolve("phone-account-"+hash(scope())+".json");if(!path.equals(ledgerPath)){ledgerPath=path;ledger=null;try{if(Files.exists(path))ledger=PhoneData.JSON.fromJson(Files.readString(path),Ledger.class);}catch(Exception ignored){}if(ledger==null)ledger=new Ledger();}return ledger;}
     private static void save(){try{write(ledgerPath,PhoneData.JSON.toJson(ledger));}catch(Exception e){ClientMod.LOG.warn("Cannot save phone account",e);}}
     public static void open(){Minecraft.getInstance().gui.setScreen(new PhoneScreen(snapshot()));}
+    static void openFromHand(String app) {
+        var screen = new PhoneScreen(snapshot());
+        screen.openAfterUnlock(app);
+        Minecraft.getInstance().gui.setScreen(screen);
+    }
     public static void openLaptop(){Minecraft.getInstance().gui.setScreen(new PhoneScreen(snapshot(),true));}
     public static void openComputer(ItemStack stack){var profile=LaptopDevices.profile(stack);if(profile!=null)Minecraft.getInstance().gui.setScreen(new PhoneScreen(snapshot(),profile));}
     static String str(JsonObject o,String key){return o.has(key)&&!o.get(key).isJsonNull()?o.get(key).getAsString():"";}

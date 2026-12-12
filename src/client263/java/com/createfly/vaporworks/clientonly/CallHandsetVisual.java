@@ -2,6 +2,7 @@ package com.createfly.vaporworks.clientonly;
 
 import com.createfly.vaporworks.client.CallScreenTexture;
 import com.createfly.vaporworks.client.PhoneCallView;
+import com.createfly.vaporworks.client.PhoneHandMode;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
@@ -53,9 +54,29 @@ public final class CallHandsetVisual {
         if (PhoneCallView.showingCallHandset()) {
             caption(pose, out, PhoneCallView.peerName(), .712f, .013f);
             caption(pose, out, PhoneCallView.handsetStatus(), .592f, .009f);
-            caption(pose, out, PhoneCallView.handsetKey(), -.623f, .011f);
+            if (!PhoneHandMode.raised()) caption(pose, out, PhoneCallView.handsetKey(), -.623f, .011f);
         }
+        if (PhoneHandMode.raised() && PhoneCallView.showingHandMenu()) menu(pose, out);
         pose.popPose();
+    }
+
+    private static void menu(PoseStack pose, SubmitNodeCollector out) {
+        var apps = PhoneHandMode.labels();
+        int focus = PhoneHandMode.selected();
+        boolean call = PhoneCallView.showingCallHandset();
+        float start = call ? -.41f : .45f;
+        for (int i = 0; i < apps.size(); i++) {
+            float x = (i % 2 == 0 ? -.19f : .19f);
+            float y = start - i / 2 * (call ? .20f : .31f);
+            int color = i == focus ? 0xff426ec2 : 0xe5162334;
+            out.submitCustomGeometry(pose, RenderTypes.entityTranslucentEmissive(SHELL), (p, c) ->
+                    panel(c, p, 0xf000f0, color, x - .178f, y - .12f, x + .178f, y + .045f,
+                            FRONT + .004f, 0, 1, 0, 1));
+            pose.pushPose();
+            pose.translate(x, 0, 0);
+            caption(pose, out, apps.get(i), y, .0085f, .32f);
+            pose.popPose();
+        }
     }
 
     public static void submitInLeftHand(PoseStack pose, SubmitNodeCollector out, int light) {
@@ -96,10 +117,14 @@ public final class CallHandsetVisual {
     }
 
     private static void caption(PoseStack pose, SubmitNodeCollector out, String text, float y, float scale) {
+        caption(pose, out, text, y, scale, .72f);
+    }
+
+    private static void caption(PoseStack pose, SubmitNodeCollector out, String text, float y, float scale, float maxWidth) {
         if (text.isEmpty()) return;
         var font = Minecraft.getInstance().font;
         int width = Math.max(1, font.width(text));
-        scale = Math.min(scale, .72f / width);
+        scale = Math.min(scale, maxWidth / width);
         pose.pushPose();
         pose.translate(0, y, FRONT + .007f);
         pose.scale(scale, -scale, scale);

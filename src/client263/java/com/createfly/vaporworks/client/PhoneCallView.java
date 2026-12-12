@@ -28,6 +28,7 @@ public final class PhoneCallView {
     private static final long SCENE_INTERVAL = 320_000_000L;
 
     public static void registerKey() {
+        PhoneHandMode.registerKey();
         openCall = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.vaporworks.call_screen",
                 InputConstants.KEY_F7, KeyMapping.Category.MULTIPLAYER));
     }
@@ -41,7 +42,7 @@ public final class PhoneCallView {
         Minecraft mc = Minecraft.getInstance();
         if (player == mc.player) {
             return player != null && !player.isSpectator() && player.isAlive()
-                    && (inCall(mc) || PhoneWorldPhoto.active());
+                    && (inCall(mc) || PhoneWorldPhoto.active() || PhoneHandMode.raised());
         }
         return player != null && inCall(mc) && player.getUUID().equals(VoiceBridgeCalls.videoPeer());
     }
@@ -49,7 +50,7 @@ public final class PhoneCallView {
     public static boolean inHand() {
         Minecraft mc = Minecraft.getInstance();
         return mc.player != null && !mc.player.isSpectator() && mc.player.isAlive()
-                && ((inCall(mc) && worldScreen(mc)) || PhoneWorldPhoto.active())
+                && (((inCall(mc) || PhoneHandMode.raised()) && worldScreen(mc)) || PhoneWorldPhoto.active())
                 && mc.options.getCameraType().isFirstPerson()
                 && !mc.gui.hud.isHidden() && !mc.player.isScoping();
     }
@@ -86,6 +87,7 @@ public final class PhoneCallView {
     }
 
     public static void tick(Minecraft mc) {
+        PhoneHandMode.tick(mc);
         if (!inCall(mc)) {
             lastSwing = latestSwing = null;
             started = 0;
@@ -290,7 +292,9 @@ public final class PhoneCallView {
         CAMERA.blit(g, x, y, w, h, crop, verticalCrop);
     }
 
-    public static boolean showingCallHandset() { return inHand() && !PhoneWorldPhoto.active(); }
+    public static boolean showingCallHandset() { return inCall(Minecraft.getInstance()) && inHand() && !PhoneWorldPhoto.active(); }
+
+    public static boolean showingHandMenu() { return !PhoneWorldPhoto.active(); }
 
     public static String handsetKey() {
         return openCall == null ? "" : openCall.getTranslatedKeyMessage().getString();

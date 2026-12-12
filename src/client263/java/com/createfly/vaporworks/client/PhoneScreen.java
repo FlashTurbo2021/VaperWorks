@@ -141,7 +141,15 @@ public final class PhoneScreen extends Screen {
         if(homeGesture&&draggedHome.isEmpty()&&Math.abs(homePointerX-homeDownX)>10)return (float)Math.clamp(homePointerX-homeDownX,-pw,pw);
         return pageFrom*(1-PhoneLock.ease((System.currentTimeMillis()-pageAt)/300.0));
     }
-    private void unlock(){locked=false;lockMode="lock";pinDraft="";appAt=System.currentTimeMillis();rebuildWidgets();}
+    private String handApp = "home";
+    void openAfterUnlock(String app) { handApp = app; }
+    private void unlock(){
+        locked=false;lockMode="lock";pinDraft="";appAt=System.currentTimeMillis();
+        var next = handApp;
+        handApp = "home";
+        if (next.equals("home")) rebuildWidgets();
+        else goNow(next);
+    }
     private void unlockGesture(){
         if(theme.pinHash.isEmpty()){unlock();return;}
         showPin();
@@ -1950,6 +1958,7 @@ public final class PhoneScreen extends Screen {
     @Override public boolean keyPressed(KeyEvent event){
         if(hardware!=null)hardware.physical(event.key(),true);
         int key=logicalKey(event.key());
+        if (PhoneHandMode.raised() && PhoneHandMode.matchesBind(event)) { onClose(); return true; }
         if(!comms.phase().equals("idle")&&(event.key()==InputConstants.KEY_ESCAPE||PhoneCallView.matchesOpenKey(event))){
             PhoneCallView.minimize();return true;
         }
@@ -2034,7 +2043,7 @@ public final class PhoneScreen extends Screen {
         if(webOpen()&&browserAddress!=null&&!browserAddress.isFocused()&&!browserAddress.getValue().equals(browser.url())){browserAddress.setValue(browser.url());browserAddress.moveCursorToStart(false);}
         if(gameOpen()&&comms.phase().equals("idle")){if(game.kind==PhoneGame.Kind.DINO&&!minecraft.isWindowActive()){game.dino.releaseJump();game.dino.duck(false);game.paused=true;}game.tick();if(gameDialogState!=(game.over?2:game.paused?1:0)){blockDragging=false;rebuildWidgets();}String id=app.equals("game_dino")?"dino_obstacles":app.substring(5);if(game.score>theme.records.getOrDefault(id,0)){theme.records.put(id,game.score);theme.save();}}
 
-        if(minecraft.player==null||!minecraft.player.isAlive()||!(laptopFrame!=null?framedLaptopAvailable():PhoneCallView.phoneGui()||PhoneClient.isPhone(minecraft.player.getMainHandItem())||PhoneClient.isPhone(minecraft.player.getOffhandItem()))){onClose();return;}
+        if(minecraft.player==null||!minecraft.player.isAlive()||!(laptopFrame!=null?framedLaptopAvailable():PhoneCallView.phoneGui()||PhoneHandMode.raised()&&!PhoneHandMode.findPhone(minecraft).isEmpty()||PhoneClient.isPhone(minecraft.player.getMainHandItem())||PhoneClient.isPhone(minecraft.player.getOffhandItem()))){onClose();return;}
 
         if(historyLoading&&System.currentTimeMillis()-historyRequest>5000)historyLoading=false;
         if(app.equals("max")&&conversation()&&chatTarget>=scrollLimit-8&&historyMore.getOrDefault(contact,true))older();
