@@ -124,14 +124,16 @@ public final class CallHandsetVisual {
     }
 
     public static void submit(PoseStack pose, SubmitNodeCollector out, int light, float horizontalAdjustment) {
+        var handset = PhoneCallView.handset(Minecraft.getInstance().player);
+        boolean unfolded = PhoneHandMode.unfolded();
+        // The folded Flip is shorter, so bring its bottom edge down to the grip.
+        float gripOffset = !unfolded && handset.model().equals("handset_009") ? -.042f : 0;
         pose.pushPose();
-        pose.translate(HANDSET_X + horizontalAdjustment, HANDSET_Y, HANDSET_Z);
+        pose.translate(HANDSET_X + horizontalAdjustment, HANDSET_Y + gripOffset, HANDSET_Z);
         pose.rotate(Axis.YP.rotationDegrees(6));
         pose.rotate(Axis.XP.rotationDegrees(-4));
         pose.rotate(Axis.ZP.rotationDegrees(-5));
 
-        var handset = PhoneCallView.handset(Minecraft.getInstance().player);
-        boolean unfolded = PhoneHandMode.unfolded();
         float size = wideOpen(handset.model()) ? .27f : .31f;
         pose.scale(size, size, size);
         shell(pose, out, light, handset, extension(true), unfolded);
