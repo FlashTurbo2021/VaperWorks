@@ -9,7 +9,8 @@ import net.minecraft.world.entity.HumanoidArm;
 public interface HandsetAvatarState {
     PhoneHandset vaporworks$handsetModel();
     float vaporworks$popUp();
-    void vaporworks$setHandsetModel(PhoneHandset model, float popUp);
+    boolean vaporworks$unfolded();
+    void vaporworks$setHandsetModel(PhoneHandset model, float popUp, boolean unfolded);
     boolean vaporworks$hasHandset();
     void vaporworks$setHandset(boolean holding);
     InteractionHand vaporworks$drawHand();

@@ -44,7 +44,7 @@ public final class PhoneClient {
         return l.color!=0xffffff?Integer.valueOf(l.color):null;
     }
     public static boolean isPhone(ItemStack stack){if(LaptopDevices.isLaptop(stack)||LandlineScreen.kind(stack)==LandlineControls.Kind.KEYPAD)return true;var d=ClientMod.device(stack);return d!=null&&d.model().kind().equals("phone");}
-    public static String device(){var p=Minecraft.getInstance().player;if(p==null)return "samsung";var stack=p.getMainHandItem();if(!isPhone(stack))stack=p.getOffhandItem();if(!isPhone(stack)&&PhoneHandMode.raised())stack=PhoneHandMode.findPhone(Minecraft.getInstance());var d=ClientMod.device(stack);return d==null?"samsung":d.model().id();}
+    public static String device(){var p=Minecraft.getInstance().player;if(p==null)return "samsung";var stack=PhoneHandMode.raised()?PhoneHandMode.findPhone(Minecraft.getInstance()):p.getMainHandItem();if(!isPhone(stack))stack=p.getOffhandItem();if(!isPhone(stack)&&PhoneHandMode.raised())stack=PhoneHandMode.findPhone(Minecraft.getInstance());var d=ClientMod.device(stack);return d==null?"samsung":d.model().id();}
     enum MiFirmware {
         HYPER("HyperOS", "handset_007"),
         COLOR("ColorOS", "handset_011"),
@@ -83,7 +83,7 @@ public final class PhoneClient {
     public static void open(){Minecraft.getInstance().gui.setScreen(new PhoneScreen(snapshot()));}
     static void openFromHand(String app) {
         var screen = new PhoneScreen(snapshot());
-        screen.openAfterUnlock(app);
+        screen.openFromHand(app);
         Minecraft.getInstance().gui.setScreen(screen);
     }
     public static void openLaptop(){Minecraft.getInstance().gui.setScreen(new PhoneScreen(snapshot(),true));}

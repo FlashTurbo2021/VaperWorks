@@ -135,6 +135,7 @@ public final class RelayClient {
             scene=null;
         }
         final JsonObject callScene=scene;
+        final JsonObject handsetEvent=OUT.isEmpty()?HandsetPresence.sample(mc):null;
         IO.execute(()->{
             Pending attempted=null;
             boolean retryable=true;
@@ -145,7 +146,7 @@ public final class RelayClient {
                     JsonArray old=Files.exists(path)?JsonParser.parseString(Files.readString(path)).getAsJsonArray():new JsonArray();
                     if(gen==generation){decodeMedia(gen,old);history=old;for(var e:old)cursor=Math.max(cursor,e.getAsJsonObject().get("id").getAsLong());}
                 }
-                Pending pending=OUT.poll();attempted=pending;JsonObject data=pending!=null&&pending.room.equals(scope)?pending.data:new JsonObject();
+                Pending pending=OUT.poll();attempted=pending;JsonObject data=pending!=null&&pending.room.equals(scope)?pending.data:handsetEvent!=null?handsetEvent:new JsonObject();
                 if(!data.has("op"))data.addProperty("op","sync");
                 data.addProperty("room",scope);data.addProperty("nick",nick);data.addProperty("uuid",uuid);data.addProperty("dimension",dimension);data.addProperty("cursor",cursor);data.addProperty("eventCursor",eventCursor);
                 data.addProperty("modVersion",MOD_VERSION);
@@ -180,7 +181,7 @@ public final class RelayClient {
                 }
                 if(gen!=generation)return;
                 history=merged;cursor=result.get("cursor").getAsLong();eventCursor=result.get("eventCursor").getAsLong();view=result;recoverySync=System.nanoTime();recoveryGeneration=gen;status=(reply.backup()?"Резерв · ":"Подключено · ")+scope;
-                mc.execute(()->{if(gen==generation){applyPhoneResult(result);if(data.has("op")&&data.get("op").getAsString().startsWith("contact_")){String notice=data.get("op").getAsString().equals("contact_request")?"Запрос обмена контактами отправлен":data.get("op").getAsString().equals("contact_accept")?"Контакт добавлен":"Запрос отклонён";if(mc.player!=null)mc.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.literal(notice),true);}com.createfly.vaporworks.client.PhoneClient.relayUpdated();com.createfly.vaporworks.client.PhoneClient.received(result.getAsJsonArray("messages"));for(var e:result.getAsJsonArray("events"))ClientSmoke.remote(e.getAsJsonObject());}});
+                mc.execute(()->{if(gen==generation){applyPhoneResult(result);if(data.has("op")&&data.get("op").getAsString().startsWith("contact_")){String notice=data.get("op").getAsString().equals("contact_request")?"Запрос обмена контактами отправлен":data.get("op").getAsString().equals("contact_accept")?"Контакт добавлен":"Запрос отклонён";if(mc.player!=null)mc.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.literal(notice),true);}com.createfly.vaporworks.client.PhoneClient.relayUpdated();com.createfly.vaporworks.client.PhoneClient.received(result.getAsJsonArray("messages"));for(var e:result.getAsJsonArray("events"))if(!HandsetPresence.receive(e.getAsJsonObject()))ClientSmoke.remote(e.getAsJsonObject());}});
             }catch(Exception e){if(gen==generation){recoveryGeneration=-1;if(retryable&&attempted!=null&&(attempted.data.has("parts")||(attempted.data.has("body")&&retryableMessage(attempted.data.get("body").getAsString()))))OUT.offerFirst(attempted);status="Нет связи: "+e.getMessage();phoneOperationFailed(mc,gen,attempted,status);if(attempted!=null&&attempted.data.has("op")&&attempted.data.get("op").getAsString().startsWith("contact_")){String error=e.getMessage();mc.execute(()->{if(gen==generation&&mc.player!=null)mc.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.literal("Контакты: "+error),false);});}nextPoll=System.currentTimeMillis()+4000;}}
             finally{BUSY.set(false);}
         });

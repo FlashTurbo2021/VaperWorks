@@ -1,3 +1,4 @@
+import json
 import time
 import unittest
 import uuid
@@ -24,6 +25,18 @@ class CallSceneTests(unittest.TestCase):
         if frame is not None:
             scene['frame'] = frame
         return self.sync(actor, room=room, callScene=scene)['callScene']
+
+    def test_handset_appearance_reaches_a_bystander_in_the_same_room(self):
+        device = 'vaporworks:handset/014/ba2547/30363b/10'
+        dimension = 'minecraft:overworld'
+        self.sync('Alice', 'puff', device=device, phase='bind', dimension=dimension)
+        event, = self.sync('Dave')['events']
+        body = json.loads(event['body'])
+        self.assertEqual((body['uuid'], body['dimension'], body['device']), ('Alice', dimension, device))
+        self.assertEqual(self.sync('Dave', room='other.example')['events'], [])
+        self.sync('Alice', 'puff', device='vaporworks:handset/off', phase='bind', dimension=dimension)
+        lowered, = self.sync('Dave', eventCursor=event['id'])['events']
+        self.assertEqual(json.loads(lowered['body'])['device'], 'vaporworks:handset/off')
 
     def test_only_requested_and_reciprocal_in_same_room(self):
         self.assertNotIn('frame', self.signal('Alice', 'Bob', False, 'dGVzdA=='))

@@ -142,13 +142,33 @@ public final class PhoneScreen extends Screen {
         return pageFrom*(1-PhoneLock.ease((System.currentTimeMillis()-pageAt)/300.0));
     }
     private String handApp = "home";
-    void openAfterUnlock(String app) { handApp = app; }
-    private void unlock(){
-        locked=false;lockMode="lock";pinDraft="";appAt=System.currentTimeMillis();
+    private boolean handLaunchPending;
+    private boolean fromHand;
+
+    void openFromHand(String target) {
+        fromHand = true;
+        if (PhoneFold.of(PhoneClient.device()) == PhoneFold.FLIP) PhoneHandMode.unfolded(true);
+        handApp = target;
+        if (theme.pinHash.isEmpty() || PhoneHandMode.unlocked(theme.pinHash)) {
+            locked = false;
+            handLaunchPending = true;
+        } else {
+            lockMode = "pin";
+        }
+    }
+
+    private void launchHandApp() {
         var next = handApp;
         handApp = "home";
-        if (next.equals("home")) rebuildWidgets();
-        else goNow(next);
+        handLaunchPending = false;
+        if (!next.equals("home")) launchApp(next);
+    }
+
+    private void unlock(){
+        locked=false;lockMode="lock";pinDraft="";appAt=System.currentTimeMillis();
+        if (fromHand) PhoneHandMode.markUnlocked(theme.pinHash);
+        rebuildWidgets();
+        launchHandApp();
     }
     private void unlockGesture(){
         if(theme.pinHash.isEmpty()){unlock();return;}
@@ -543,8 +563,38 @@ public final class PhoneScreen extends Screen {
         for(String id:DOWNLOADS)if(theme.installed.contains(installKey(id)))result.add(id);
         return result;
     }
-    private void homeWidgets(){
+    PhoneHandMode.Launcher handLauncher() {
+        theme.device = mi9t() ? PhoneClient.miFirmware().style : PhoneClient.device();
+        int oldWidth = pw, oldHeight = ph;
+        pw = 236;
+        ph = 440;
+        configureHomeLayout();
+        var icons = new ArrayList<PhoneHandMode.App>();
+        String pack = PhoneAppIcons.pack(theme.device);
+        if (pack.equals("pixel") && !theme.monochrome()) pack = "pixel_color";
+        for (String id : homeApps()) {
+            String icon = appIcon(id);
+            var texture = icon.equals("photo")
+                    ? net.minecraft.resources.Identifier.fromNamespaceAndPath("vaporworks","textures/gui/phone/photo.png")
+                    : PhoneAppIcons.APPS.contains(icon)
+                    ? net.minecraft.resources.Identifier.fromNamespaceAndPath("vaporworks","textures/gui/phone/packs/"+pack+"/"+icon+".png")
+                    : FoxMobileApp.ID.equals(id) ? FoxMobileApp.tile() : null;
+            icons.add(new PhoneHandMode.App(id, appTitle(id), texture, appColor(id), theme.appSlots.get(id)));
+        }
+        pw = oldWidth;
+        ph = oldHeight;
+        String face = PhoneStyle.pixel(theme.device) && theme.wallpaper == 0 ? "wallpaper_pixel" : "wallpaper"+theme.wallpaper;
+        return new PhoneHandMode.Launcher(theme.device, PhoneWallpapers.handTexture(theme, face),
+                theme.pinHash, theme.accent(), List.copyOf(icons), theme.homePages);
+    }
+
+    private void configureHomeLayout() {
         theme.ensureWidgets();migrateWidgetGrid();var apps=homeApps();if(theme.layoutRevision<3){theme.appSlots.clear();int[] slots={16,17,18,19,12,13,14};for(int i=0;i<7;i++)theme.appSlots.put(apps.get(i),slots[i]);theme.homePages=1;theme.layoutRevision=4;theme.save();}if(theme.layoutRevision<4){theme.appSlots.replaceAll((id,slot)->PhoneHomeLayout.migrateSlot(slot));theme.layoutRevision=4;theme.save();}var previous=new LinkedHashMap<>(theme.appSlots);boolean newFox=!theme.appSlots.containsKey(FoxMobileApp.ID);PhoneHomeLayout.ensure(theme.appSlots,apps);avoidWidgetIcons();if(newFox&&theme.appSlots.get(FoxMobileApp.ID)>=20){for(int slot=0;slot<16;slot++)if(!widgetBlocksSlot(slot)){PhoneHomeLayout.move(theme.appSlots,FoxMobileApp.ID,slot);break;}}if(draggedHome.isEmpty()){theme.homePages=launcherPages();homePage=Math.min(homePage,theme.homePages-1);}if(!previous.equals(theme.appSlots))theme.save();
+    }
+
+    private void homeWidgets(){
+        configureHomeLayout();
+        var apps = homeApps();
         for(String id:apps){int slot=theme.appSlots.get(id);if(PhoneHomeLayout.dock(slot)||slot/20!=homePage||id.equals(draggedHome))continue;int position=slot%20;
             icon(appTitle(id),appIcon(id),appColor(id),position%4,position/4,()->launchApp(id));
         }
@@ -1032,6 +1082,7 @@ public final class PhoneScreen extends Screen {
     }
     private void toggleHandsetHinge() {
         handsetUnfolded=!handsetUnfolded;
+        if (fromHand) PhoneHandMode.unfolded(handsetUnfolded);
         hingeAt=System.currentTimeMillis();
         lockGesture=false;
         homeGesture=false;
@@ -1261,7 +1312,7 @@ public final class PhoneScreen extends Screen {
         if(input!=null)draft=input.getValue();input=null;red=null;green=null;blue=null;purchase=null;scrollPanel=null;
         if(minecraft.player!=null)theme.device=laptop?computer.skin():mi9t()?PhoneClient.miFirmware().style:PhoneClient.device();
         PhoneFold foldProfile=laptop?null:PhoneFold.of(PhoneClient.device());
-        if(foldProfile!=foldable){foldable=foldProfile;handsetUnfolded=foldProfile==PhoneFold.FLIP;hingeAt=0;}
+        if(foldProfile!=foldable){foldable=foldProfile;handsetUnfolded=fromHand?PhoneHandMode.unfolded():foldProfile==PhoneFold.FLIP;hingeAt=0;}
         boolean movingFlip = foldable==PhoneFold.FLIP && (flipClosing() || hingeMoving());
         boolean nextLandscape = movingFlip ? landscape
             : !lockVisible()&&comms.phase().equals("idle")&&canRotate()&&requestedLandscape;
@@ -1551,7 +1602,7 @@ public final class PhoneScreen extends Screen {
                     }).row(theme.text(),theme.muted());
                 }
                 button("Заблокировать сейчас",x,y+182,w,32,()->{
-                    cancelCamera();locked=true;lockMode="lock";lockHint="";rebuildWidgets();
+                    cancelCamera();if(fromHand)PhoneHandMode.clearUnlock();locked=true;lockMode="lock";lockHint="";rebuildWidgets();
                 });
             }
             case "facepreview" -> {
@@ -2016,6 +2067,7 @@ public final class PhoneScreen extends Screen {
     @Override public void onClose(){closeWorldPhoto();cancelCamera();cancelVoice();stopAudio();webTextFocus(false);if(browser!=null){browser.detach();browser=null;}if(closingAt==0){if(doomMouse)doomCapture(false);if(doom!=null){doom.close();doom=null;}closingHinge=handsetHinge();closingAt=System.currentTimeMillis();}}
 
     @Override public void tick(){
+        if (handLaunchPending && comms.phase().equals("idle")) launchHandApp();
         PhoneClient.tick(this);if(hardware!=null)hardware.tick();
         if(updateView!=UpdateFeed.state){updateView=UpdateFeed.state;if(app.equals("updates")||app.equals("settings"))rebuildWidgets();}
         showNotices();
@@ -2039,7 +2091,7 @@ public final class PhoneScreen extends Screen {
         if(!spinResult.isEmpty()&&now-spinStart>=2400){status(spinResult);spinResult="";}
         if(navLoading&&now-navRequested>15000){navLoading=false;navigation=new PhoneNavigator.Data(navSerial,0,0,List.of(),List.of(),"Нет ответа от сервера. Обновите мод на сервере и попробуйте снова");if(app.startsWith("nav"))rebuildWidgets();}
         if(appClosingAt>0&&now-appClosingAt>=260){String next=pendingApp;appClosingAt=0;pendingApp="";goNow(next);}
-        if(closingAt>0&&now-closingAt>closeDuration()){minecraft.gui.setScreen(null);return;}
+        if(closingAt>0&&now-closingAt>closeDuration()){minecraft.gui.setScreen(null);if(fromHand)PhoneHandMode.refreshLauncher();return;}
         if(closingAt==0&&hasMovingLeaf()&&hingeAt!=0&&!hingeMoving()){
             hingeAt=0;
             if(foldable==PhoneFold.DUO ? !handsetUnfolded : landscape||requestedLandscape)rebuildWidgets();

@@ -30,6 +30,23 @@ final class PhoneWallpapers {
         try{g.setClip(new java.awt.geom.RoundRectangle2D.Float(0,0,472,880,96,96));g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION,java.awt.RenderingHints.VALUE_INTERPOLATION_BICUBIC);double scale=Math.max(472.0/decoded.getWidth(),880.0/decoded.getHeight());int w=(int)Math.ceil(decoded.getWidth()*scale),h=(int)Math.ceil(decoded.getHeight()*scale);g.drawImage(decoded,(472-w)/2,(880-h)/2,w,h,null);}finally{g.dispose();decoded.flush();}
         Files.createDirectories(DIRECTORY);String name=UUID.randomUUID()+".png";Path file=DIRECTORY.resolve(name);try{if(!ImageIO.write(out,"png",file.toFile()))throw new IOException("Не удалось сохранить обои");}finally{out.flush();}return name;
     }
+    static Identifier handTexture(PhoneTheme theme, String builtin) {
+        if (filesSafe(theme.customWallpaper)) {
+            String key = "hand/" + theme.customWallpaper;
+            var id = TEXTURES.get(key);
+            if (id != null) return id;
+            try (var in = Files.newInputStream(DIRECTORY.resolve(theme.customWallpaper))) {
+                id = Identifier.fromNamespaceAndPath("vaporworks", "phone_wallpaper/" + key);
+                Minecraft.getInstance().getTextureManager().register(id, new PhoneSmoothTexture("Handset wallpaper", NativeImage.read(in)));
+                TEXTURES.put(key, id);
+                return id;
+            } catch (IOException ignored) {
+                // Use the built-in wallpaper when the custom file was removed.
+            }
+        }
+        return Identifier.fromNamespaceAndPath("vaporworks", "textures/gui/phone/" + builtin + ".png");
+    }
+
     static void draw(GuiGraphicsExtractor g,PhoneTheme theme,int x,int y,int w,int h){
         Identifier id=null;boolean custom=theme.customWallpaper!=null&&filesSafe(theme.customWallpaper);
         if(custom){

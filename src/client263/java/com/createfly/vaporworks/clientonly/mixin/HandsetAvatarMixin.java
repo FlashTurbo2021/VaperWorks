@@ -3,6 +3,7 @@ package com.createfly.vaporworks.clientonly.mixin;
 import com.createfly.vaporworks.client.PhoneCallView;
 import com.createfly.vaporworks.clientonly.HandsetAvatarState;
 import com.createfly.vaporworks.clientonly.ClientSmoke;
+import com.createfly.vaporworks.clientonly.CallHandsetVisual;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.world.entity.Avatar;
@@ -21,7 +22,7 @@ abstract class HandsetAvatarMixin {
         phone.vaporworks$setHandset(holding);
         if (holding && avatar instanceof Player player) {
             phone.vaporworks$setHandsetModel(PhoneCallView.handset(player),
-                    com.createfly.vaporworks.clientonly.CallHandsetVisual.extension(player == net.minecraft.client.Minecraft.getInstance().player));
+                    CallHandsetVisual.extensionFor(player), CallHandsetVisual.unfoldedFor(player));
         }
         var uuid = avatar.getUUID();
         boolean drawing = ClientSmoke.drawing(uuid);

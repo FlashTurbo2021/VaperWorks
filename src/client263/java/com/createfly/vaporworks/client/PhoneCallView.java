@@ -1,6 +1,7 @@
 package com.createfly.vaporworks.client;
 
 import com.createfly.vaporworks.clientonly.ClientMod;
+import com.createfly.vaporworks.clientonly.HandsetPresence;
 import com.createfly.vaporworks.clientonly.VoiceBridgeCalls;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -38,13 +39,20 @@ public final class PhoneCallView {
                 && !PhoneClient.comms.state.phase().equals("idle");
     }
 
+    public static boolean localHolding(Minecraft mc) {
+        return mc.player != null && !mc.player.isSpectator() && mc.player.isAlive()
+                && (inCall(mc) || PhoneWorldPhoto.active() || PhoneHandMode.raised());
+    }
+
+    public static boolean localFrontCamera() {
+        return PhoneWorldPhoto.active() ? PhoneWorldPhoto.selfieActive() : VoiceBridgeCalls.localCamera();
+    }
+
     public static boolean holdingHandset(Player player) {
         Minecraft mc = Minecraft.getInstance();
-        if (player == mc.player) {
-            return player != null && !player.isSpectator() && player.isAlive()
-                    && (inCall(mc) || PhoneWorldPhoto.active() || PhoneHandMode.raised());
-        }
-        return player != null && inCall(mc) && player.getUUID().equals(VoiceBridgeCalls.videoPeer());
+        if (player == mc.player) return localHolding(mc);
+        return player != null && (HandsetPresence.handset(player) != null
+                || inCall(mc) && player.getUUID().equals(VoiceBridgeCalls.videoPeer()));
     }
 
     public static PhoneHandset handset(Player player) {
@@ -52,6 +60,8 @@ public final class PhoneCallView {
             var selected = PhoneWorldPhoto.active() ? null : VoiceBridgeCalls.localHandset();
             return selected != null ? selected : PhoneHandset.local();
         }
+        var visible = HandsetPresence.handset(player);
+        if (visible != null) return visible;
         if (player.getUUID().equals(VoiceBridgeCalls.videoPeer()) && VoiceBridgeCalls.peerHandset() != null)
             return VoiceBridgeCalls.peerHandset();
         var stack = player.getMainHandItem();

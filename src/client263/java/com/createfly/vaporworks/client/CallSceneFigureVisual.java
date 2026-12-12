@@ -1,6 +1,7 @@
 package com.createfly.vaporworks.client;
 
 import com.createfly.vaporworks.clientonly.HandsetAvatarState;
+import com.createfly.vaporworks.clientonly.CallHandsetVisual;
 import com.mojang.math.Transformation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.state.ArmorStandRenderState;
@@ -87,8 +88,7 @@ record CallSceneFigureVisual(boolean handset, boolean invisible, Direction bed, 
                 var phone = (HandsetAvatarState) avatar;
                 phone.vaporworks$setHandset(true);
                 phone.vaporworks$setHandsetModel(PhoneCallView.handset(player),
-                        player.getUUID().equals(com.createfly.vaporworks.clientonly.VoiceBridgeCalls.videoPeer())
-                                ? com.createfly.vaporworks.clientonly.CallHandsetVisual.extension(false) : 0);
+                        CallHandsetVisual.extensionFor(player), CallHandsetVisual.unfoldedFor(player));
             }
             if (flight != null) {
                 avatar.isFallFlying = true;
