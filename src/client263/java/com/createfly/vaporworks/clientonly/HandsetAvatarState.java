@@ -1,7 +1,26 @@
 package com.createfly.vaporworks.clientonly;
 
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
+
 /** Render-only state; never changes the player's equipment or inventory. */
 public interface HandsetAvatarState {
     boolean vaporworks$hasHandset();
     void vaporworks$setHandset(boolean holding);
+    InteractionHand vaporworks$drawHand();
+    float vaporworks$drawTicks();
+    void vaporworks$setDraw(InteractionHand hand, float ticks);
+
+    static boolean holdsPhone(AvatarRenderState state) {
+        var phone = (HandsetAvatarState) state;
+        if (!phone.vaporworks$hasHandset()) return false;
+        if (phone.vaporworks$drawHand() != null && phone.vaporworks$drawHand().asArm(state.mainArm) == HumanoidArm.LEFT)
+            return false;
+        if (state.currentSwing != null && state.currentSwing.hand().asArm(state.mainArm) == HumanoidArm.LEFT)
+            return false;
+        if (!state.isUsingItem) return true;
+        var activeArm = state.useItemHand.asArm(state.mainArm);
+        return activeArm != HumanoidArm.LEFT && !state.getArmPose(activeArm).isTwoHanded();
+    }
 }

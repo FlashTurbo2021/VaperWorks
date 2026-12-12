@@ -2,6 +2,7 @@ package com.createfly.vaporworks.clientonly.mixin;
 
 import com.createfly.vaporworks.client.PhoneCallView;
 import com.createfly.vaporworks.clientonly.HandsetAvatarState;
+import com.createfly.vaporworks.clientonly.ClientSmoke;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.world.entity.Avatar;
@@ -15,6 +16,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class HandsetAvatarMixin {
     @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V", at = @At("RETURN"))
     private void vaporworks$markHandset(Avatar avatar, AvatarRenderState state, float delta, CallbackInfo ci) {
-        ((HandsetAvatarState) state).vaporworks$setHandset(avatar instanceof Player p && PhoneCallView.holdingHandset(p));
+        var phone = (HandsetAvatarState) state;
+        phone.vaporworks$setHandset(avatar instanceof Player p && PhoneCallView.holdingHandset(p));
+        var uuid = avatar.getUUID();
+        boolean drawing = ClientSmoke.drawing(uuid);
+        phone.vaporworks$setDraw(drawing ? ClientSmoke.hand(uuid) : null,
+                drawing ? ClientSmoke.ticks(uuid) + delta : 0);
     }
 }

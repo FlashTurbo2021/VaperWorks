@@ -31,7 +31,7 @@ abstract class HandsetItemLayerMixin extends ItemInHandLayer<AvatarRenderState, 
     private void vaporworks$holdPhone(AvatarRenderState state, ItemStackRenderState itemState, ItemStack stack,
             HumanoidArm arm, PoseStack pose, SubmitNodeCollector collector, int light, CallbackInfo ci) {
         if (!((HandsetAvatarState) state).vaporworks$hasHandset()) return;
-        if (arm == HumanoidArm.LEFT) {
+        if (arm == HumanoidArm.LEFT && HandsetAvatarState.holdsPhone(state)) {
             pose.pushPose();
             getParentModel().translateToHand(state, arm, pose);
             CallHandsetVisual.submitInLeftHand(pose, collector, light);

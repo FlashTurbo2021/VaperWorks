@@ -58,13 +58,42 @@ public final class PhoneCallView {
         return mc.gui.screen() == null || mc.gui.screen() instanceof ChatScreen;
     }
 
+    private static net.minecraft.world.entity.LivingEntity.SwingDescription lastSwing;
+    private static int swingSequence;
+    private static net.minecraft.world.entity.LivingEntity.SwingDescription latestSwing;
+
+    private static long latestSwingAt;
+
+    static net.minecraft.world.entity.LivingEntity.SwingDescription latestSwing() {
+        return System.nanoTime() - latestSwingAt < 1_000_000_000L ? latestSwing : null;
+    }
+
+    static int swingSequence(Player player) {
+        trackSwing(player);
+        return swingSequence;
+    }
+
+    private static void trackSwing(Player player) {
+        var swing = player.getCurrentSwing();
+        if (swing != lastSwing) {
+            lastSwing = swing;
+            if (swing != null) {
+                swingSequence++;
+                latestSwing = swing;
+                latestSwingAt = System.nanoTime();
+            }
+        }
+    }
+
     public static void tick(Minecraft mc) {
         if (!inCall(mc)) {
+            lastSwing = latestSwing = null;
             started = 0;
             cameraPeer = null;
             CAMERA.close();
             resetScene("");
         } else {
+            if (VoiceBridgeCalls.localCamera() && mc.player != null) trackSwing(mc.player);
             if (!VoiceBridgeCalls.peerCamera() && (cameraPeer != null || remoteFrame != null)) {
                 cameraPeer = null;
                 remoteFrame = null;
@@ -171,7 +200,7 @@ public final class PhoneCallView {
             }
             if (now >= nextScene) {
                 nextScene = now + SCENE_INTERVAL;
-                String frame = CallSceneFrame.collect(mc, streamOrigin, streamId).encode(VoiceBridgeCalls.supportsSceneDetails());
+                String frame = CallSceneFrame.collect(mc, streamOrigin, streamId).encode(VoiceBridgeCalls.sceneVersion());
                 if (!frame.isEmpty()) sentPayload = frame;
             }
             // The relay keeps only the last envelope, including polls between samples.

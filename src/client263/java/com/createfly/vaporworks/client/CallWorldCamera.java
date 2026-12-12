@@ -59,6 +59,10 @@ final class CallWorldCamera {
     private CallScene.Lens nearbyLens;
     private ClientLevel nearbyLevel;
     private long nearbyTime;
+    private Vec3 nearbySubjectPosition;
+    private net.minecraft.world.entity.Pose nearbyPose;
+    private long remoteSwingStarted;
+    private CallScenePlayerAction remoteAction;
     private int nextSyntheticId = 1_500_000;
     private List<CallScene.Block> localBlocks = List.of();
     private ClientLevel blockLevel;
@@ -166,6 +170,7 @@ final class CallWorldCamera {
             if (newModel || !figure.items().equals(prior.figure().items())
                     || !figure.visual().equipment().equals(prior.figure().visual().equipment())
                     || figure.visual().invisible() != prior.figure().visual().invisible()
+                    || figure.visual().cushion() != prior.figure().visual().cushion()
                     || model instanceof net.minecraft.world.entity.decoration.ItemFrame
                        && !java.util.Objects.equals(figure.visual().decoration(), prior.figure().visual().decoration())) {
                 CallSceneFrame.equip(model, figure);
@@ -175,6 +180,13 @@ final class CallWorldCamera {
             }
             remoteModels.put(figure.id(), new FigureModel(model, figure));
         }
+        var action = frame.figures().getFirst().visual().action();
+        if (action == null || action.swing() == null) {
+            remoteSwingStarted = 0;
+        } else if (!continuous || remoteAction == null || action.swingSequence() != remoteAction.swingSequence()) {
+            remoteSwingStarted = now;
+        }
+        remoteAction = action;
         nextRemoteFrame = frame;
         previousLevel = mc.level;
         previousPeer = peer;
@@ -213,10 +225,14 @@ final class CallWorldCamera {
     private CallScene.Lens smoothNearbyLens(ClientLevel level, Player subject, CallScene.Lens desired,
                                              float delta, long now) {
         long elapsed = now - nearbyTime;
+        Vec3 body = subject.getPosition(delta);
         if (nearbyLens != null && source == subject && nearbyLevel == level && elapsed < 250_000_000L
-                && nearbyLens.position().distanceToSqr(desired.position()) < 2.25) {
+                && nearbyPose == subject.getPose() && !subject.isFallFlying()
+                && body.distanceToSqr(nearbySubjectPosition) < 9) {
             float alpha = (float) -Math.expm1(-elapsed / 55_000_000.0);
-            Vec3 position = nearbyLens.position().lerp(desired.position(), alpha);
+            Vec3 anchored = nearbyLens.position().add(body.subtract(nearbySubjectPosition));
+            Vec3 position = anchored.distanceToSqr(desired.position()) < 2.25
+                    ? anchored.lerp(desired.position(), alpha) : desired.position();
             if (level.clip(new ClipContext(subject.getEyePosition(delta), position, ClipContext.Block.VISUAL,
                     ClipContext.Fluid.NONE, subject)).getType() == HitResult.Type.MISS) {
                 desired = CallSceneFrame.lens(position, new org.joml.Quaternionf(nearbyLens.orientation())
@@ -224,6 +240,8 @@ final class CallWorldCamera {
             }
         }
         nearbyLevel = level;
+        nearbySubjectPosition = body;
+        nearbyPose = subject.getPose();
         nearbyTime = now;
         return nearbyLens = desired;
     }
@@ -249,14 +267,29 @@ final class CallWorldCamera {
             desired = focus.add(acrossBed.scale(1.7)).add(alongBed.scale(.35)).add(0, 1.1, 0);
             eye = body.add(0, .48, 0);
         } else if (subject.isFallFlying()) {
-            float climb = Math.clamp(subject.getViewXRot(delta), -60, 60);
-            desired = desired.add(0, -.009 * climb, 0);
+            // The gliding model extends well beyond the player's collision box.
+            focus = body.add(0, .45, 0);
+            desired = focus.add(forward.scale(2.85)).add(left.scale(.85)).add(0, 1.15, 0);
+        } else if (subject.getVehicle() instanceof net.minecraft.world.entity.decoration.Cushion) {
+            focus = body.add(0, .70, 0);
+            desired = focus.add(forward.scale(2.05)).add(left.scale(.32)).add(0, .55, 0);
         }
         var hit = level.clip(new ClipContext(eye, desired, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, subject));
         if (hit.getType() != HitResult.Type.MISS) {
+            if (subject.isFallFlying()) {
+                Vec3 otherSide = desired.subtract(left.scale(1.7));
+                var otherHit = level.clip(new ClipContext(eye, otherSide, ClipContext.Block.VISUAL,
+                        ClipContext.Fluid.NONE, subject));
+                if (otherHit.getType() == HitResult.Type.MISS) return lensLookingAt(otherSide, focus);
+                if (otherHit.getLocation().distanceToSqr(eye) > hit.getLocation().distanceToSqr(eye)) hit = otherHit;
+            }
             Vec3 fromEye = hit.getLocation().subtract(eye);
             desired = eye.add(fromEye.normalize().scale(Math.max(.12, fromEye.length() - .14)));
         }
+        return lensLookingAt(desired, focus);
+    }
+
+    private static CallScene.Lens lensLookingAt(Vec3 desired, Vec3 focus) {
         Vec3 direction = focus.subtract(desired).normalize();
         Matrix4f view = new Matrix4f().lookAlong((float) direction.x, (float) direction.y, (float) direction.z, 0, 1, 0);
         return new CallScene.Lens(desired, view, view.getNormalizedRotation(new org.joml.Quaternionf()).conjugate(),
@@ -323,11 +356,14 @@ final class CallWorldCamera {
 
     private static void submitEntity(Minecraft mc, Entity entity, CameraRenderState camera, float delta,
                                      PoseStack pose, SubmitNodeStorage nodes) {
-        submitEntity(mc, entity, camera, delta, pose, nodes, null);
+        submitEntity(mc, entity, camera, delta, pose, nodes, null, 0, 1);
     }
 
     private static void submitEntity(Minecraft mc, Entity entity, CameraRenderState camera, float delta,
-                                     PoseStack pose, SubmitNodeStorage nodes, CallSceneFrame.Figure figure) {
+                                     PoseStack pose, SubmitNodeStorage nodes, CallSceneFrame.Figure figure,
+                                     float actionAge, float swingProgress) {
+        var action = figure == null ? null : figure.visual().action();
+        if (action != null && entity instanceof Player player) action.prepare(player, actionAge);
         var dispatcher = mc.getEntityRenderDispatcher();
         var state = dispatcher.extractEntity(entity, delta);
         state.nameTag = null;
@@ -335,6 +371,8 @@ final class CallWorldCamera {
         if (figure != null) {
             if (figure.light() >= 0) state.lightCoords = figure.light();
             figure.visual().apply(mc, entity, state, camera.orientation);
+            if (action != null && state instanceof net.minecraft.client.renderer.entity.state.AvatarRenderState avatar)
+                action.apply(avatar, actionAge, swingProgress);
         }
         dispatcher.submit(state, camera, state.x - camera.pos.x, state.y - camera.pos.y,
                 state.z - camera.pos.z, pose, nodes);
@@ -360,6 +398,8 @@ final class CallWorldCamera {
         remoteModels.clear();
         earlierFigures.clear();
         remoteMotions.clear();
+        remoteAction = null;
+        remoteSwingStarted = 0;
         nextModelTick = 0;
         lastRemoteAlpha = 0;
     }
@@ -473,7 +513,11 @@ final class CallWorldCamera {
                 }
             }
             if (!figure.emote().isEmpty()) CallSceneFrame.updateEmote(model, modelDelta, tickModels);
-            submitEntity(mc, model, camera, modelDelta, pose, nodes, figure);
+            float actionAge = Math.clamp((now - interpolateFrom) / 50_000_000f, 0, 20);
+            var action = figure.visual().action();
+            float swingProgress = remoteSwingStarted != 0 && action != null && action.swing() != null
+                    ? (now - remoteSwingStarted) / (50_000_000f * action.swing().durationTicks()) : 1;
+            submitEntity(mc, model, camera, modelDelta, pose, nodes, figure, actionAge, swingProgress);
         }
         if(!frame.vapor().isEmpty()){
             var cloud=new net.minecraft.client.renderer.state.level.QuadParticleRenderState();

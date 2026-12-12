@@ -10,6 +10,7 @@
     "HoseVisibilityMixin",
     "HandMixin",
     "CallCameraRenderMixin",
+    "CallSceneItemUseAccessor",
     "CallPhoneScreenMixin",
     "HoseProjectionMixin",
     "PlayerPoseMixin",

@@ -140,7 +140,7 @@ public final class ClientSmoke {
             if(data.has("kind")&&data.get("kind").getAsString().equals("admin_smoke")){AdminSmoke.remote(event,data);return;}
             if(!mc.level.dimension().identifier().toString().equals(data.get("dimension").getAsString()))return;
             UUID uuid=UUID.fromString(data.get("uuid").getAsString());if(uuid.equals(mc.player.getUUID()))return;
-            Player p=mc.level.getPlayerByUUID(uuid);if(p==null||p.distanceToSqr(mc.player)>32*32)return;
+            Player p=mc.level.getPlayerByUUID(uuid);if(p==null||p.distanceToSqr(mc.player)>32*32&&!uuid.equals(VoiceBridgeCalls.videoPeer()))return;
             Catalog.Device named=Catalog.parse(data.get("device").getAsString());if(named==null)return;if(named.model().kind().equals("boombox")){BoomboxCarry.remote(uuid,named,data.get("phase").getAsString(),data);return;}if(!named.model().smokes())return;
             InteractionHand match=null;
             for(var hand:InteractionHand.values()){var actual=ClientMod.device(p.getItemInHand(hand));if(actual!=null&&actual.name().equals(named.name()))match=hand;}

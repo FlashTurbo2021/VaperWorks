@@ -32,7 +32,15 @@ public final class VoiceBridgeCalls {
     public static boolean localCamera() { return phase.equals("active") && localCamera; }
     public static boolean peerCamera() { return phase.equals("active") && peerCamera; }
     public static boolean canToggleCamera() { return phase.equals("active") && independentCamera; }
-    public static boolean supportsSceneDetails() { return independentCamera; }
+    private static int sceneVersion = 4;
+    public static int sceneVersion() { return sceneVersion; }
+
+    private static int sceneVersion(JsonObject payload) {
+        if (!independentCamera) return 4;
+        var advertised = payload.get("sceneVersion");
+        return advertised != null && advertised.isJsonPrimitive()
+                && advertised.getAsJsonPrimitive().isNumber() && advertised.getAsInt() >= 6 ? 6 : 5;
+    }
     public static String sceneCallId() {
         return phase.equals("active") && legacyPeer == null && !numberedCall
                 && (independentCamera || video()) ? id : "";
@@ -118,6 +126,7 @@ public final class VoiceBridgeCalls {
         if(action.equals("invite")||action.equals("accept")){
             p.addProperty("video",localCamera);
             p.addProperty("camera",localCamera);
+            p.addProperty("sceneVersion",6);
         }
         RelayClient.message(peer,PREFIX+p);
     }
@@ -149,12 +158,14 @@ public final class VoiceBridgeCalls {
                 }
                 String secret=p.get("password").getAsString();if(!secret.matches("[a-zA-Z0-9]{20}"))return;
                 independentCamera=!numbered&&p.has("camera");
+                sceneVersion=sceneVersion(p);
                 peerCamera=!numbered&&enabled(p,independentCamera?"camera":"video");
                 numberedCall=numbered;numberedName=value(p,"name");numberedUuid=playerId(value(p,"uuid"));
                 peer=sender;id=incoming;password=secret;caller=false;scope=RelayClient.room;phase="incoming";deadline=System.currentTimeMillis()+30000;publish();
             }else if(sender.equals(peer)&&incoming.equals(id)&&numbered==numberedCall){
                 if(action.equals("accept")&&caller&&phase.equals("outgoing")){
                     independentCamera=!numbered&&p.has("camera");
+                    sceneVersion=sceneVersion(p);
                     peerCamera=!numbered&&enabled(p,independentCamera?"camera":"video");
                     if(!independentCamera) peerCamera=localCamera=localCamera&&peerCamera;
                     phase="connecting";deadline=System.currentTimeMillis()+12000;Adapter.create();publish();
@@ -180,7 +191,7 @@ public final class VoiceBridgeCalls {
         if(audioChanged)try{Adapter.audio(wasMuted,wasDisabled);}catch(LinkageError|RuntimeException ignored){}audioChanged=false;
         if(legacyPeer!=null)try{Adapter.leaveLegacy();}catch(LinkageError|RuntimeException ignored){}
         PhoneClient.callMicrophoneMuted = PhoneClient.callSpeakerMuted = false;
-        legacyPeer=null;legacyGroup=null;legacyName="";localCamera=peerCamera=independentCamera=false;numberedCall=false;numberedName="";numberedUuid=null;phase="idle";peer=id=password="";joined=false;publish();RelayClient.status=status;
+        legacyPeer=null;legacyGroup=null;legacyName="";localCamera=peerCamera=independentCamera=false;sceneVersion=4;numberedCall=false;numberedName="";numberedUuid=null;phase="idle";peer=id=password="";joined=false;publish();RelayClient.status=status;
         cameraRevision=peerCameraRevision=0;
         cameraAnnouncementPending=false;
         if(wasNumbered&&Minecraft.getInstance().gui.screen() instanceof PhoneScreen screen)screen.numberFeedback(status);

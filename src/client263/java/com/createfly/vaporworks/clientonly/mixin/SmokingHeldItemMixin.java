@@ -28,14 +28,16 @@ public abstract class SmokingHeldItemMixin {
         ItemStackRenderState itemState, ItemStack stack, HumanoidArm arm,
         PoseStack pose, SubmitNodeCollector collector, int light, CallbackInfo ci) {
         var level=Minecraft.getInstance().level;
-        if(!(state instanceof AvatarRenderState avatar)||level==null)return;
-        if(!(level.getEntity(avatar.id) instanceof net.minecraft.world.entity.player.Player player))return;
+        if (!(state instanceof AvatarRenderState avatar)) return;
         var device=ClientMod.device(stack);
         if(device==null)return;
         var hand=arm==avatar.mainArm?InteractionHand.MAIN_HAND:InteractionHand.OFF_HAND;
-        if(ClientSmoke.drawing(player.getUUID())&&ClientSmoke.hand(player.getUUID())==hand)
-            vaporworks$adjustSmokingPose(avatar,device,pose,ClientSmoke.ticks(player.getUUID()));
-        if(device.model().kind().equals("hose"))HookahHoses.captureAvatarMouthpiece(player,hand,pose);
+        var draw = (HandsetAvatarState) avatar;
+        if (draw.vaporworks$drawHand() == hand)
+            vaporworks$adjustSmokingPose(avatar, device, pose, draw.vaporworks$drawTicks());
+        if (device.model().kind().equals("hose") && level != null
+                && level.getEntity(avatar.id) instanceof net.minecraft.world.entity.player.Player player)
+            HookahHoses.captureAvatarMouthpiece(player, hand, pose);
     }
 
     @org.spongepowered.asm.mixin.Unique

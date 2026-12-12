@@ -15,6 +15,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.decoration.Cushion;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -31,8 +33,9 @@ import java.util.List;
 import java.util.Map;
 
 record CallSceneFigureVisual(boolean handset, boolean invisible, Direction bed, Flight flight,
-                             Map<Integer, CallSceneItem> equipment, Decoration decoration, Stand stand) {
-    static final CallSceneFigureVisual EMPTY = new CallSceneFigureVisual(false, false, null, null, Map.of(), null, null);
+                             Map<Integer, CallSceneItem> equipment, Decoration decoration, Stand stand,
+                             DyeColor cushion, CallScenePlayerAction action) {
+    static final CallSceneFigureVisual EMPTY = new CallSceneFigureVisual(false, false, null, null, Map.of(), null, null, null, null);
 
     sealed interface Decoration permits Frame, ItemDisplay {}
     record Frame(CallSceneItem item, Direction direction, int rotation) implements Decoration {}
@@ -73,7 +76,9 @@ record CallSceneFigureVisual(boolean handset, boolean invisible, Direction bed, 
         return new CallSceneFigureVisual(entity instanceof Player player && PhoneCallView.holdingHandset(player),
                 entity.isInvisible(), living == null ? null : living.getBedOrientation(),
                 flight,
-                Map.copyOf(equipment), decoration, stand);
+                Map.copyOf(equipment), decoration, stand,
+                entity instanceof Cushion seat ? seat.getColor() : null,
+                entity instanceof Player player ? CallScenePlayerAction.capture(player) : null);
     }
 
     void apply(Minecraft mc, Entity model, EntityRenderState state, org.joml.Quaternionf camera) {
@@ -121,7 +126,7 @@ record CallSceneFigureVisual(boolean handset, boolean invisible, Direction bed, 
         }
     }
 
-    void write(DataOutputStream out) throws IOException {
+    void write(DataOutputStream out, boolean actions) throws IOException {
         out.writeByte((handset ? 1 : 0) | (invisible ? 2 : 0) | (bed != null ? 4 : 0)
                 | (flight != null ? 8 : 0) | (decoration instanceof Frame ? 16 : 0)
                 | (decoration instanceof ItemDisplay ? 32 : 0) | (stand != null ? 64 : 0));
@@ -157,9 +162,14 @@ record CallSceneFigureVisual(boolean handset, boolean invisible, Direction bed, 
                 out.writeFloat(rotation.z());
             }
         }
+        if (actions) {
+            out.writeByte((cushion != null ? 1 : 0) | (action != null ? 2 : 0));
+            if (cushion != null) out.writeByte(cushion.getId());
+            if (action != null) action.write(out);
+        }
     }
 
-    static CallSceneFigureVisual read(DataInputStream in, int slots) throws IOException {
+    static CallSceneFigureVisual read(DataInputStream in, int slots, boolean actions) throws IOException {
         int flags = in.readUnsignedByte();
         var bed = (flags & 4) == 0 ? null : Direction.from3DDataValue(in.readUnsignedByte());
         Flight flight = (flags & 8) == 0 ? null
@@ -195,8 +205,11 @@ record CallSceneFigureVisual(boolean handset, boolean invisible, Direction bed, 
             stand = new Stand((variants & 1) != 0, (variants & 2) != 0, (variants & 4) != 0,
                     (variants & 8) != 0, List.copyOf(pose));
         }
+        int extra = actions ? in.readUnsignedByte() : 0;
+        var cushion = (extra & 1) == 0 ? null : DyeColor.byId(in.readUnsignedByte());
+        var action = (extra & 2) == 0 ? null : CallScenePlayerAction.read(in);
         return new CallSceneFigureVisual((flags & 1) != 0, (flags & 2) != 0, bed, flight,
-                Map.copyOf(equipment), decoration, stand);
+                Map.copyOf(equipment), decoration, stand, cushion, action);
     }
 
     private static float readFloat(DataInputStream in, float bound) throws IOException {

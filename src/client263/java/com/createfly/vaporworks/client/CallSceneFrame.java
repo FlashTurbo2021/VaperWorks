@@ -40,7 +40,8 @@ import java.util.zip.InflaterInputStream;
 record CallSceneFrame(CallScene.Lens lens, Vector4f sky, List<Cell> blocks,
                       List<Figure> figures, WeatherRenderState weather, List<Puff> vapor,
                       long streamId, BlockPos offset, boolean legacyDelta) {
-    private static final int VERSION = 5;
+    private static final int VERSION = 6;
+    private static final int DETAILS_VERSION = 5;
     private static final int PREVIOUS_VERSION = 4;
     private static final EquipmentSlot[] EQUIPMENT = {EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND,
             EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
@@ -236,6 +237,9 @@ record CallSceneFrame(CallScene.Lens lens, Vector4f sky, List<Cell> blocks,
 
     static void equip(Entity entity, Figure figure) {
         entity.setInvisible(figure.visual().invisible());
+        if (entity instanceof net.minecraft.world.entity.decoration.Cushion cushion && figure.visual().cushion() != null) {
+            cushion.setColor(figure.visual().cushion());
+        }
         if (entity instanceof ItemFrame frame && figure.visual().decoration() instanceof CallSceneFigureVisual.Frame visual) {
             frame.setItem(visual.item().stack(), false);
             frame.setRotation(visual.rotation());
@@ -276,10 +280,12 @@ record CallSceneFrame(CallScene.Lens lens, Vector4f sky, List<Cell> blocks,
 
     String encode() { return encode(true); }
 
-    String encode(boolean details) {
+    String encode(boolean details) { return encode(details ? VERSION : PREVIOUS_VERSION); }
+
+    String encode(int version) {
         var buffer = new ByteArrayOutputStream();
         try (var out = new DataOutputStream(new DeflaterOutputStream(buffer))) {
-            out.writeByte(details ? VERSION : PREVIOUS_VERSION);
+            out.writeByte(version);
             out.writeLong(streamId);
             out.writeInt(offset.getX());
             out.writeInt(offset.getY());
@@ -304,7 +310,7 @@ record CallSceneFrame(CallScene.Lens lens, Vector4f sky, List<Cell> blocks,
                 out.writeUTF(f.emote.length()>64?"":f.emote);
                 out.writeByte(f.items.size());
                 for (int item : f.items) out.writeInt(item);
-                if (details) f.visual.write(out);
+                if (version >= DETAILS_VERSION) f.visual.write(out, version >= VERSION);
             }
             out.writeFloat(weather.intensity);
             out.writeByte(weather.radius);
@@ -321,14 +327,14 @@ record CallSceneFrame(CallScene.Lens lens, Vector4f sky, List<Cell> blocks,
         if (encoded.length() <= MAX_ENCODED) return encoded;
         if (figures.size() <= 1) return "";
         return new CallSceneFrame(lens, sky, blocks, figures.subList(0, Math.max(1, figures.size() / 2)),
-                weather, vapor, streamId, offset, legacyDelta).encode(details);
+                weather, vapor, streamId, offset, legacyDelta).encode(version);
     }
 
     static CallSceneFrame decode(String encoded) throws IOException {
         if(encoded.length()>MAX_ENCODED)throw new IOException("Phone scene size");
         try(var in=new DataInputStream(new InflaterInputStream(new ByteArrayInputStream(Base64.getDecoder().decode(encoded))))){
             int version = in.readUnsignedByte();
-            if (version != 3 && version != PREVIOUS_VERSION && version != VERSION) throw new IOException("Phone scene version");
+            if (version < 3 || version > VERSION) throw new IOException("Phone scene version");
             boolean legacy = version == 3;
             long streamId = legacy ? 0 : in.readLong();
             var offset = legacy ? BlockPos.ZERO : new BlockPos(in.readInt(), in.readInt(), in.readInt());
@@ -366,7 +372,7 @@ record CallSceneFrame(CallScene.Lens lens, Vector4f sky, List<Cell> blocks,
                 if (equipmentCount > EQUIPMENT.length) throw new IOException("Phone scene equipment");
                 var items = new ArrayList<Integer>(equipmentCount);
                 for (int j = 0; j < equipmentCount; j++) items.add(in.readInt());
-                var visual = version == VERSION ? CallSceneFigureVisual.read(in, EQUIPMENT.length)
+                var visual = version >= DETAILS_VERSION ? CallSceneFigureVisual.read(in, EQUIPMENT.length, version >= VERSION)
                         : CallSceneFigureVisual.EMPTY;
                 figures.add(new Figure(id, type, pos, yaw, pitch, bodyYaw, pose, light, emote, items, visual));
             }
