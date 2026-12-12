@@ -2,11 +2,9 @@ package com.createfly.vaporworks.client;
 
 import com.createfly.vaporworks.clientonly.ClientMod;
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.textures.FilterMode;
-import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -18,15 +16,13 @@ import java.time.format.DateTimeFormatter;
 import java.util.UUID;
 import java.util.function.Consumer;
 
-/** Copies the viewfinder from the world render before Minecraft draws its HUD. */
+/** Owns a world-only viewfinder and saves the same crop the phone displays. */
 public final class PhoneWorldPhoto {
     private static final DateTimeFormatter FILE_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH.mm.ss");
     private final Minecraft client;
-    private final CameraType previous;
     private final Consumer<String> saved;
-    private TextureTarget target, retired;
-    private final CallWorldCamera selfieCamera = new CallWorldCamera();
-    private long nextFrame;
+    private RenderTarget target;
+    private final CallWorldCamera camera = new CallWorldCamera(2);
     private boolean selfie, portrait, requested, saving, capturedSelfie;
     private String status = "";
     private record Crop(int x, int y, int width, int height) {}
@@ -34,8 +30,6 @@ public final class PhoneWorldPhoto {
     PhoneWorldPhoto(Minecraft client, Consumer<String> saved) {
         this.client = client;
         this.saved = saved;
-        previous = client.options.getCameraType();
-        client.options.setCameraType(CameraType.FIRST_PERSON);
     }
 
     boolean selfie() { return selfie; }
@@ -45,14 +39,12 @@ public final class PhoneWorldPhoto {
     void toggleRatio() {
         if (saving) return;
         portrait = !portrait;
-        nextFrame = 0;
     }
     String status() { return status; }
 
     void flip() {
         if (saving) return;
         selfie = !selfie;
-        nextFrame = 0;
     }
 
     void aim(double dx, double dy) {
@@ -83,43 +75,15 @@ public final class PhoneWorldPhoto {
     }
 
     private void capture() {
-        long now = System.nanoTime();
-        if (!requested && now < nextFrame) return;
-        nextFrame = now + 33_000_000L;
-        RenderTarget source;
-        if (selfie) {
-            if (client.player == null || client.level == null) return;
-            selfieCamera.capture(client, client.player, true);
-            if (!selfieCamera.ready(client.player)) {
-                if (requested) failed(new IllegalStateException("Selfie view unavailable"));
-                return;
-            }
-            source = selfieCamera.renderTarget();
-        } else {
-            source = client.gameRenderer.mainRenderTarget();
+        if (client.player == null || client.level == null) return;
+        camera.captureLocal(client, client.player, !selfie);
+        if (!camera.ready(client.player, !selfie)) {
+            if (requested) failed(new IllegalStateException("Phone view unavailable"));
+            return;
         }
-        if (source.width < ratioWidth() || source.height < ratioHeight()) return;
-        try {
-            if (retired != null) {
-                retired.destroyBuffers();
-                retired = null;
-            }
-            if (target == null || target.width != source.width || target.height != source.height) {
-                var replacement = new TextureTarget("Phone photo viewfinder", source.width, source.height,
-                        source.getColorTexture().getFormat(), null);
-                retired = target;
-                target = replacement;
-            }
-            // Minecraft 26.3's OpenGL copy uses the extents as rectangle endpoints.
-            // Copy at the origin and use the same centered crop for the preview and saved photo.
-            RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(
-                    source.getColorTexture(), target.getColorTexture(), 0, 0, 0, 0, 0, source.width, source.height);
-            capturedSelfie = selfie;
-            if (requested) save();
-        } catch (RuntimeException error) {
-            failed(error);
-            nextFrame = now + 1_000_000_000L;
-        }
+        target = camera.renderTarget();
+        capturedSelfie = selfie;
+        if (requested) save();
     }
 
     void draw(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
@@ -173,10 +137,7 @@ public final class PhoneWorldPhoto {
     }
 
     void close() {
-        client.options.setCameraType(previous);
-        if (target != null) target.destroyBuffers();
-        if (retired != null) retired.destroyBuffers();
-        target = retired = null;
-        selfieCamera.close();
+        target = null;
+        camera.close();
     }
 }

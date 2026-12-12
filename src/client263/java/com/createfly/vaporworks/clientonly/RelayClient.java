@@ -181,10 +181,15 @@ public final class RelayClient {
                 if(gen!=generation)return;
                 history=merged;cursor=result.get("cursor").getAsLong();eventCursor=result.get("eventCursor").getAsLong();view=result;recoverySync=System.nanoTime();recoveryGeneration=gen;status=(reply.backup()?"Резерв · ":"Подключено · ")+scope;
                 mc.execute(()->{if(gen==generation){applyPhoneResult(result);if(data.has("op")&&data.get("op").getAsString().startsWith("contact_")){String notice=data.get("op").getAsString().equals("contact_request")?"Запрос обмена контактами отправлен":data.get("op").getAsString().equals("contact_accept")?"Контакт добавлен":"Запрос отклонён";if(mc.player!=null)mc.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.literal(notice),true);}com.createfly.vaporworks.client.PhoneClient.relayUpdated();com.createfly.vaporworks.client.PhoneClient.received(result.getAsJsonArray("messages"));for(var e:result.getAsJsonArray("events"))ClientSmoke.remote(e.getAsJsonObject());}});
-            }catch(Exception e){if(gen==generation){recoveryGeneration=-1;if(retryable&&attempted!=null&&(attempted.data.has("parts")||(attempted.data.has("body")&&PhotoMessages.isAttachment(attempted.data.get("body").getAsString()))))OUT.offerFirst(attempted);status="Нет связи: "+e.getMessage();phoneOperationFailed(mc,gen,attempted,status);if(attempted!=null&&attempted.data.has("op")&&attempted.data.get("op").getAsString().startsWith("contact_")){String error=e.getMessage();mc.execute(()->{if(gen==generation&&mc.player!=null)mc.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.literal("Контакты: "+error),false);});}nextPoll=System.currentTimeMillis()+4000;}}
+            }catch(Exception e){if(gen==generation){recoveryGeneration=-1;if(retryable&&attempted!=null&&(attempted.data.has("parts")||(attempted.data.has("body")&&retryableMessage(attempted.data.get("body").getAsString()))))OUT.offerFirst(attempted);status="Нет связи: "+e.getMessage();phoneOperationFailed(mc,gen,attempted,status);if(attempted!=null&&attempted.data.has("op")&&attempted.data.get("op").getAsString().startsWith("contact_")){String error=e.getMessage();mc.execute(()->{if(gen==generation&&mc.player!=null)mc.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.literal("Контакты: "+error),false);});}nextPoll=System.currentTimeMillis()+4000;}}
             finally{BUSY.set(false);}
         });
     }
+    private static boolean retryableMessage(String text) {
+        return PhotoMessages.isAttachment(text)
+                || text.startsWith(VoiceBridgeCalls.PREFIX + "{\"action\":\"camera\",");
+    }
+
     public static JsonObject phoneDirectory(){
         var snapshot=view;
         return snapshot.has("phoneDirectory")?snapshot.getAsJsonObject("phoneDirectory"):new JsonObject();
@@ -240,7 +245,14 @@ public final class RelayClient {
         if(OUT.remainingCapacity()<pending.size()){status="Дождись отправки предыдущих сообщений";return false;}
         OUT.addAll(pending);return true;
     }
-    public static void message(String target,String text){JsonObject p=new JsonObject();p.addProperty("op","message");p.addProperty("target",target);p.addProperty("body",text);if(text.startsWith(VoiceBridgeCalls.PREFIX)&&!room.isEmpty()&&!endpoint.isEmpty()){if(!OUT.offerFirst(new Pending(room,p)))status="Очередь заполнена, повтори позже";}else send(p);}
+    public static boolean message(String target,String text){
+        JsonObject p=new JsonObject();p.addProperty("op","message");p.addProperty("target",target);p.addProperty("body",text);
+        if(text.startsWith(VoiceBridgeCalls.PREFIX)&&!room.isEmpty()&&!endpoint.isEmpty()){
+            if(OUT.offerFirst(new Pending(room,p)))return true;
+            status="Очередь заполнена, повтори позже";return false;
+        }
+        return enqueue(p);
+    }
     public static void group(String name,List<String> members){JsonObject p=new JsonObject();p.addProperty("op","group");p.addProperty("name",name);p.add("members",GSON.toJsonTree(members));send(p);}
     public static JsonArray messages(){return history;}
     public static JsonArray list(String name){var v=view;return v.has(name)?v.getAsJsonArray(name):new JsonArray();}

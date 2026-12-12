@@ -10,6 +10,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.util.Mth;
@@ -29,6 +30,7 @@ import java.io.*;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.UUID;
 import java.util.zip.DeflaterOutputStream;
@@ -38,7 +40,8 @@ import java.util.zip.InflaterInputStream;
 record CallSceneFrame(CallScene.Lens lens, Vector4f sky, List<Cell> blocks,
                       List<Figure> figures, WeatherRenderState weather, List<Puff> vapor,
                       long streamId, BlockPos offset, boolean legacyDelta) {
-    private static final int VERSION = 4;
+    private static final int VERSION = 5;
+    private static final int PREVIOUS_VERSION = 4;
     private static final EquipmentSlot[] EQUIPMENT = {EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND,
             EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     private static final int MAX_BLOCKS = 600;
@@ -50,7 +53,12 @@ record CallSceneFrame(CallScene.Lens lens, Vector4f sky, List<Cell> blocks,
     record Cell(BlockPos pos, int model, int light, int[] tints) {}
     record Puff(Vec3 pos, float size, int color, int light) {}
     record Figure(int id, int type, Vec3 pos, float yaw, float pitch, float bodyYaw, Pose pose,
-                  int light, String emote, List<Integer> items) {}
+                  int light, String emote, List<Integer> items, CallSceneFigureVisual visual) {
+        Figure(int id, int type, Vec3 pos, float yaw, float pitch, float bodyYaw, Pose pose,
+               int light, String emote, List<Integer> items) {
+            this(id, type, pos, yaw, pitch, bodyYaw, pose, light, emote, items, CallSceneFigureVisual.EMPTY);
+        }
+    }
 
     static CallSceneFrame collect(Minecraft mc) {
         return collect(mc, mc.player.blockPosition(), 0);
@@ -99,7 +107,7 @@ record CallSceneFrame(CallScene.Lens lens, Vector4f sky, List<Cell> blocks,
         Vec3 centre = player.position().add(0, player.getBbHeight()*.5, 0);
         double reach = CallWorldCamera.RANGE * CallWorldCamera.RANGE;
         var around = new AABB(origin).inflate(CallWorldCamera.RANGE);
-        level.getEntities(player, around, entity -> !(entity instanceof Player) && !entity.isInvisibleTo(player)
+        level.getEntities(player, around, entity -> !(entity instanceof Player) && CallSceneFigureVisual.visible(entity, player)
                     && entity.position().distanceToSqr(centre) <= reach)
                 .stream().sorted(Comparator.comparingDouble(entity->entity.distanceToSqr(actual.position())))
                 .limit(MAX_FIGURES-1).forEach(entity->figures.add(figure(mc,entity,offset)));
@@ -120,16 +128,20 @@ record CallSceneFrame(CallScene.Lens lens, Vector4f sky, List<Cell> blocks,
 
     private static Figure figure(Minecraft mc, Entity entity, Vec3 offset) {
         List<Integer> items = new ArrayList<>(EQUIPMENT.length);
+        var equipment = new HashMap<Integer, CallSceneItem>();
         if (entity instanceof LivingEntity living) {
-            for (var slot : EQUIPMENT) {
-                ItemStack stack = living.getItemBySlot(slot);
-                items.add(stack.isEmpty() ? -1 : BuiltInRegistries.ITEM.getId(stack.getItem()));
+            for (int i = 0; i < EQUIPMENT.length; i++) {
+                var item = CallSceneItem.capture(living.getItemBySlot(EQUIPMENT[i]));
+                items.add(item.id());
+                if (item.hasComponents()) equipment.put(i, item);
             }
         }
         return new Figure(entity.getId(), BuiltInRegistries.ENTITY_TYPE.getId(entity.getType()),
-                entity.position().subtract(offset), Mth.wrapDegrees(entity.getYHeadRot()), Mth.wrapDegrees(entity.getXRot()),
+                entity.position().subtract(offset), Mth.wrapDegrees(entity instanceof LivingEntity ? entity.getYHeadRot() : entity.getYRot()),
+                Mth.wrapDegrees(entity.getXRot()),
                 Mth.wrapDegrees(entity.getVisualRotationYInDegrees()), entity.getPose(),
-                mc.getEntityRenderDispatcher().getPackedLightCoords(entity, 1), currentEmote(entity), items);
+                mc.getEntityRenderDispatcher().getPackedLightCoords(entity, 1), currentEmote(entity), items,
+                CallSceneFigureVisual.capture(entity, equipment));
     }
 
     /** Emote UUID from the optional Emotecraft client API. */
@@ -151,14 +163,14 @@ record CallSceneFrame(CallScene.Lens lens, Vector4f sky, List<Cell> blocks,
         private static final boolean present = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("emotecraft");
     }
 
-    static void advanceEmote(Entity entity) {
+    static void updateEmote(Entity entity, float delta, boolean tick) {
         if (!Emotes.present) return;
         try {
             Class<?> api = Class.forName("com.zigythebird.playeranim.accessors.IAnimatedAvatar");
             if (!api.isInstance(entity)) return;
             Object manager = api.getMethod("playerAnimLib$getAnimManager").invoke(entity);
             manager.getClass().getMethod("handleAnimations", float.class, boolean.class, boolean.class)
-                    .invoke(manager, 0f, true, false);
+                    .invoke(manager, delta, tick, false);
         } catch (ReflectiveOperationException | LinkageError ignored) {}
     }
 
@@ -171,20 +183,45 @@ record CallSceneFrame(CallScene.Lens lens, Vector4f sky, List<Cell> blocks,
         if (caller) {
             var info = mc.getConnection() == null ? null : mc.getConnection().getPlayerInfo(peer);
             return new RemotePlayer(mc.level, info == null
-                    ? new com.mojang.authlib.GameProfile(peer, "Caller") : info.getProfile());
+                    ? new com.mojang.authlib.GameProfile(peer, "Caller") : info.getProfile()) {
+                @Override
+                public boolean isModelPartShown(net.minecraft.world.entity.player.PlayerModelPart part) {
+                    var tracked = level().getPlayerByUUID(peer);
+                    // A scene-only avatar never receives the game's skin-part entity data.
+                    return tracked == null || tracked == this || tracked.isModelPartShown(part);
+                }
+            };
         }
         var type = BuiltInRegistries.ENTITY_TYPE.byId(figure.type());
+        if (type == net.minecraft.world.entity.EntityTypes.ITEM_FRAME
+                && figure.visual().decoration() instanceof CallSceneFigureVisual.Frame frame) {
+            return new ItemFrame(mc.level, BlockPos.containing(figure.pos()), frame.direction());
+        }
+        if (type == net.minecraft.world.entity.EntityTypes.GLOW_ITEM_FRAME
+                && figure.visual().decoration() instanceof CallSceneFigureVisual.Frame frame) {
+            return new ItemFrame(net.minecraft.world.entity.EntityTypes.GLOW_ITEM_FRAME,
+                    mc.level, BlockPos.containing(figure.pos()), frame.direction());
+        }
         return type == null || type == net.minecraft.world.entity.EntityTypes.PLAYER
                 ? null : type.create(mc.level, EntitySpawnReason.LOAD);
     }
 
+    static Figure interpolateFigure(Figure figure, Figure previous, Vec3 shift, float alpha) {
+        if (previous == null || alpha >= 1) return figure;
+        Vec3 start = previous.pos().add(shift);
+        double maxTravel = figure.pose() == Pose.FALL_FLYING ? 34 : 5;
+        if (start.distanceToSqr(figure.pos()) > maxTravel * maxTravel) return figure;
+        return new Figure(figure.id(), figure.type(), start.lerp(figure.pos(), alpha),
+                Mth.rotLerp(alpha, previous.yaw(), figure.yaw()),
+                Mth.rotLerp(alpha, previous.pitch(), figure.pitch()),
+                Mth.rotLerp(alpha, previous.bodyYaw(), figure.bodyYaw()),
+                figure.pose(), figure.light(), figure.emote(), figure.items(), figure.visual());
+    }
+
     static void poseEntity(Entity entity, Figure figure, Figure previous, Vec3 shift, float alpha) {
-        Vec3 start = previous == null ? figure.pos() : previous.pos().add(shift);
-        boolean continuous = previous != null && start.distanceToSqr(figure.pos()) < 16;
-        Vec3 pos = continuous ? start.lerp(figure.pos(), alpha) : figure.pos();
-        float yaw = continuous ? Mth.rotLerp(alpha, previous.yaw(), figure.yaw()) : figure.yaw();
-        float pitch = continuous ? Mth.rotLerp(alpha, previous.pitch(), figure.pitch()) : figure.pitch();
-        float body = continuous ? Mth.rotLerp(alpha, previous.bodyYaw(), figure.bodyYaw()) : figure.bodyYaw();
+        var displayed = interpolateFigure(figure, previous, shift, alpha);
+        Vec3 pos = displayed.pos();
+        float yaw = displayed.yaw(), pitch = displayed.pitch(), body = displayed.bodyYaw();
         entity.snapTo(pos, yaw, pitch);
         entity.setOldPosAndRot();
         entity.setYHeadRot(yaw);
@@ -194,14 +231,22 @@ record CallSceneFrame(CallScene.Lens lens, Vector4f sky, List<Cell> blocks,
             living.yBodyRotO = body;
         }
         entity.setPose(figure.pose());
+
     }
 
     static void equip(Entity entity, Figure figure) {
+        entity.setInvisible(figure.visual().invisible());
+        if (entity instanceof ItemFrame frame && figure.visual().decoration() instanceof CallSceneFigureVisual.Frame visual) {
+            frame.setItem(visual.item().stack(), false);
+            frame.setRotation(visual.rotation());
+        }
         if (!(entity instanceof LivingEntity living)) return;
         for (int i = 0; i < figure.items().size(); i++) {
             int id = figure.items().get(i);
             var item = id < 0 ? null : BuiltInRegistries.ITEM.byId(id);
-            living.setItemSlot(EQUIPMENT[i], item == null ? ItemStack.EMPTY : new ItemStack(item));
+            var appearance = figure.visual().equipment().get(i);
+            living.setItemSlot(EQUIPMENT[i], appearance != null ? appearance.stack()
+                    : item == null ? ItemStack.EMPTY : new ItemStack(item));
         }
     }
 
@@ -229,10 +274,12 @@ record CallSceneFrame(CallScene.Lens lens, Vector4f sky, List<Cell> blocks,
         }
     }
 
-    String encode() {
+    String encode() { return encode(true); }
+
+    String encode(boolean details) {
         var buffer = new ByteArrayOutputStream();
         try (var out = new DataOutputStream(new DeflaterOutputStream(buffer))) {
-            out.writeByte(VERSION);
+            out.writeByte(details ? VERSION : PREVIOUS_VERSION);
             out.writeLong(streamId);
             out.writeInt(offset.getX());
             out.writeInt(offset.getY());
@@ -257,6 +304,7 @@ record CallSceneFrame(CallScene.Lens lens, Vector4f sky, List<Cell> blocks,
                 out.writeUTF(f.emote.length()>64?"":f.emote);
                 out.writeByte(f.items.size());
                 for (int item : f.items) out.writeInt(item);
+                if (details) f.visual.write(out);
             }
             out.writeFloat(weather.intensity);
             out.writeByte(weather.radius);
@@ -270,14 +318,17 @@ record CallSceneFrame(CallScene.Lens lens, Vector4f sky, List<Cell> blocks,
             throw new UncheckedIOException(e);
         }
         String encoded=Base64.getEncoder().encodeToString(buffer.toByteArray());
-        return encoded.length()<=MAX_ENCODED?encoded:"";
+        if (encoded.length() <= MAX_ENCODED) return encoded;
+        if (figures.size() <= 1) return "";
+        return new CallSceneFrame(lens, sky, blocks, figures.subList(0, Math.max(1, figures.size() / 2)),
+                weather, vapor, streamId, offset, legacyDelta).encode(details);
     }
 
     static CallSceneFrame decode(String encoded) throws IOException {
         if(encoded.length()>MAX_ENCODED)throw new IOException("Phone scene size");
         try(var in=new DataInputStream(new InflaterInputStream(new ByteArrayInputStream(Base64.getDecoder().decode(encoded))))){
             int version = in.readUnsignedByte();
-            if (version != 3 && version != VERSION) throw new IOException("Phone scene version");
+            if (version != 3 && version != PREVIOUS_VERSION && version != VERSION) throw new IOException("Phone scene version");
             boolean legacy = version == 3;
             long streamId = legacy ? 0 : in.readLong();
             var offset = legacy ? BlockPos.ZERO : new BlockPos(in.readInt(), in.readInt(), in.readInt());
@@ -315,7 +366,9 @@ record CallSceneFrame(CallScene.Lens lens, Vector4f sky, List<Cell> blocks,
                 if (equipmentCount > EQUIPMENT.length) throw new IOException("Phone scene equipment");
                 var items = new ArrayList<Integer>(equipmentCount);
                 for (int j = 0; j < equipmentCount; j++) items.add(in.readInt());
-                figures.add(new Figure(id, type, pos, yaw, pitch, bodyYaw, pose, light, emote, items));
+                var visual = version == VERSION ? CallSceneFigureVisual.read(in, EQUIPMENT.length)
+                        : CallSceneFigureVisual.EMPTY;
+                figures.add(new Figure(id, type, pos, yaw, pitch, bodyYaw, pose, light, emote, items, visual));
             }
             var weather=new WeatherRenderState();
             weather.intensity=limit(in.readFloat(),1);

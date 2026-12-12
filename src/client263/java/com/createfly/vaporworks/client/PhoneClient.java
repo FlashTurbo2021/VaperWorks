@@ -11,7 +11,7 @@ import java.util.*;
 /** Original phone UI backed by local preferences and the signed external relay. */
 public final class PhoneClient {
     public static long vibrationUntil;
-    public static boolean capture,callMicrophoneMuted;
+    public static boolean capture,callMicrophoneMuted,callSpeakerMuted;
     public static final Comms comms=new Comms();
     public static final class Comms {public PhoneComms.State state=new PhoneComms.State("idle","","",false,false,0,"");}
     private static PhoneDurakGame cards;

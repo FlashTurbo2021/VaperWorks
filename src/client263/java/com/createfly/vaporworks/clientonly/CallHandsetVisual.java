@@ -40,15 +40,7 @@ public final class CallHandsetVisual {
         pose.rotate(Axis.ZP.rotationDegrees(-5));
         pose.scale(.36f, .36f, .36f);
 
-        out.submitCustomGeometry(pose, RenderTypes.entitySolid(SHELL), (p, c) -> {
-            face(c, p, light, 0xff1f242c, 0, 0, -1, RIGHT, BOTTOM, BACK, LEFT, BOTTOM, BACK, LEFT, TOP, BACK, RIGHT, TOP, BACK);
-            face(c, p, light, 0xff303743, -1, 0, 0, LEFT, BOTTOM, BACK, LEFT, BOTTOM, FRONT, LEFT, TOP, FRONT, LEFT, TOP, BACK);
-            face(c, p, light, 0xff303743, 1, 0, 0, RIGHT, BOTTOM, FRONT, RIGHT, BOTTOM, BACK, RIGHT, TOP, BACK, RIGHT, TOP, FRONT);
-            face(c, p, light, 0xff303743, 0, 1, 0, LEFT, TOP, FRONT, RIGHT, TOP, FRONT, RIGHT, TOP, BACK, LEFT, TOP, BACK);
-            face(c, p, light, 0xff303743, 0, -1, 0, LEFT, BOTTOM, BACK, RIGHT, BOTTOM, BACK, RIGHT, BOTTOM, FRONT, LEFT, BOTTOM, FRONT);
-            panel(c, p, light, 0xff101419, LEFT, BOTTOM, RIGHT, TOP, FRONT, 0, 1, 0, 1);
-            panel(c, p, light, 0xff0a0e15, SCREEN_LEFT, SCREEN_BOTTOM, SCREEN_RIGHT, SCREEN_TOP, FRONT + .001f, 0, 1, 0, 1);
-        });
+        shell(pose, out, light);
         if (PhoneCallView.screenReady()) {
             float screenAspect = (SCREEN_RIGHT - SCREEN_LEFT) / (SCREEN_TOP - SCREEN_BOTTOM);
             float sourceAspect = CallScreenTexture.aspect();
@@ -66,10 +58,39 @@ public final class CallHandsetVisual {
         pose.popPose();
     }
 
+    public static void submitInLeftHand(PoseStack pose, SubmitNodeCollector out, int light) {
+        pose.translate(.025f, .52f, -.10f);
+        pose.rotate(Axis.XP.rotationDegrees(66));
+        pose.rotate(Axis.YP.rotationDegrees(12));
+        pose.rotate(Axis.ZP.rotationDegrees(180));
+        pose.scale(.23f, .23f, .23f);
+        pose.translate(0, .52f, 0);
+        shell(pose, out, light);
+    }
+
+    private static void shell(PoseStack pose, SubmitNodeCollector out, int light) {
+        out.submitCustomGeometry(pose, RenderTypes.entitySolid(SHELL), (p, c) -> {
+            face(c, p, light, 0xff1f242c, 0, 0, -1, RIGHT, BOTTOM, BACK, LEFT, BOTTOM, BACK, LEFT, TOP, BACK, RIGHT, TOP, BACK);
+            face(c, p, light, 0xff303743, -1, 0, 0, LEFT, BOTTOM, BACK, LEFT, BOTTOM, FRONT, LEFT, TOP, FRONT, LEFT, TOP, BACK);
+            face(c, p, light, 0xff303743, 1, 0, 0, RIGHT, BOTTOM, FRONT, RIGHT, BOTTOM, BACK, RIGHT, TOP, BACK, RIGHT, TOP, FRONT);
+            face(c, p, light, 0xff303743, 0, 1, 0, LEFT, TOP, FRONT, RIGHT, TOP, FRONT, RIGHT, TOP, BACK, LEFT, TOP, BACK);
+            face(c, p, light, 0xff303743, 0, -1, 0, LEFT, BOTTOM, BACK, RIGHT, BOTTOM, BACK, RIGHT, BOTTOM, FRONT, LEFT, BOTTOM, FRONT);
+            rearCamera(c, p, light, -.36f, .52f, -.10f, .76f, BACK - .012f, 0xff11151b);
+            rearCamera(c, p, light, -.31f, .57f, -.16f, .71f, BACK - .016f, 0xff46576a);
+            panel(c, p, light, 0xff101419, LEFT, BOTTOM, RIGHT, TOP, FRONT, 0, 1, 0, 1);
+            panel(c, p, light, 0xff0a0e15, SCREEN_LEFT, SCREEN_BOTTOM, SCREEN_RIGHT, SCREEN_TOP, FRONT + .001f, 0, 1, 0, 1);
+        });
+    }
+
+    private static void rearCamera(com.mojang.blaze3d.vertex.VertexConsumer c, PoseStack.Pose p, int light,
+                                   float left, float bottom, float right, float top, float z, int color) {
+        face(c, p, light, color, 0, 0, -1, right, bottom, z, left, bottom, z, left, top, z, right, top, z);
+    }
+
     public static void positionLeftArm(PoseStack pose, float horizontalAdjustment) {
         // Put the hand under the handset and let the arm extend back toward the player.
-        pose.translate(HANDSET_X + horizontalAdjustment + .155f, HANDSET_Y - .205f, HANDSET_Z + .045f);
-        pose.rotate(new Quaternionf().rotationTo(0, 1, 0, -.32f, .24f, -.22f));
+        pose.translate(HANDSET_X + horizontalAdjustment + .095f, HANDSET_Y - .205f, HANDSET_Z + .045f);
+        pose.rotate(new Quaternionf().rotationTo(0, 1, 0, .23f, .32f, -.29f));
         pose.scale(.66f, .66f, .66f);
         pose.translate(-6 / 16f, -12 / 16f, 0);
     }
@@ -77,11 +98,12 @@ public final class CallHandsetVisual {
     private static void caption(PoseStack pose, SubmitNodeCollector out, String text, float y, float scale) {
         if (text.isEmpty()) return;
         var font = Minecraft.getInstance().font;
-        String fitted = font.plainSubstrByWidth(text, (int) (.72f / scale));
+        int width = Math.max(1, font.width(text));
+        scale = Math.min(scale, .72f / width);
         pose.pushPose();
         pose.translate(0, y, FRONT + .007f);
         pose.scale(scale, -scale, scale);
-        out.submitText(pose, -font.width(fitted) / 2f, 0, Component.literal(fitted).getVisualOrderText(),
+        out.submitText(pose, -width / 2f, 0, Component.literal(text).getVisualOrderText(),
                 true, Font.DisplayMode.NORMAL, 0xf000f0, 0xffffffff, 0, 0);
         pose.popPose();
     }

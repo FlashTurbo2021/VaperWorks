@@ -15,6 +15,19 @@ public final class LandlineScreen extends LandlineControls {
         super(kind, frame);
     }
 
+    public static Kind kind(ItemStack stack) {
+        var match = LandlineControls.kind(stack);
+        if (match != null || !stack.is(net.minecraft.world.item.Items.IRON_INGOT)) return match;
+        var name = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
+        return name != null && name.getString().strip().equalsIgnoreCase("Phone") ? Kind.KEYPAD : null;
+    }
+
+    public static boolean recognizes(ItemStack stack) { return kind(stack) != null; }
+
+    public static String itemModel(ItemStack stack) {
+        return kind(stack) == Kind.KEYPAD ? "phone" : LandlineControls.itemModel(stack);
+    }
+
     public static Screen forItem(ItemStack stack, ItemFrame frame, boolean sneaking) {
         Kind kind = kind(stack);
         if (kind == Kind.CELLPHONE) return sneaking ? null : new CellphoneScreen(frame);

@@ -16,7 +16,9 @@ public final class VoiceBridgeCalls {
     private static UUID legacyGroup,legacyPeer;
     private static String legacyName="";
     private static final Set<UUID> seenLegacy=new HashSet<>();
-    private static boolean caller,joined,numberedCall,video;
+    private static boolean caller,joined,numberedCall,localCamera,peerCamera,independentCamera;
+    private static int cameraRevision, peerCameraRevision;
+    private static boolean cameraAnnouncementPending;
     private static String numberedName="";
     private static UUID numberedUuid;
     private static boolean wasMuted,wasDisabled,audioChanged;
@@ -26,8 +28,23 @@ public final class VoiceBridgeCalls {
     }
     static void externalEnded(){if(audioChanged)try{Adapter.audio(wasMuted,wasDisabled);}catch(LinkageError|RuntimeException ignored){}audioChanged=false;}
     public static boolean idle(){return phase.equals("idle");}
-    public static boolean video() { return video; }
-    public static String sceneCallId() { return video && phase.equals("active") && !numberedCall ? id : ""; }
+    public static boolean video() { return localCamera || peerCamera; }
+    public static boolean localCamera() { return phase.equals("active") && localCamera; }
+    public static boolean peerCamera() { return phase.equals("active") && peerCamera; }
+    public static boolean canToggleCamera() { return phase.equals("active") && independentCamera; }
+    public static boolean supportsSceneDetails() { return independentCamera; }
+    public static String sceneCallId() {
+        return phase.equals("active") && legacyPeer == null && !numberedCall
+                && (independentCamera || video()) ? id : "";
+    }
+
+    public static void toggleCamera() {
+        if (!canToggleCamera()) return;
+        localCamera = !localCamera;
+        cameraRevision++;
+        cameraAnnouncementPending = !signalCamera(localCamera);
+        publish();
+    }
     public static void call(String target) { call(target,false); }
     public static void call(String target,boolean withVideo){
         String contactAccount=target;
@@ -48,7 +65,7 @@ public final class VoiceBridgeCalls {
         if(target.startsWith("svc:")){Adapter.legacyDial(UUID.fromString(target.substring(4)));return;}
         if(RelayClient.endpoint.isEmpty()||RelayClient.room.isEmpty()){RelayClient.status="Подключи сервис MAX в настройках телефона";return;}
         if(VoiceBridge.api.getGroup()!=null){RelayClient.status="Сначала выйди из текущей голосовой группы";return;}
-        video=withVideo;peer=target;id=UUID.randomUUID().toString();password=UUID.randomUUID().toString().replace("-","").substring(0,20);caller=true;scope=RelayClient.room;
+        localCamera=withVideo;peer=target;id=UUID.randomUUID().toString();password=UUID.randomUUID().toString().replace("-","").substring(0,20);caller=true;scope=RelayClient.room;
         phase="outgoing";deadline=System.currentTimeMillis()+30000;signal("invite");publish();
     }
     public static boolean numberReady(){
@@ -98,8 +115,19 @@ public final class VoiceBridgeCalls {
         if(numberedCall){numberSignal(id,action);return;}
         JsonObject p=new JsonObject();p.addProperty("action",action);p.addProperty("id",id);
         if(action.equals("invite"))p.addProperty("password",password);
-        if(action.equals("invite")||action.equals("accept"))p.addProperty("video",video);
+        if(action.equals("invite")||action.equals("accept")){
+            p.addProperty("video",localCamera);
+            p.addProperty("camera",localCamera);
+        }
         RelayClient.message(peer,PREFIX+p);
+    }
+    private static boolean signalCamera(boolean enabled) {
+        var payload = new JsonObject();
+        payload.addProperty("action", "camera");
+        payload.addProperty("id", id);
+        payload.addProperty("camera", enabled);
+        payload.addProperty("revision", cameraRevision);
+        return RelayClient.message(peer, PREFIX + payload);
     }
     private static void numberSignal(String callId,String action){
         var request=new JsonObject();
@@ -120,24 +148,41 @@ public final class VoiceBridgeCalls {
                     return;
                 }
                 String secret=p.get("password").getAsString();if(!secret.matches("[a-zA-Z0-9]{20}"))return;
-                video=!numbered&&p.has("video")&&p.get("video").getAsBoolean();
+                independentCamera=!numbered&&p.has("camera");
+                peerCamera=!numbered&&enabled(p,independentCamera?"camera":"video");
                 numberedCall=numbered;numberedName=value(p,"name");numberedUuid=playerId(value(p,"uuid"));
                 peer=sender;id=incoming;password=secret;caller=false;scope=RelayClient.room;phase="incoming";deadline=System.currentTimeMillis()+30000;publish();
             }else if(sender.equals(peer)&&incoming.equals(id)&&numbered==numberedCall){
-                if(action.equals("accept")&&caller&&phase.equals("outgoing")){video=video&&p.has("video")&&p.get("video").getAsBoolean();phase="connecting";deadline=System.currentTimeMillis()+12000;Adapter.create();publish();}
+                if(action.equals("accept")&&caller&&phase.equals("outgoing")){
+                    independentCamera=!numbered&&p.has("camera");
+                    peerCamera=!numbered&&enabled(p,independentCamera?"camera":"video");
+                    if(!independentCamera) peerCamera=localCamera=localCamera&&peerCamera;
+                    phase="connecting";deadline=System.currentTimeMillis()+12000;Adapter.create();publish();
+                }else if(action.equals("camera")&&independentCamera&&(phase.equals("active")||phase.equals("connecting"))){
+                    int revision = p.get("revision").getAsInt();
+                    if (revision > peerCameraRevision) {
+                        peerCameraRevision = revision;
+                        peerCamera=enabled(p,"camera");
+                        publish();
+                    }
+                }
                 else if(action.equals("end"))reset("Вызов завершён");
             }
         }catch(RuntimeException|LinkageError e){ClientMod.LOG.debug("Ignored unavailable call signal",e);}
     }
+    private static boolean enabled(JsonObject payload,String key){return payload.has(key)&&payload.get(key).getAsBoolean();}
     public static void accept(){accept(false);}
-    public static void accept(boolean withVideo){if(phase.equals("idle")&&CallCompatibility.external()){CallCompatibility.accept();return;}if(!phase.equals("incoming")||!ready())return;if(legacyPeer!=null){phase="connecting";deadline=System.currentTimeMillis()+12000;Adapter.acceptLegacy();publish();return;}video=video&&withVideo;signal("accept");phase="connecting";deadline=System.currentTimeMillis()+12000;nextJoin=0;publish();}
+    public static void accept(boolean withVideo){if(phase.equals("idle")&&CallCompatibility.external()){CallCompatibility.accept();return;}if(!phase.equals("incoming")||!ready())return;if(legacyPeer!=null){phase="connecting";deadline=System.currentTimeMillis()+12000;Adapter.acceptLegacy();publish();return;}localCamera=!numberedCall&&withVideo&&(independentCamera||peerCamera);if(!independentCamera)peerCamera=localCamera;signal("accept");phase="connecting";deadline=System.currentTimeMillis()+12000;nextJoin=0;publish();}
     public static void hangup(){if(phase.equals("idle")&&CallCompatibility.external()){CallCompatibility.hangup();return;}if(phase.equals("idle"))return;UUID decline=legacyPeer!=null&&phase.equals("incoming")?legacyPeer:null;signal("end");reset("Вызов завершён");if(decline!=null){Adapter.declineLegacy(decline);}}
     private static void reset(String status){
         boolean wasNumbered=numberedCall;
         if(joined||phase.equals("connecting")&&caller)try{Adapter.leave();}catch(LinkageError|RuntimeException ignored){}
         if(audioChanged)try{Adapter.audio(wasMuted,wasDisabled);}catch(LinkageError|RuntimeException ignored){}audioChanged=false;
         if(legacyPeer!=null)try{Adapter.leaveLegacy();}catch(LinkageError|RuntimeException ignored){}
-        legacyPeer=null;legacyGroup=null;legacyName="";video=false;numberedCall=false;numberedName="";numberedUuid=null;phase="idle";peer=id=password="";joined=false;publish();RelayClient.status=status;
+        PhoneClient.callMicrophoneMuted = PhoneClient.callSpeakerMuted = false;
+        legacyPeer=null;legacyGroup=null;legacyName="";localCamera=peerCamera=independentCamera=false;numberedCall=false;numberedName="";numberedUuid=null;phase="idle";peer=id=password="";joined=false;publish();RelayClient.status=status;
+        cameraRevision=peerCameraRevision=0;
+        cameraAnnouncementPending=false;
         if(wasNumbered&&Minecraft.getInstance().gui.screen() instanceof PhoneScreen screen)screen.numberFeedback(status);
     }
     public static boolean incoming(){return phase.equals("incoming")||phase.equals("idle")&&PhoneClient.comms.state.phase().equals("incoming");}
@@ -148,7 +193,10 @@ public final class VoiceBridgeCalls {
         if(mc.player==null||!scope.equals(RelayClient.room)){reset("Соединение закрыто");return;}
         if(System.currentTimeMillis()>deadline&&!phase.equals("active")){hangup();RelayClient.status="Абонент не ответил или голосовая группа недоступна";return;}
         if(phase.equals("connecting")&&System.currentTimeMillis()>=nextJoin){nextJoin=System.currentTimeMillis()+700;try{if(Adapter.connected()){joined=true;phase="active";publish();}else if(!caller&&legacyPeer==null)Adapter.join();}catch(LinkageError|RuntimeException e){hangup();}}
-        if(phase.equals("active")){if(!ready()||!Adapter.connected())hangup();}
+        if(phase.equals("active")){
+            if(!ready()||!Adapter.connected())hangup();
+            else if(cameraAnnouncementPending)cameraAnnouncementPending=!signalCamera(localCamera);
+        }
         if(!phase.equals("idle")&&!peerPresent(mc))hangup();
     }
     /** Resolves the other participant without sending a position or requesting chunks. */

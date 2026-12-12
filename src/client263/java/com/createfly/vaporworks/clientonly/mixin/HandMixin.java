@@ -79,11 +79,17 @@ public abstract class HandMixin {
         var mc = Minecraft.getInstance();
         int light = mc.getEntityRenderDispatcher().getPackedLightCoords(mc.player, delta);
         pose.pushPose();
+        float stride = player.avatarRenderState.walkAnimationPos * .6662f;
+        float pace = Math.min(1, player.avatarRenderState.walkAnimationSpeed);
+        pose.translate(Math.sin(stride) * .014 * pace, -Math.cos(stride * 2) * .012 * pace, 0);
+        pose.rotate(Axis.ZP.rotationDegrees((float) Math.sin(stride) * 2 * pace));
         float shift = CallHandsetVisual.horizontalAdjustment();
+        pose.pushPose();
         CallHandsetVisual.positionLeftArm(pose, shift);
         renderPlayerHand(pose, collector, light, HumanoidArm.LEFT, player);
         pose.popPose();
         CallHandsetVisual.submit(pose, collector, light, shift);
+        pose.popPose();
     }
 
     @Inject(method = "submitArmWithItem", at = @At("RETURN"))

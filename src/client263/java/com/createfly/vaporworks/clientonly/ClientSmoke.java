@@ -48,14 +48,16 @@ public final class ClientSmoke {
             if(profile==null)return false;
             var screen=new com.createfly.vaporworks.client.PhoneScreen(com.createfly.vaporworks.client.PhoneClient.snapshot(),profile);screen.attachLaptopFrame(frame.getUUID());mc.gui.setScreen(screen);return true;}
         for(InteractionHand hand:InteractionHand.values()){
+            var landline=LandlineScreen.forItem(mc.player.getItemInHand(hand),null,mc.player.isShiftKeyDown());
+            if(landline!=null){
+                mc.gui.setScreen(landline);
+                return true;
+            }
+        }
+        for(InteractionHand hand:InteractionHand.values()){
             var heldStack=mc.player.getItemInHand(hand);
             if(com.createfly.vaporworks.client.PhoneClient.isPhone(heldStack)&&!LaptopDevices.isLaptop(heldStack)){
                 com.createfly.vaporworks.client.PhoneClient.openPreferred();
-                return true;
-            }
-            var landline=LandlineScreen.forItem(heldStack,null,mc.player.isShiftKeyDown());
-            if(landline!=null){
-                mc.gui.setScreen(landline);
                 return true;
             }
             if(LaptopDevices.isLaptop(heldStack)){com.createfly.vaporworks.client.PhoneClient.openComputer(heldStack);return true;}

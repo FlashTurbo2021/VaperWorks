@@ -21,6 +21,7 @@ public final class PhoneCallView {
     private static long started;
     private static String sceneCall = "", receivedPayload = "", sentPayload = "";
     private static CallSceneFrame remoteFrame;
+    private static java.util.UUID cameraPeer;
     private static BlockPos streamOrigin;
     private static Object streamLevel;
     private static long streamId, nextScene;
@@ -34,6 +35,15 @@ public final class PhoneCallView {
     private static boolean inCall(Minecraft mc) {
         return mc.player != null && !mc.player.isSpectator() && mc.player.isAlive()
                 && !PhoneClient.comms.state.phase().equals("idle");
+    }
+
+    public static boolean holdingHandset(Player player) {
+        Minecraft mc = Minecraft.getInstance();
+        if (player == mc.player) {
+            return player != null && !player.isSpectator() && player.isAlive()
+                    && (inCall(mc) || PhoneWorldPhoto.active());
+        }
+        return player != null && inCall(mc) && player.getUUID().equals(VoiceBridgeCalls.videoPeer());
     }
 
     public static boolean inHand() {
@@ -51,9 +61,16 @@ public final class PhoneCallView {
     public static void tick(Minecraft mc) {
         if (!inCall(mc)) {
             started = 0;
+            cameraPeer = null;
             CAMERA.close();
             resetScene("");
         } else {
+            if (!VoiceBridgeCalls.peerCamera() && (cameraPeer != null || remoteFrame != null)) {
+                cameraPeer = null;
+                remoteFrame = null;
+                receivedPayload = "";
+                CAMERA.close();
+            }
             if (PhoneClient.comms.state.phase().equals("active")) {
                 if (started == 0) started = System.nanoTime();
             } else {
@@ -70,6 +87,13 @@ public final class PhoneCallView {
         return openCall != null && openCall.matches(event);
     }
 
+    static void minimize() {
+        while (openCall.consumeClick()) {
+            // Closing the GUI can expose a queued press from the same key.
+        }
+        Minecraft.getInstance().gui.setScreen(null);
+    }
+
     public static boolean phoneGui() {
         var mc = Minecraft.getInstance();
         return inCall(mc) && mc.gui.screen() instanceof PhoneScreen;
@@ -79,7 +103,7 @@ public final class PhoneCallView {
         return inHand() && (arm == HumanoidArm.LEFT || isPhoneItem(stack));
     }
 
-    static boolean isPhoneItem(ItemStack stack) {
+    public static boolean isPhoneItem(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return false;
         var device = ClientMod.device(stack);
         return (device != null && device.model().kind().equals("phone"))
@@ -94,13 +118,18 @@ public final class PhoneCallView {
 
     public static void captureCamera() {
         Minecraft mc = Minecraft.getInstance();
-        if (PhoneWorldPhoto.active() || !(inHand() || phoneGui()) || !VoiceBridgeCalls.video()) return;
+        if (PhoneWorldPhoto.active() || !(inHand() || phoneGui()) || !VoiceBridgeCalls.peerCamera()) return;
+        var peer = VoiceBridgeCalls.videoPeer();
+        if (!java.util.Objects.equals(cameraPeer, peer)) {
+            CAMERA.close();
+            cameraPeer = peer;
+        }
         Player subject = visibleSubject(mc);
         if (subject != null) {
             CAMERA.capture(mc, subject);
-        } else if (remoteFrame != null && mc.level != null) {
-            var peer = VoiceBridgeCalls.videoPeer();
-            if (peer != null) CAMERA.capture(mc, remoteFrame, peer);
+        } else if (peer != null && remoteFrame != null && mc.level != null
+                && sceneCall.equals(VoiceBridgeCalls.sceneCallId())) {
+            CAMERA.capture(mc, remoteFrame, peer);
         }
     }
 
@@ -122,7 +151,7 @@ public final class PhoneCallView {
         if (!peer.matches("[0-9a-f]{64}")) return null;
 
         var mc = Minecraft.getInstance();
-        boolean want = visibleSubject(mc) == null && (inHand() || phoneGui());
+        boolean want = VoiceBridgeCalls.peerCamera() && visibleSubject(mc) == null && (inHand() || phoneGui());
         var request = new com.google.gson.JsonObject();
         request.addProperty("id", call);
         request.addProperty("peer", peer);
@@ -131,7 +160,7 @@ public final class PhoneCallView {
         var reply = lastReply.getAsJsonObject("callScene");
         if (!reply.has("id") || !call.equals(reply.get("id").getAsString())) return request;
 
-        if (reply.has("wanted") && reply.get("wanted").getAsBoolean()
+        if (VoiceBridgeCalls.localCamera() && reply.has("wanted") && reply.get("wanted").getAsBoolean()
                 && mc.player != null && mc.level != null && mc.player.isAlive() && !mc.player.isSpectator()) {
             long now = System.nanoTime();
             if (streamLevel != mc.level) {
@@ -142,7 +171,7 @@ public final class PhoneCallView {
             }
             if (now >= nextScene) {
                 nextScene = now + SCENE_INTERVAL;
-                String frame = CallSceneFrame.collect(mc, streamOrigin, streamId).encode();
+                String frame = CallSceneFrame.collect(mc, streamOrigin, streamId).encode(VoiceBridgeCalls.supportsSceneDetails());
                 if (!frame.isEmpty()) sentPayload = frame;
             }
             // The relay keeps only the last envelope, including polls between samples.
@@ -170,19 +199,28 @@ public final class PhoneCallView {
     /** True when the current handset has a frame to show. */
     public static boolean screenReady() {
         if (PhoneWorldPhoto.active()) return PhoneWorldPhoto.handsetFrame() != null;
-        if (!VoiceBridgeCalls.video()) return false;
-        Player subject = visibleSubject(Minecraft.getInstance());
-        return subject != null ? CAMERA.ready(subject) : CAMERA.ready(remoteFrame);
+        if (!VoiceBridgeCalls.peerCamera()) return false;
+        return CAMERA.hasPicture();
     }
 
     private static Player visibleSubject(Minecraft mc) {
-        if (!VoiceBridgeCalls.video() || mc.level == null || mc.player == null
+        if (!VoiceBridgeCalls.peerCamera() || mc.level == null || mc.player == null
                 || !PhoneClient.comms.state.phase().equals("active")) return null;
         var id = VoiceBridgeCalls.videoPeer();
         Player remote = id == null ? null : mc.level.getPlayerByUUID(id);
         if (remote != null && !remote.isInvisibleTo(mc.player)
-                && mc.level.getChunkSource().hasChunk(remote.getBlockX() >> 4, remote.getBlockZ() >> 4)) return remote;
+                && loadedAround(mc, remote)) return remote;
         return null;
+    }
+
+    private static boolean loadedAround(Minecraft mc, Player remote) {
+        int x = remote.getBlockX(), z = remote.getBlockZ(), radius = CallWorldCamera.RANGE;
+        for (int cx = (x - radius) >> 4; cx <= (x + radius) >> 4; cx++) {
+            for (int cz = (z - radius) >> 4; cz <= (z + radius) >> 4; cz++) {
+                if (!mc.level.getChunkSource().hasChunk(cx, cz)) return false;
+            }
+        }
+        return true;
     }
 
     static void drawCall(GuiGraphicsExtractor g, int x, int y, int w, int h) {
@@ -193,8 +231,7 @@ public final class PhoneCallView {
     private static void drawVideo(GuiGraphicsExtractor g, int x, int y, int w, int h) {
         Minecraft mc = Minecraft.getInstance();
         g.fill(x, y, x + w, y + h, 0xff19232d);
-        Player subject = visibleSubject(mc);
-        if (subject == null ? !CAMERA.ready(remoteFrame) : !CAMERA.ready(subject)) {
+        if (!VoiceBridgeCalls.peerCamera() || !CAMERA.hasPicture()) {
             String first = "Ожидание";
             String second = "кадра";
             if (!VoiceBridgeCalls.video()) {
@@ -203,7 +240,7 @@ public final class PhoneCallView {
             } else if (CAMERA.failed()) {
                 first = "Камера";
                 second = "недоступна";
-            } else if (subject == null && PhoneClient.comms.state.phase().equals("active")) {
+            } else if (PhoneClient.comms.state.phase().equals("active") && visibleSubject(mc) == null) {
                 // Never swap a working picture for a "no camera" label: the peer is simply out of
                 // our render distance, so keep saying that we are waiting for their frame.
                 first = sceneCall.isEmpty() ? "Вне зоны" : "Ждём";
@@ -245,12 +282,11 @@ public final class PhoneCallView {
         var mc = Minecraft.getInstance();
         var nick = peerName();
         if (width < 18) return;
-        String text = mc.font.plainSubstrByWidth(nick, width - 12);
-        if (text.isEmpty()) return;
+        if (nick.isEmpty()) return;
         int middle = x + width / 2;
-        int half = (mc.font.width(text) + 10) / 2;
+        int half = Math.min(width - 2, mc.font.width(nick) + 10) / 2;
         PhoneButton.rounded(g, middle - half, y - 2, half * 2, 13, 4, 0xa610151e);
-        centered(g, text, middle, y, 0xfff4f6fb);
+        PhoneTypography.centered(g, mc.font, nick, middle, y, 9, width - 10, 0xfff4f6fb);
     }
 
     static String phase() {
