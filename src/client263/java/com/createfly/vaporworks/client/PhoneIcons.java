@@ -8,6 +8,10 @@ import net.minecraft.resources.Identifier;
 final class PhoneIcons {
     private static final java.util.Map<String,Identifier> GLYPHS=new java.util.HashMap<>();
     private static Identifier texture(String icon){
+        if (switch (icon) {
+            case "call", "hangup", "mic", "mic_off", "speaker", "speaker_off" -> true;
+            default -> false;
+        }) return Identifier.fromNamespaceAndPath("vaporworks", "textures/gui/phone/" + icon + ".png");
         return GLYPHS.computeIfAbsent(icon,key->{
             var source=Identifier.fromNamespaceAndPath("vaporworks","textures/gui/phone/"+key+".png");
             var client=net.minecraft.client.Minecraft.getInstance();
