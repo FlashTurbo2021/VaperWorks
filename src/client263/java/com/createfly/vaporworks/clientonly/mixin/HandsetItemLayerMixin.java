@@ -30,11 +30,12 @@ abstract class HandsetItemLayerMixin extends ItemInHandLayer<AvatarRenderState, 
             + "Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V", at = @At("HEAD"), cancellable = true)
     private void vaporworks$holdPhone(AvatarRenderState state, ItemStackRenderState itemState, ItemStack stack,
             HumanoidArm arm, PoseStack pose, SubmitNodeCollector collector, int light, CallbackInfo ci) {
-        if (!((HandsetAvatarState) state).vaporworks$hasHandset()) return;
+        var handset = (HandsetAvatarState) state;
+        if (!handset.vaporworks$hasHandset()) return;
         if (arm == HumanoidArm.LEFT && HandsetAvatarState.holdsPhone(state)) {
             pose.pushPose();
             getParentModel().translateToHand(state, arm, pose);
-            CallHandsetVisual.submitInLeftHand(pose, collector, light);
+            CallHandsetVisual.submitInLeftHand(pose, collector, light, handset.vaporworks$handsetModel(), handset.vaporworks$popUp());
             pose.popPose();
             ci.cancel();
         } else if (PhoneCallView.isPhoneItem(stack)) {

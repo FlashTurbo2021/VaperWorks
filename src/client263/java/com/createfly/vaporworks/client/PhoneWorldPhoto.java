@@ -64,6 +64,11 @@ public final class PhoneWorldPhoto {
 
     public static boolean active() { return current() != null; }
 
+    public static boolean selfieActive() {
+        var photo = current();
+        return photo != null && photo.selfie;
+    }
+
     static RenderTarget handsetFrame() {
         var photo = current();
         return photo == null || photo.capturedSelfie != photo.selfie ? null : photo.target;

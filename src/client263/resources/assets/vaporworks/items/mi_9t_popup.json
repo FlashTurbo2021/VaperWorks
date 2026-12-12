@@ -1,0 +1,42 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "vaporworks:item/mi_9t_popup",
+    "tints": [
+      {
+        "type": "minecraft:custom_model_data",
+        "index": 0,
+        "default": 3421755
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 1513758
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 725272
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 3290430
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 1845827
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 12463169
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 13745043
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 8559299
+      }
+    ]
+  },
+  "hand_animation_on_swap": false
+}

@@ -83,7 +83,13 @@ record CallSceneFigureVisual(boolean handset, boolean invisible, Direction bed, 
 
     void apply(Minecraft mc, Entity model, EntityRenderState state, org.joml.Quaternionf camera) {
         if (state instanceof AvatarRenderState avatar) {
-            if (handset) ((HandsetAvatarState) avatar).vaporworks$setHandset(true);
+            if (handset && model instanceof Player player) {
+                var phone = (HandsetAvatarState) avatar;
+                phone.vaporworks$setHandset(true);
+                phone.vaporworks$setHandsetModel(PhoneCallView.handset(player),
+                        player.getUUID().equals(com.createfly.vaporworks.clientonly.VoiceBridgeCalls.videoPeer())
+                                ? com.createfly.vaporworks.clientonly.CallHandsetVisual.extension(false) : 0);
+            }
             if (flight != null) {
                 avatar.isFallFlying = true;
                 avatar.fallFlyingTimeInTicks = flight.ticks;

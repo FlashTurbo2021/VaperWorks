@@ -3,12 +3,16 @@ package com.createfly.vaporworks.clientonly;
 import com.createfly.vaporworks.client.CallScreenTexture;
 import com.createfly.vaporworks.client.PhoneCallView;
 import com.createfly.vaporworks.client.PhoneHandMode;
+import com.createfly.vaporworks.client.PhoneHandset;
+import com.createfly.vaporworks.client.PhoneWorldPhoto;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
@@ -18,8 +22,57 @@ import org.joml.Quaternionf;
 public final class CallHandsetVisual {
     private static final Identifier SHELL =
             Identifier.fromNamespaceAndPath("vaporworks", "textures/misc/boombox_white.png");
-    private static final float LEFT = -.46f, RIGHT = .46f, BOTTOM = -.81f, TOP = .84f;
-    private static final float BACK = -.07f, FRONT = .07f;
+    private static final float FRONT = .07f;
+    private static final float MODEL_SCALE = 1.55f;
+    private static final Popup LOCAL_POPUP = new Popup();
+    private static final Popup PEER_POPUP = new Popup();
+
+    private record Screen(float left, float bottom, float right, float top, float depth) {
+        float aspect() { return (right - left) / (top - bottom); }
+
+        void position(PoseStack pose) {
+            float xScale = (right - left) * MODEL_SCALE / (16 * (SCREEN_RIGHT - SCREEN_LEFT));
+            float yScale = (top - bottom) * MODEL_SCALE / (16 * (SCREEN_TOP - SCREEN_BOTTOM));
+            float x = (8 - (left + right) / 2) * MODEL_SCALE / 16;
+            float y = ((bottom + top) / 2 - 8) * MODEL_SCALE / 16;
+            pose.translate(x, y - (SCREEN_BOTTOM + SCREEN_TOP) * yScale / 2,
+                    (8 - depth) * MODEL_SCALE / 16 - FRONT + .001f);
+            pose.scale(xScale, yScale, 1);
+        }
+    }
+
+    private static Screen screen(String model) {
+        return switch (model) {
+            case "handset_008" -> new Screen(3.08f, 1.76f, 12.92f, 14.24f, 6.58f);
+            case "handset_009" -> new Screen(4.27f, 5.76f, 11.73f, 11.63f, 6.09f);
+            case PhoneHandset.MI_9T -> new Screen(4.57f, .44f, 11.43f, 15.70f, 7.51f);
+            default -> new Screen(3.72f, .20f, 12.28f, 15.80f, 6.58f);
+        };
+    }
+
+    private static final class Popup {
+        private boolean open;
+        private float start;
+        private long changed;
+
+        float value(boolean enabled) {
+            long now = System.nanoTime();
+            float t = Math.clamp((now - changed) / 220_000_000f, 0, 1);
+            float progress = net.minecraft.util.Mth.lerp(t * t * (3 - 2 * t), start, open ? 1f : 0f);
+            if (enabled != open) {
+                open = enabled;
+                start = progress;
+                changed = now;
+            }
+            return progress;
+        }
+    }
+
+    public static float extension(boolean local) {
+        if (local) return LOCAL_POPUP.value(PhoneWorldPhoto.active()
+                ? PhoneWorldPhoto.selfieActive() : VoiceBridgeCalls.localCamera());
+        return PEER_POPUP.value(VoiceBridgeCalls.peerCamera());
+    }
     private static final float SCREEN_LEFT = -.415f, SCREEN_RIGHT = .415f;
     private static final float SCREEN_BOTTOM = -.754f, SCREEN_TOP = .787f;
     private static final float HANDSET_X = -.405f, HANDSET_Y = -.065f, HANDSET_Z = -.64f;
@@ -39,11 +92,17 @@ public final class CallHandsetVisual {
         pose.rotate(Axis.YP.rotationDegrees(13));
         pose.rotate(Axis.XP.rotationDegrees(-8));
         pose.rotate(Axis.ZP.rotationDegrees(-5));
-        pose.scale(.36f, .36f, .36f);
+        pose.scale(.34f, .34f, .34f);
 
-        shell(pose, out, light);
+        var handset = PhoneCallView.handset(Minecraft.getInstance().player);
+        shell(pose, out, light, handset, extension(true));
+        Screen screen = screen(handset.model());
+        screen.position(pose);
+        out.submitCustomGeometry(pose, RenderTypes.entitySolid(SHELL), (p, c) ->
+                panel(c, p, light, 0xff0a0e15, SCREEN_LEFT, SCREEN_BOTTOM, SCREEN_RIGHT, SCREEN_TOP,
+                        FRONT, 0, 1, 0, 1));
         if (PhoneCallView.screenReady()) {
-            float screenAspect = (SCREEN_RIGHT - SCREEN_LEFT) / (SCREEN_TOP - SCREEN_BOTTOM);
+            float screenAspect = screen.aspect();
             float sourceAspect = CallScreenTexture.aspect();
             float u = Math.max(0, (1 - screenAspect / sourceAspect) * .5f);
             float v = Math.max(0, (1 - sourceAspect / screenAspect) * .5f);
@@ -79,33 +138,35 @@ public final class CallHandsetVisual {
         }
     }
 
-    public static void submitInLeftHand(PoseStack pose, SubmitNodeCollector out, int light) {
+    public static void submitInLeftHand(PoseStack pose, SubmitNodeCollector out, int light,
+                                        PhoneHandset handset, float extension) {
         pose.translate(.025f, .52f, -.10f);
         pose.rotate(Axis.XP.rotationDegrees(66));
         pose.rotate(Axis.YP.rotationDegrees(12));
         pose.rotate(Axis.ZP.rotationDegrees(180));
         pose.scale(.23f, .23f, .23f);
         pose.translate(0, .52f, 0);
-        shell(pose, out, light);
+        shell(pose, out, light, handset == null ? PhoneHandset.DEFAULT : handset, extension);
     }
 
-    private static void shell(PoseStack pose, SubmitNodeCollector out, int light) {
-        out.submitCustomGeometry(pose, RenderTypes.entitySolid(SHELL), (p, c) -> {
-            face(c, p, light, 0xff1f242c, 0, 0, -1, RIGHT, BOTTOM, BACK, LEFT, BOTTOM, BACK, LEFT, TOP, BACK, RIGHT, TOP, BACK);
-            face(c, p, light, 0xff303743, -1, 0, 0, LEFT, BOTTOM, BACK, LEFT, BOTTOM, FRONT, LEFT, TOP, FRONT, LEFT, TOP, BACK);
-            face(c, p, light, 0xff303743, 1, 0, 0, RIGHT, BOTTOM, FRONT, RIGHT, BOTTOM, BACK, RIGHT, TOP, BACK, RIGHT, TOP, FRONT);
-            face(c, p, light, 0xff303743, 0, 1, 0, LEFT, TOP, FRONT, RIGHT, TOP, FRONT, RIGHT, TOP, BACK, LEFT, TOP, BACK);
-            face(c, p, light, 0xff303743, 0, -1, 0, LEFT, BOTTOM, BACK, RIGHT, BOTTOM, BACK, RIGHT, BOTTOM, FRONT, LEFT, BOTTOM, FRONT);
-            rearCamera(c, p, light, -.36f, .52f, -.10f, .76f, BACK - .012f, 0xff11151b);
-            rearCamera(c, p, light, -.31f, .57f, -.16f, .71f, BACK - .016f, 0xff46576a);
-            panel(c, p, light, 0xff101419, LEFT, BOTTOM, RIGHT, TOP, FRONT, 0, 1, 0, 1);
-            panel(c, p, light, 0xff0a0e15, SCREEN_LEFT, SCREEN_BOTTOM, SCREEN_RIGHT, SCREEN_TOP, FRONT + .001f, 0, 1, 0, 1);
-        });
+    private static void shell(PoseStack pose, SubmitNodeCollector out, int light, PhoneHandset handset, float extension) {
+        pose.pushPose();
+        pose.scale(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
+        pose.rotate(Axis.YP.rotationDegrees(180));
+        submitModel(pose, out, light, handset, handset.model());
+        if (handset.model().equals(PhoneHandset.MI_9T) && extension > .001f) {
+            pose.translate(0, extension * .057f, 0);
+            submitModel(pose, out, light, handset, "mi_9t_popup");
+        }
+        pose.popPose();
     }
 
-    private static void rearCamera(com.mojang.blaze3d.vertex.VertexConsumer c, PoseStack.Pose p, int light,
-                                   float left, float bottom, float right, float top, float z, int color) {
-        face(c, p, light, color, 0, 0, -1, right, bottom, z, left, bottom, z, left, top, z, right, top, z);
+    private static void submitModel(PoseStack pose, SubmitNodeCollector out, int light, PhoneHandset handset, String model) {
+        var client = Minecraft.getInstance();
+        var state = new ItemStackRenderState();
+        client.getItemModelResolver().updateForTopItem(state, handset.stack(model),
+                ItemDisplayContext.NONE, client.level, null, 0);
+        state.submit(pose, out, light, OverlayTexture.NO_OVERLAY, 0);
     }
 
     public static void positionLeftArm(PoseStack pose, float horizontalAdjustment) {
@@ -140,15 +201,6 @@ public final class CallHandsetVisual {
         vertex(c, p, light, color, 0, 0, 1, right, bottom, z, u1, bottomV);
         vertex(c, p, light, color, 0, 0, 1, right, top, z, u1, topV);
         vertex(c, p, light, color, 0, 0, 1, left, top, z, u0, topV);
-    }
-
-    private static void face(com.mojang.blaze3d.vertex.VertexConsumer c, PoseStack.Pose p, int light, int color,
-                             int nx, int ny, int nz, float ax, float ay, float az, float bx, float by, float bz,
-                             float cx, float cy, float cz, float dx, float dy, float dz) {
-        vertex(c, p, light, color, nx, ny, nz, ax, ay, az, 0, 1);
-        vertex(c, p, light, color, nx, ny, nz, bx, by, bz, 1, 1);
-        vertex(c, p, light, color, nx, ny, nz, cx, cy, cz, 1, 0);
-        vertex(c, p, light, color, nx, ny, nz, dx, dy, dz, 0, 0);
     }
 
     private static void vertex(com.mojang.blaze3d.vertex.VertexConsumer c, PoseStack.Pose p, int light, int color,

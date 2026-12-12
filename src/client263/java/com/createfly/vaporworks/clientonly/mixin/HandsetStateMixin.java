@@ -1,5 +1,6 @@
 package com.createfly.vaporworks.clientonly.mixin;
 
+import com.createfly.vaporworks.client.PhoneHandset;
 import com.createfly.vaporworks.clientonly.HandsetAvatarState;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.world.InteractionHand;
@@ -18,6 +19,16 @@ abstract class HandsetStateMixin implements HandsetAvatarState {
         vaporworks$drawHand = hand;
         vaporworks$drawTicks = ticks;
     }
+    @Unique private PhoneHandset vaporworks$handsetModel;
+    @Unique private float vaporworks$popUp;
+
+    @Override public PhoneHandset vaporworks$handsetModel() { return vaporworks$handsetModel; }
+    @Override public float vaporworks$popUp() { return vaporworks$popUp; }
+    @Override public void vaporworks$setHandsetModel(PhoneHandset model, float popUp) {
+        vaporworks$handsetModel = model;
+        vaporworks$popUp = popUp;
+    }
+
     @Override public boolean vaporworks$hasHandset() { return vaporworks$handset; }
     @Override public void vaporworks$setHandset(boolean holding) { vaporworks$handset = holding; }
 }

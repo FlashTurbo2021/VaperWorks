@@ -47,6 +47,18 @@ public final class PhoneCallView {
         return player != null && inCall(mc) && player.getUUID().equals(VoiceBridgeCalls.videoPeer());
     }
 
+    public static PhoneHandset handset(Player player) {
+        if (player == Minecraft.getInstance().player) {
+            var selected = PhoneWorldPhoto.active() ? null : VoiceBridgeCalls.localHandset();
+            return selected != null ? selected : PhoneHandset.local();
+        }
+        if (player.getUUID().equals(VoiceBridgeCalls.videoPeer()) && VoiceBridgeCalls.peerHandset() != null)
+            return VoiceBridgeCalls.peerHandset();
+        var stack = player.getMainHandItem();
+        if (!PhoneHandMode.smartphone(stack)) stack = player.getOffhandItem();
+        return PhoneHandset.from(stack, false);
+    }
+
     public static boolean inHand() {
         Minecraft mc = Minecraft.getInstance();
         return mc.player != null && !mc.player.isSpectator() && mc.player.isAlive()

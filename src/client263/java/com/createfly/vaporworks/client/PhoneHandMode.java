@@ -37,6 +37,7 @@ public final class PhoneHandMode {
             level = mc.level;
             raised = false;
         }
+        if (raised && !calling() && findPhone(mc).isEmpty()) raised = false;
         while (bind.consumeClick()) {
             if (mc.gui.screen() != null || mc.player == null || mc.player.isSpectator() || !mc.player.isAlive()) continue;
             if (!raised && !calling() && findPhone(mc).isEmpty()) {

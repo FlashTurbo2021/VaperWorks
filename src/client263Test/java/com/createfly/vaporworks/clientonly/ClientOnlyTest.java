@@ -66,8 +66,16 @@ public final class ClientOnlyTest {
         for(var m:Catalog.MODELS)if(m.kind().equals("visual_token")){check(!m.smokes(),"Snus must not emit smoke");check((ClientVisualToken.color(m.id())&0xff000000)==0,"Snus palette is RGB");}
         for(var m:Catalog.MODELS)if(m.kind().equals("hose")||m.kind().equals("vessel")){var name=Catalog.name(m,Catalog.FLAVORS.get(1),80);check(!name.endsWith("W"),"Hookah equipment has no watts in name");check(Catalog.parse(name).watts()==0,"Hookah equipment has no power");if(m.kind().equals("vessel"))check(Catalog.parse(name).flavor().equals(Catalog.FLAVORS.get(1)),"Hookah keeps smoke flavor");}
         Set<String> phones=Set.of("handset_001","handset_002","handset_003","handset_004","handset_005","handset_006",
-                "handset_007","handset_008","handset_009","handset_010","handset_011","handset_012","handset_013");
+                "handset_007","handset_008","handset_009","handset_010","handset_011","handset_012","handset_013","handset_014");
         for(var m:Catalog.MODELS)check(m.kind().equals("phone")==phones.contains(m.id()),"Only supported handset variants open the phone: "+m.id());
+        check(Catalog.parse("Mi 9T Pro").model().id().equals("handset_014")
+                && Catalog.parse("Xiaomi Mi 9T Pro").model().id().equals("handset_014"), "Mi 9T Pro anvil aliases");
+        var handset = new com.createfly.vaporworks.client.PhoneHandset("handset_014", 0x34363b, null);
+        var appearance = new JsonObject();
+        appearance.add("handset", handset.encode());
+        check(handset.equals(com.createfly.vaporworks.client.PhoneHandset.decode(appearance)), "Call handset appearance round trip");
+        appearance.getAsJsonObject("handset").addProperty("model", "minecraft:diamond");
+        check(com.createfly.vaporworks.client.PhoneHandset.decode(appearance) == null, "Reject unknown call handset");
         Set<String> aliases=new HashSet<>();
         for(var m:Catalog.MODELS){
             check(aliases.add(m.alias().toLowerCase(Locale.ROOT)),"Duplicate alias "+m.alias());

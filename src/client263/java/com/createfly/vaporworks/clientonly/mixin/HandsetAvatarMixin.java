@@ -17,7 +17,12 @@ abstract class HandsetAvatarMixin {
     @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V", at = @At("RETURN"))
     private void vaporworks$markHandset(Avatar avatar, AvatarRenderState state, float delta, CallbackInfo ci) {
         var phone = (HandsetAvatarState) state;
-        phone.vaporworks$setHandset(avatar instanceof Player p && PhoneCallView.holdingHandset(p));
+        boolean holding = avatar instanceof Player p && PhoneCallView.holdingHandset(p);
+        phone.vaporworks$setHandset(holding);
+        if (holding && avatar instanceof Player player) {
+            phone.vaporworks$setHandsetModel(PhoneCallView.handset(player),
+                    com.createfly.vaporworks.clientonly.CallHandsetVisual.extension(player == net.minecraft.client.Minecraft.getInstance().player));
+        }
         var uuid = avatar.getUUID();
         boolean drawing = ClientSmoke.drawing(uuid);
         phone.vaporworks$setDraw(drawing ? ClientSmoke.hand(uuid) : null,

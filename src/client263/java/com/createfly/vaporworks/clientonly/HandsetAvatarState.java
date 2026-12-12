@@ -1,11 +1,15 @@
 package com.createfly.vaporworks.clientonly;
 
+import com.createfly.vaporworks.client.PhoneHandset;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 
 /** Render-only state; never changes the player's equipment or inventory. */
 public interface HandsetAvatarState {
+    PhoneHandset vaporworks$handsetModel();
+    float vaporworks$popUp();
+    void vaporworks$setHandsetModel(PhoneHandset model, float popUp);
     boolean vaporworks$hasHandset();
     void vaporworks$setHandset(boolean holding);
     InteractionHand vaporworks$drawHand();

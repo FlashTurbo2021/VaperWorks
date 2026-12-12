@@ -456,7 +456,8 @@ public final class PhoneScreen extends Screen {
     private String lootModel="";private String lootReward="";private long lootAt;private boolean lootPending;
     private static boolean usesRoundedHandset(String d){return PhoneStyle.ios(d);}
     private String deviceName(){if(laptop)return computer.label();return Catalog.MODELS.stream().filter(m->m.id().equals(theme.device)).map(Catalog.Model::label).findFirst().orElse("Телефон");}
-    private String systemName(){return switch(theme.device){case "handset_007"->"HyperOS";case "handset_006"->"OxygenOS";case "handset_003"->"Pixel UI";case "handset_013","handset_008","handset_005","handset_004","handset_001"->"iOS";case "handset_011"->"ColorOS";case "handset_012"->"MagicOS";default->"One UI";};}
+    private boolean mi9t() { return !laptop && PhoneHandset.MI_9T.equals(PhoneClient.device()); }
+    private String systemName(){if(mi9t())return PhoneClient.miFirmware().label;return switch(theme.device){case "handset_007"->"HyperOS";case "handset_006"->"OxygenOS";case "handset_003"->"Pixel UI";case "handset_013","handset_008","handset_005","handset_004","handset_001"->"iOS";case "handset_011"->"ColorOS";case "handset_012"->"MagicOS";default->"One UI";};}
     private String marketName(){return usesRoundedHandset(theme.device)?"App Store":"Play Маркет";}
     private String appTitle(String id){if(id.equals("camera"))return "Камера";if(id.equals(FoxMobileApp.ID))return "Fox Mobile";if(laptop&&id.equals("settings"))return "Параметры";if(laptop&&id.equals("browser"))return "Браузер";if(laptop&&id.equals("market"))return "Приложения";if(id.equals("four"))return "4 в ряд";if(id.equals("solitaire"))return "Косынка";if(id.equals("durak"))return "Дурак";if(id.equals("music"))return "Музыка";if(id.equals("browser"))return switch(PhoneAppIcons.pack(theme.device)){case "ios"->"Safari";case "oneui"->"Samsung Internet";default->"Браузер";};if(id.equals("neftgames"))return "NeftGames";if(id.equals("youtube"))return "YouTube";if(id.equals("tiktok"))return "TikTok";if(id.equals("doom"))return "DOOM";if(id.equals("market"))return marketName();int game=Arrays.asList(PhoneGame.IDS).indexOf(appIcon(id));return game>=0?PhoneGame.TITLES[game]:CORE_TITLES[CORE_IDS.indexOf(id)];}
     private int appColor(String id){if(id.equals("camera"))return 0xff52647c;if(id.equals(FoxMobileApp.ID))return 0xffec8237;if(id.equals("four"))return 0xff2b5794;if(id.equals("solitaire"))return 0xff268867;if(id.equals("durak"))return 0xffbd6743;if(id.equals("music"))return 0xff409eae;if(id.equals("browser"))return 0xff4285f4;if(id.equals("neftgames"))return 0xffeab63a;if(id.equals("youtube"))return 0xffff0033;if(id.equals("tiktok"))return 0xff15151b;if(id.equals("doom"))return 0xffa8492e;int game=Arrays.asList(PhoneGame.IDS).indexOf(appIcon(id));return game>=0?GAME_COLORS[game]:CORE_COLORS[CORE_IDS.indexOf(id)];}
@@ -1258,8 +1259,8 @@ public final class PhoneScreen extends Screen {
         if(wallpaperPath!=null)wallpaperDraft=wallpaperPath.getValue();wallpaperPath=null;if(groupName!=null)groupDraft=groupName.getValue();groupName=null;
         browserAddress=null;
         if(input!=null)draft=input.getValue();input=null;red=null;green=null;blue=null;purchase=null;scrollPanel=null;
-        if(minecraft.player!=null)theme.device=laptop?computer.skin():PhoneClient.device();
-        PhoneFold foldProfile=laptop?null:PhoneFold.of(theme.device);
+        if(minecraft.player!=null)theme.device=laptop?computer.skin():mi9t()?PhoneClient.miFirmware().style:PhoneClient.device();
+        PhoneFold foldProfile=laptop?null:PhoneFold.of(PhoneClient.device());
         if(foldProfile!=foldable){foldable=foldProfile;handsetUnfolded=foldProfile==PhoneFold.FLIP;hingeAt=0;}
         boolean movingFlip = foldable==PhoneFold.FLIP && (flipClosing() || hingeMoving());
         boolean nextLandscape = movingFlip ? landscape
@@ -1272,7 +1273,7 @@ public final class PhoneScreen extends Screen {
             boolean innerLayout=handsetUnfolded || foldable==PhoneFold.DUO&&hingeAt!=0;
             pw=innerLayout?foldable.openWidth:foldable.closedWidth;
         }
-        PhoneButton.iconContainerColor=theme.iconContainer();PhoneButton.iconInkColor=theme.iconInk();PhoneButton.device=theme.device;theme.ensureWidgets();PhoneButton.monochromeIcons=theme.monochrome();PhoneButton.accentColor=theme.accent();PhoneButton.accentTextColor=theme.accentText();PhoneButton.onAccentColor=theme.onAccent();PhoneButton.surfaceColor=theme.surface();
+        PhoneButton.iconContainerColor=theme.iconContainer();PhoneButton.iconInkColor=theme.iconInk();PhoneButton.device=mi9t()&&PhoneClient.miFirmware()==PhoneClient.MiFirmware.COLOR?"mi_color":theme.device;theme.ensureWidgets();PhoneButton.monochromeIcons=theme.monochrome();PhoneButton.accentColor=theme.accent();PhoneButton.accentTextColor=theme.accentText();PhoneButton.onAccentColor=theme.onAccent();PhoneButton.surfaceColor=theme.surface();
         left=Math.round((width/uiScale-pw)/2);top=Math.round((height/uiScale-ph)/2);
         if(windowsDesktop()&&laptopRestored&&!app.equals("home")){left+=windowX;top+=windowY;}
         if(doomFullscreen&&app.equals("doom")){if(doomOverlay)doomWidgets(8,4,Math.min(300,width-16));return;}
@@ -1493,9 +1494,20 @@ public final class PhoneScreen extends Screen {
                 rows.add(new PhoneScrollList.Row("Экран · "+(theme.dark?"Тёмный":"Светлый"),"","",0,"",true,()->{theme.dark=!theme.dark;theme.save();rebuildWidgets();},"",null));
                 for(String[] item:new String[][]{{"Главный экран и иконки","appearance"},{"Цвет интерфейса","accent"},{"Звуки и вибрация","sounds"},{"Цвет корпуса","style"},{"Экран блокировки","security"},{"Об устройстве","about"}})
                     rows.add(new PhoneScrollList.Row(item[0],"","",0,"",true,()->go(item[1]),"",null));
+                if (mi9t()) rows.add(new PhoneScrollList.Row("Прошивка", systemName(), "", 0, "",
+                        true, () -> go("firmware"), "", null));
                 boolean bb=true;
                 if(bb)sliders.add(new PhoneEffectSlider(left+16,y+68,pw-32,theme,true));
                 scrollList(rows,y,55);((PhoneScrollList)scrollPanel).headers(sliders);
+            }
+            case "firmware" -> {
+                var rows = new ArrayList<PhoneScrollList.Row>();
+                for (var firmware : PhoneClient.MiFirmware.values()) {
+                    String selected = firmware == PhoneClient.miFirmware() ? "Установлена" : "";
+                    rows.add(new PhoneScrollList.Row(firmware.label, selected, "", 0, "",
+                            mi9t(), () -> { PhoneClient.miFirmware(firmware); rebuildWidgets(); }, "", null));
+                }
+                scrollList(rows, y, 50);
             }
             case "appearance" -> {
                 var rows=new ArrayList<PhoneScrollList.Row>();
@@ -1586,7 +1598,11 @@ public final class PhoneScreen extends Screen {
             case "boombox" -> {button("Оформления бумбокса",x,top+ph-103,w,28,()->go("boomboxskins"));button("Переименование · "+boomboxPrice()+" модсов",x,top+ph-65,w,28,()->request("boombox","","",0)).active=data.buyerBalance()>=boomboxPrice();}
             case "elytra" -> {purchase=button((data.elytraUntil()>System.currentTimeMillis()?"Продлить":"Подключить")+" · "+data.elytraPrice()+" модсов",x,top+ph-65,w,28,()->request("elytra","","",0));purchase.active=data.elytraAvailable()&&data.buyerBalance()>=data.elytraPrice();}
             case "style" -> {
-                var presets=PhoneCaseColors.forDevice(theme.device);
+                var presets = mi9t()
+                        ? List.of(new PhoneCaseColors.Preset("Carbon Black", 0x34363b),
+                                new PhoneCaseColors.Preset("Flame Red", 0xba2547),
+                                new PhoneCaseColors.Preset("Glacier Blue", 0x2868a3))
+                        : PhoneCaseColors.forDevice(theme.device);
                 int columns=presets.size()>4?3:2,cell=w/columns;
                 for(int n=0;n<presets.size();n++){
                     var preset=presets.get(n);
@@ -1747,7 +1763,7 @@ public final class PhoneScreen extends Screen {
         if(app.equals("max")&&!contact.isEmpty()){contact="";go("max");}
         else if(app.equals("attach")||app.equals("photo"))go(contact.isEmpty()?"gallery":"max");
         else if(app.equals("groupcreate")||app.equals("groupinfo"))go("max");
-        else if(app.equals("accent")||app.equals("wallpapers")||app.equals("style")||app.equals("about")||app.equals("sounds")||app.equals("security"))go("settings");
+        else if(app.equals("firmware")||app.equals("accent")||app.equals("wallpapers")||app.equals("style")||app.equals("about")||app.equals("sounds")||app.equals("security"))go("settings");
         else if(app.equals("strapcolor"))go("music");
         else if(app.equals("boomboxskins"))go("boombox");else if(app.equals("elytra")||app.equals("boombox"))go("shop");else go("home");
     }
@@ -2059,7 +2075,7 @@ public final class PhoneScreen extends Screen {
     private void center(GuiGraphicsExtractor g,String s,int y,int color){var label=PhoneTheme.label(s);PhoneTypography.draw(g,font,label,left+(pw-font.width(label))/2,y,color);}
     private void large(GuiGraphicsExtractor g,String s,int x,int y,float scale,int color){g.pose().pushMatrix();g.pose().translate(x,y);g.pose().scale(scale,scale);text(g,s,0,0,color);g.pose().popMatrix();}
     private String name(){return data.contacts().stream().filter(c->c.id().equals(contact)).map(PhoneData.Contact::name).findFirst().orElse("Диалог");}
-    private int screenRadius() {return foldable==null?PhoneStyle.screenRadius(theme.device):foldable.radius;}
+    private int screenRadius() {return mi9t()?23:foldable==null?PhoneStyle.screenRadius(theme.device):foldable.radius;}
     private int handsetPaint() {return 0xff000000|java.util.Objects.requireNonNullElse(PhoneClient.modelColor(),foldable.trim);}
     private void wallpaper(GuiGraphicsExtractor g){
         if(foldable==null)PhoneWallpapers.draw(g,theme,left,top,pw,ph);
@@ -2259,7 +2275,11 @@ public final class PhoneScreen extends Screen {
 
     private void renderPhoneFace(GuiGraphicsExtractor g,int mx,int my,float partial,boolean updateScroll){
         if(windowsDesktop()&&!app.equals("home"))desktopBackdrop(g);
-        if(laptop&&!app.equals("home"))PhoneButton.rounded(g,left-1,top-1,pw+2,ph+2,7,0xffb5bfcd);else if(laptop||!PhoneStyle.shellCoversDisplay(theme.device))PhoneButton.rounded(g,left-5,top-5,pw+10,ph+10,laptop?6:PhoneStyle.screenRadius(theme.device)+5,laptop?0xff343942:0xff000000|data.phoneColor());
+        if (mi9t()) {
+            int paint = java.util.Objects.requireNonNullElse(PhoneClient.modelColor(), 0x34363b);
+            PhoneButton.rounded(g, left - 5, top - 5, pw + 10, ph + 10, 28, 0xff000000 | paint);
+            PhoneButton.rounded(g, left - 3, top - 3, pw + 6, ph + 6, 26, 0xff101218);
+        } else if(laptop&&!app.equals("home"))PhoneButton.rounded(g,left-1,top-1,pw+2,ph+2,7,0xffb5bfcd);else if(laptop||!PhoneStyle.shellCoversDisplay(theme.device))PhoneButton.rounded(g,left-5,top-5,pw+10,ph+10,laptop?6:PhoneStyle.screenRadius(theme.device)+5,laptop?0xff343942:0xff000000|data.phoneColor());
         PhoneButton.rounded(g,left,top,pw,ph,laptop?6:screenRadius(),theme.bg());
         if(theme.bricked&&!laptop){PhoneBootScreen.draw(g,font,theme,left,top,pw,ph,bootAt);shell(g);computerFinish(g);return;}
         boolean home=app.equals("home")&&comms.phase().equals("idle"),lock=lockVisible();
@@ -2270,7 +2290,7 @@ public final class PhoneScreen extends Screen {
         if(!laptop){PhoneStyle.clock(g,font,theme.device,LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")),left+17,top+12,1f,fg);
         PhoneIcons.battery(g,left+pw-49-coverCameraSpace(),top+10,Math.clamp(100*data.phoneEnergy()/100,0,100),fg);
         g.pose().pushMatrix();g.pose().translate(left+pw/2f,top+ph/2f);if(landscape)g.pose().rotate((float)Math.PI/2);
-        if(laptop){}
+        if(laptop||mi9t()){}
         else if(theme.device.equals("handset_013"))PhoneButton.rounded(g,-34,-220,68,13,5,0xff040509);
         else if(foldable==PhoneFold.DUO){
             g.pose().translate(-left-pw/2f,-top-ph/2f);
@@ -2296,7 +2316,7 @@ public final class PhoneScreen extends Screen {
         float reveal=PhoneLock.ease((System.currentTimeMillis()-appAt)/240.0);
         g.pose().translate(0,appClosingAt>0?(float)Math.pow(Math.clamp((System.currentTimeMillis()-appClosingAt)/260.0,0,1),2)*ph:(1-reveal)*24);
         int x=left+16,y=top+77,w=pw-32;
-        String title=switch(app){case "solitaire"->"Косынка";case "durak"->"Дурак";case "four"->"4 в ряд";case "navigator"->railwayApp==null?"Навигатор":railwayApp.title();case "navstation"->"Станции";case "navroute"->"Маршрут";case "music"->"Музыка";case "browser"->appTitle("browser");case "neftgames"->"NeftGames";case "youtube"->"YouTube";case "tiktok"->"TikTok";case "doom"->"DOOM";case "market"->marketName();case "loot"->"Лутбокс";case "game_blockblast"->"Block Blast";case "game_tetris"->"Тетрис";case "game_snake"->"Змейка";case "game_mines"->"Сапёр";case "game_2048"->"2048";case "game_sudoku"->"Судоку";case "game_dino"->"Динозаврик";case "callmode"->"Позвонить";case "camera"->"Камера";case "round"->"Видеосообщение";case "facepreview"->"Face ID";case "home"->"";case "telegram"->"Telegram";case "vpn"->"Free VPN";case "spyowners"->"Просмотр переписок";case "spychats"->"Чаты пользователя";case "spychat"->"Просмотр чата";case "discs","discwrite","musicedit"->"Аудиофайлы";case "shop"->"Долберис";case "boombox"->"Бумбокс";case "boomboxskins"->"Оформления";case "elytra"->"Элитры";case "max"->contact.isEmpty()?"Макс":contact.startsWith("support:")?"Поддержка":name();case "phone"->"Телефон";case "numbers"->"Номера и организации";case "organization"->"Организация";case "contacts"->"Контакты";case "contactrequests"->"Обмен контактами";case "security"->"Экран блокировки";case "pinsetup"->"Новый PIN";case "strapcolor"->"Цвет ремня";case "accent"->"Цвет интерфейса";case "foxcalls"->"Звонки SVC";case "callstandard"->"Система звонков";case "updates"->"Обновления";case "changelog"->"Что нового";case "relaysettings"->"Сервис MAX";case "settings"->"Настройки";case "appearance"->"Главный экран";case "widgets"->"Виджеты";case "sounds"->"Звуки и вибрация";case "wallpapers"->"Обои";case "groupcreate"->creatingChannel?"Новый канал":"Новая группа";case "groupinfo"->"Участники";case "style"->"Цвет корпуса";case "gallery","attach","photo"->"Галерея";case "photoshare"->"Отправить в MAX";case "about"->"Об устройстве";default->"Казино";};
+        String title=switch(app){case "solitaire"->"Косынка";case "durak"->"Дурак";case "four"->"4 в ряд";case "navigator"->railwayApp==null?"Навигатор":railwayApp.title();case "navstation"->"Станции";case "navroute"->"Маршрут";case "music"->"Музыка";case "browser"->appTitle("browser");case "neftgames"->"NeftGames";case "youtube"->"YouTube";case "tiktok"->"TikTok";case "doom"->"DOOM";case "market"->marketName();case "loot"->"Лутбокс";case "game_blockblast"->"Block Blast";case "game_tetris"->"Тетрис";case "game_snake"->"Змейка";case "game_mines"->"Сапёр";case "game_2048"->"2048";case "game_sudoku"->"Судоку";case "game_dino"->"Динозаврик";case "callmode"->"Позвонить";case "camera"->"Камера";case "round"->"Видеосообщение";case "facepreview"->"Face ID";case "home"->"";case "telegram"->"Telegram";case "vpn"->"Free VPN";case "spyowners"->"Просмотр переписок";case "spychats"->"Чаты пользователя";case "spychat"->"Просмотр чата";case "discs","discwrite","musicedit"->"Аудиофайлы";case "shop"->"Долберис";case "boombox"->"Бумбокс";case "boomboxskins"->"Оформления";case "elytra"->"Элитры";case "max"->contact.isEmpty()?"Макс":contact.startsWith("support:")?"Поддержка":name();case "phone"->"Телефон";case "numbers"->"Номера и организации";case "organization"->"Организация";case "contacts"->"Контакты";case "contactrequests"->"Обмен контактами";case "security"->"Экран блокировки";case "pinsetup"->"Новый PIN";case "strapcolor"->"Цвет ремня";case "accent"->"Цвет интерфейса";case "foxcalls"->"Звонки SVC";case "callstandard"->"Система звонков";case "updates"->"Обновления";case "changelog"->"Что нового";case "relaysettings"->"Сервис MAX";case "firmware"->"Прошивка";case "settings"->"Настройки";case "appearance"->"Главный экран";case "widgets"->"Виджеты";case "sounds"->"Звуки и вибрация";case "wallpapers"->"Обои";case "groupcreate"->creatingChannel?"Новый канал":"Новая группа";case "groupinfo"->"Участники";case "style"->"Цвет корпуса";case "gallery","attach","photo"->"Галерея";case "photoshare"->"Отправить в MAX";case "about"->"Об устройстве";default->"Казино";};
         if(app.equals("max")&&contact.startsWith("support:"))text(g,font.plainSubstrByWidth(name().replace("Поддержка · ",""),pw-35),left+18,top+63,muted);
         if(app.equals("settings")){if(PhoneStyle.ios(theme.device))center(g,title,top+45,fg);else large(g,title,left+39,top+(PhoneStyle.pixel(theme.device)?49:PhoneStyle.settingsY(theme.device)-42),PhoneStyle.pixel(theme.device)?1.8f:2f,fg);}
         else if(comms.phase().equals("idle")&&!home&&!webApp(app))large(g,title,left+39,top+44,Math.min(landscape&&app.equals("doom")?1f:1.15f,(pw-55f)/Math.max(1,font.width(PhoneTheme.label(title)))),fg);
@@ -2469,7 +2489,12 @@ public final class PhoneScreen extends Screen {
                 text(g,"Оба адреса ведут к одному MAX",x,y+277,muted);
             }
             case "about" -> {
-                center(g,deviceName(),y+12,fg);
+                center(g,mi9t()?"Mi 9T Pro":deviceName(),y+12,fg);
+                if (mi9t()) {
+                    center(g, systemName(), y + 34, fg);
+                    text(g, "Выдвижная фронтальная камера", x + 13, y + 90, fg);
+                    break;
+                }
                 center(g,theme.device.equals("handset_002")?"Ультра Про Макс":systemName(),y+34,fg);
                 if(theme.device.equals("handset_002"))center(g,"Супер Дупер",y+56,fg);
                 PhoneButton.rounded(g,x,y+90,w,188,18,theme.card());
@@ -2785,7 +2810,7 @@ public final class PhoneScreen extends Screen {
             }
             return;
         }
-        if(foldable!=null)return;
+        if(foldable!=null||mi9t())return;
         g.pose().pushMatrix();g.pose().translate(left+pw/2f,top+ph/2f);
         if(landscape)g.pose().rotate((float)Math.PI/2);
         g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,net.minecraft.resources.Identifier.fromNamespaceAndPath("vaporworks","textures/gui/phone/shell_"+shellDevice()+".png"),-124,-226,0,0,248,452,1488,2712,1488,2712);

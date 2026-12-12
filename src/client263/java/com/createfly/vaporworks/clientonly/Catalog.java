@@ -48,6 +48,13 @@ public final class Catalog {
             for(var m:MODELS)if(labels.get(key(m.label()))==1)lookup.putIfAbsent(key(m.label()),m);
             for(var e:data.getAsJsonArray("flavors")){var o=e.getAsJsonObject();FLAVORS.add(new Flavor(str(o,"id"),str(o,"label"),o.get("color").getAsInt()));}
         if(MODELS.isEmpty()||FLAVORS.isEmpty())throw new IllegalArgumentException("Empty content catalog");
+        var mi = new Model("handset_014", "Mi 9T Pro", "Mi 9T Pro", "phone", 0, 0, 0);
+        if (!lookup.containsKey(mi.id())) {
+            MODELS.add(mi);
+            putAlias(lookup, mi.id(), mi);
+            putAlias(lookup, mi.alias(), mi);
+            putAlias(lookup, "Xiaomi Mi 9T Pro", mi);
+        }
         Catalog.MODELS.clear();Catalog.MODELS.addAll(MODELS);
         Catalog.FLAVORS.clear();Catalog.FLAVORS.addAll(FLAVORS);
         Catalog.lookup.clear();Catalog.lookup.putAll(lookup);externalBases.clear();

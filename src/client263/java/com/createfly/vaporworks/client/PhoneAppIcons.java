@@ -18,6 +18,15 @@ final class PhoneAppIcons {
             }
             return;
         }
+        if (device.equals("windows_phone") || device.equals("mi_color")) {
+            int radius = device.equals("windows_phone") ? 1 : size / 4;
+            int tile = PhoneButton.monochromeIcons ? PhoneButton.iconContainerColor : color;
+            int ink = PhoneButton.monochromeIcons ? PhoneButton.iconInkColor : 0xffffffff;
+            PhoneButton.rounded(g, x, y, size, size, radius, tile);
+            PhoneIcons.draw(g, icon, x + size / 2, y + size / 2, size * 2 / 3, ink);
+            if (hover) PhoneButton.rounded(g, x, y, size, size, radius, 0x22ffffff);
+            return;
+        }
         String pack=pack(device);if(pack.equals("pixel")&&!PhoneButton.monochromeIcons)pack="pixel_color";
         if (icon.equals("max") && !PhoneButton.monochromeIcons) {
             int tile = pack.equals("ios") ? 0xff161d33 : pack.startsWith("pixel") ? 0xff23365e : 0xff1a253e;

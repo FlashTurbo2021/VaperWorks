@@ -19,7 +19,7 @@ public final class PhoneClient {
     private static long nextSync;
     private static Ledger ledger;
     private static Path ledgerPath;
-    private static final class Ledger {int coins=500,color=0xffffff,strap=0x30363b,mode,ringtone,notification;long daily;Integer modelColor;Map<String,Integer> phoneColors=new HashMap<>();String customRingtone="",ringtoneName="";boolean preferFox;}
+    private static final class Ledger {int coins=500,color=0xffffff,strap=0x30363b,mode,ringtone,notification;long daily;Integer modelColor;Map<String,Integer> phoneColors=new HashMap<>();String customRingtone="",ringtoneName="";boolean preferFox;String miFirmware="HYPER";}
     public static boolean preferFox(){return ledger().preferFox;}
     public static void preferFox(boolean value){ledger().preferFox=value;save();}
     public static void openPreferred(){
@@ -45,6 +45,35 @@ public final class PhoneClient {
     }
     public static boolean isPhone(ItemStack stack){if(LaptopDevices.isLaptop(stack)||LandlineScreen.kind(stack)==LandlineControls.Kind.KEYPAD)return true;var d=ClientMod.device(stack);return d!=null&&d.model().kind().equals("phone");}
     public static String device(){var p=Minecraft.getInstance().player;if(p==null)return "samsung";var stack=p.getMainHandItem();if(!isPhone(stack))stack=p.getOffhandItem();if(!isPhone(stack)&&PhoneHandMode.raised())stack=PhoneHandMode.findPhone(Minecraft.getInstance());var d=ClientMod.device(stack);return d==null?"samsung":d.model().id();}
+    enum MiFirmware {
+        HYPER("HyperOS", "handset_007"),
+        COLOR("ColorOS", "handset_011"),
+        IOS("iOS", "handset_001"),
+        PIXEL("Pixel UI", "handset_003"),
+        WINDOWS("Windows", "windows_phone");
+
+        final String label;
+        final String style;
+
+        MiFirmware(String label, String style) {
+            this.label = label;
+            this.style = style;
+        }
+    }
+
+    static MiFirmware miFirmware() {
+        String saved = ledger().miFirmware;
+        for (MiFirmware firmware : MiFirmware.values()) {
+            if (firmware.name().equals(saved)) return firmware;
+        }
+        return MiFirmware.HYPER;
+    }
+
+    static void miFirmware(MiFirmware firmware) {
+        ledger().miFirmware = firmware.name();
+        save();
+    }
+
     private static String scope(){var mc=Minecraft.getInstance();String server=mc.getCurrentServer()==null?"singleplayer:"+(mc.getSingleplayerServer()==null?"local":mc.getSingleplayerServer().getWorldData().getLevelName()):RelayClient.normalizeRoom(mc.getCurrentServer().ip);return server+"|"+(mc.player==null?"":mc.player.getUUID());}
     private static String hash(String s){try{return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(s.getBytes(java.nio.charset.StandardCharsets.UTF_8))).substring(0,24);}catch(Exception e){throw new IllegalStateException(e);}}
     static Path themePath(){return RelayClient.DIR.resolve("phone-"+hash(scope())+"-"+device()+".json");}

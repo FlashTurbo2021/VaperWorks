@@ -1,5 +1,6 @@
 package com.createfly.vaporworks.clientonly;
 
+import com.createfly.vaporworks.client.PhoneHandset;
 import com.createfly.vaporworks.PhoneComms;
 import com.createfly.vaporworks.client.PhoneClient;
 import com.createfly.vaporworks.client.PhoneScreen;
@@ -32,6 +33,9 @@ public final class VoiceBridgeCalls {
     public static boolean localCamera() { return phase.equals("active") && localCamera; }
     public static boolean peerCamera() { return phase.equals("active") && peerCamera; }
     public static boolean canToggleCamera() { return phase.equals("active") && independentCamera; }
+    private static PhoneHandset localHandset, peerHandset;
+    public static PhoneHandset localHandset() { return localHandset; }
+    public static PhoneHandset peerHandset() { return peerHandset; }
     private static int sceneVersion = 4;
     public static int sceneVersion() { return sceneVersion; }
 
@@ -127,6 +131,8 @@ public final class VoiceBridgeCalls {
             p.addProperty("video",localCamera);
             p.addProperty("camera",localCamera);
             p.addProperty("sceneVersion",6);
+            localHandset = PhoneHandset.local();
+            p.add("handset", localHandset.encode());
         }
         RelayClient.message(peer,PREFIX+p);
     }
@@ -159,6 +165,7 @@ public final class VoiceBridgeCalls {
                 String secret=p.get("password").getAsString();if(!secret.matches("[a-zA-Z0-9]{20}"))return;
                 independentCamera=!numbered&&p.has("camera");
                 sceneVersion=sceneVersion(p);
+                peerHandset=PhoneHandset.decode(p);
                 peerCamera=!numbered&&enabled(p,independentCamera?"camera":"video");
                 numberedCall=numbered;numberedName=value(p,"name");numberedUuid=playerId(value(p,"uuid"));
                 peer=sender;id=incoming;password=secret;caller=false;scope=RelayClient.room;phase="incoming";deadline=System.currentTimeMillis()+30000;publish();
@@ -166,6 +173,7 @@ public final class VoiceBridgeCalls {
                 if(action.equals("accept")&&caller&&phase.equals("outgoing")){
                     independentCamera=!numbered&&p.has("camera");
                     sceneVersion=sceneVersion(p);
+                    peerHandset=PhoneHandset.decode(p);
                     peerCamera=!numbered&&enabled(p,independentCamera?"camera":"video");
                     if(!independentCamera) peerCamera=localCamera=localCamera&&peerCamera;
                     phase="connecting";deadline=System.currentTimeMillis()+12000;Adapter.create();publish();
@@ -192,6 +200,7 @@ public final class VoiceBridgeCalls {
         if(legacyPeer!=null)try{Adapter.leaveLegacy();}catch(LinkageError|RuntimeException ignored){}
         PhoneClient.callMicrophoneMuted = PhoneClient.callSpeakerMuted = false;
         legacyPeer=null;legacyGroup=null;legacyName="";localCamera=peerCamera=independentCamera=false;sceneVersion=4;numberedCall=false;numberedName="";numberedUuid=null;phase="idle";peer=id=password="";joined=false;publish();RelayClient.status=status;
+        localHandset=peerHandset=null;
         cameraRevision=peerCameraRevision=0;
         cameraAnnouncementPending=false;
         if(wasNumbered&&Minecraft.getInstance().gui.screen() instanceof PhoneScreen screen)screen.numberFeedback(status);
