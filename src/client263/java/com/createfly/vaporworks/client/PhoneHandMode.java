@@ -70,7 +70,9 @@ public final class PhoneHandMode {
             refreshLauncher();
         }
         while (hingeBind.consumeClick()) {
-            if (mc.gui.screen() == null && (raised || calling()) && foldable(PhoneCallView.handset(mc.player).model())) unfolded = !unfolded;
+            if (mc.gui.screen() != null || (!raised && !calling())) continue;
+            String model = PhoneCallView.handset(mc.player).model();
+            if (foldable(model) && !alwaysOpen(model)) unfolded = !unfolded;
         }
     }
 
@@ -100,7 +102,11 @@ public final class PhoneHandMode {
     static boolean unlocked(String pin) { return pin.equals(unlockedPin); }
     public static boolean locked() { return launcher != null && !unlocked(launcher.pin()); }
     public static boolean raised() { return raised; }
-    public static boolean unfolded() { return unfolded; }
+    public static boolean unfolded() {
+        return unfolded || alwaysOpen(PhoneCallView.handset(Minecraft.getInstance().player).model());
+    }
+
+    public static boolean alwaysOpen(String model) { return PhoneFold.of(model) == PhoneFold.FLIP; }
     public static void unfolded(boolean value) { unfolded = value; }
     public static boolean foldable(String model) { return PhoneFold.of(model) != null; }
     public static Launcher launcher() { return launcher; }

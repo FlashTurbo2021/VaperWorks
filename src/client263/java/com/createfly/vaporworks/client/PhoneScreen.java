@@ -151,6 +151,10 @@ public final class PhoneScreen extends Screen {
 
     void handDisplay(boolean value) {
         handDisplay = value;
+        if (value && foldable == PhoneFold.FLIP) {
+            handsetUnfolded = true;
+            hingeAt = 0;
+        }
         if (minecraft != null) rebuildWidgets();
     }
 
@@ -1349,7 +1353,7 @@ public final class PhoneScreen extends Screen {
         if(input!=null)draft=input.getValue();input=null;red=null;green=null;blue=null;purchase=null;scrollPanel=null;
         if(minecraft.player!=null)theme.device=laptop?computer.skin():mi9t()?PhoneClient.miFirmware().style:PhoneClient.device();
         PhoneFold foldProfile=laptop?null:PhoneFold.of(PhoneClient.device());
-        if(foldProfile!=foldable){foldable=foldProfile;handsetUnfolded=fromHand?PhoneHandMode.unfolded():foldProfile==PhoneFold.FLIP;hingeAt=0;}
+        if(foldProfile!=foldable){foldable=foldProfile;handsetUnfolded=foldProfile==PhoneFold.FLIP||fromHand&&PhoneHandMode.unfolded();hingeAt=0;}
         boolean movingFlip = foldable==PhoneFold.FLIP && (flipClosing() || hingeMoving());
         boolean nextLandscape = movingFlip ? landscape
             : !lockVisible()&&comms.phase().equals("idle")&&canRotate()&&requestedLandscape;
@@ -2072,6 +2076,7 @@ public final class PhoneScreen extends Screen {
             return true;
         }
         if (handDisplay && foldable != null && PhoneHandMode.matchesHingeBind(event)) {
+            if (foldable == PhoneFold.FLIP) return true;
             toggleHandsetHinge();
             hingeAt = 0;
             rebuildWidgets();

@@ -48,16 +48,17 @@ public final class CallHandsetVisual {
     }
 
     private static Screen screen(String model, boolean unfolded) {
+        if (PhoneHandMode.alwaysOpen(model)) {
+            return new Screen(4.1f, .43f, 11.9f, 15.57f, 7.30f, .72f);
+        }
         if (unfolded) {
             switch (model) {
                 case "handset_008": return new Screen(.2684f, .45f, 15.7316f, 15.55f, 7.412f, .88f);
                 case "handset_010": return new Screen(.42f, .45f, 15.58f, 15.55f, 7.30f, .84f);
-                case "handset_009": return new Screen(4.1f, .43f, 11.9f, 15.57f, 7.30f, .72f);
             }
         }
         return switch (model) {
             case "handset_008" -> new Screen(4.0624f, 1.0112f, 11.9376f, 14.9888f, 6.9066f, .85f);
-            case "handset_009" -> new Screen(4.27f, 5.76f, 11.73f, 11.63f, 6.09f, .68f);
             case PhoneHandset.MI_9T -> new Screen(4.57f, .44f, 11.43f, 15.70f, 7.51f, .55f);
             default -> new Screen(3.72f, .20f, 12.28f, 15.80f, 6.58f, switch (model) {
                 case "handset_001", "handset_004", "handset_005" -> .99f;
@@ -126,10 +127,8 @@ public final class CallHandsetVisual {
     public static void submit(PoseStack pose, SubmitNodeCollector out, int light, float horizontalAdjustment) {
         var handset = PhoneCallView.handset(Minecraft.getInstance().player);
         boolean unfolded = PhoneHandMode.unfolded();
-        // The folded Flip is shorter, so bring its bottom edge down to the grip.
-        float gripOffset = !unfolded && handset.model().equals("handset_009") ? -.042f : 0;
         pose.pushPose();
-        pose.translate(HANDSET_X + horizontalAdjustment, HANDSET_Y + gripOffset, HANDSET_Z);
+        pose.translate(HANDSET_X + horizontalAdjustment, HANDSET_Y, HANDSET_Z);
         pose.rotate(Axis.YP.rotationDegrees(6));
         pose.rotate(Axis.XP.rotationDegrees(-4));
         pose.rotate(Axis.ZP.rotationDegrees(-5));
@@ -242,7 +241,7 @@ public final class CallHandsetVisual {
     }
 
     private static void frontCamera(PoseStack pose, SubmitNodeCollector out, String model, boolean unfolded) {
-        if (model.equals(PhoneHandset.MI_9T) || model.equals("handset_009") && !unfolded) return;
+        if (model.equals(PhoneHandset.MI_9T)) return;
         boolean notch = model.equals("handset_013");
         boolean island = model.equals("handset_001") || model.equals("handset_004") || model.equals("handset_005");
         float x = model.equals("handset_008") && !unfolded ? .28f : 0;
@@ -293,7 +292,7 @@ public final class CallHandsetVisual {
         pose.scale(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
         pose.rotate(Axis.YP.rotationDegrees(180));
         String id = handset.model();
-        if (unfolded && PhoneHandMode.foldable(id)) id += "_open";
+        if (PhoneHandMode.alwaysOpen(id) || unfolded && PhoneHandMode.foldable(id)) id += "_open";
         submitModel(pose, out, light, handset, id);
         if (handset.model().equals(PhoneHandset.MI_9T) && extension > .001f) {
             pose.translate(0, extension * .057f, 0);
