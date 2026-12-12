@@ -1,1 +1,202 @@
-{"texture_size":[64,64],"textures":{"all":"vaporworks:item/neutral/handset_003_body","particle":"vaporworks:item/neutral/handset_003_body","shell":"vaporworks:item/neutral/handset_003_body","display":"vaporworks:item/call_screen"},"display":{"gui":{"rotation":[20,145,-8],"translation":[0,0,0],"scale":[0.9,0.9,0.9]},"ground":{"rotation":[0,0,0],"translation":[0,5,0],"scale":[1.1,1.1,1.1]},"firstperson_righthand":{"rotation":[0,180,0],"translation":[-0.8,0.9,-2.6],"scale":[0.55,0.55,0.55]},"thirdperson_righthand":{"rotation":[0,90,0],"translation":[0,5,1],"scale":[1.35,1.35,1.35]},"firstperson_lefthand":{"rotation":[0,180,0],"translation":[0.8,0.9,-2.6],"scale":[0.55,0.55,0.55]},"thirdperson_lefthand":{"rotation":[0,-90,0],"translation":[0,5,1],"scale":[1.35,1.35,1.35]},"fixed":{"rotation":[0,180,0],"translation":[0,0,0],"scale":[1,1,1]}},"elements":[{"name":"oversized metal frame","from":[3.5,-0.2,6.9],"to":[12.5,16.2,9.1],"faces":{"north":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"south":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"east":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"west":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"up":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"down":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0}}},{"name":"front black glass","from":[3.6,0,6.65],"to":[12.4,16,6.93],"faces":{"north":{"uv":[0,0,16,16],"texture":"#display"},"south":{"uv":[0,0,16,16],"texture":"#display"},"east":{"uv":[0,0,16,16],"texture":"#display"},"west":{"uv":[0,0,16,16],"texture":"#display"},"up":{"uv":[0,0,16,16],"texture":"#display"},"down":{"uv":[0,0,16,16],"texture":"#display"}},"shade":true},{"name":"large lit display","from":[3.72,0.2,6.58],"to":[12.28,15.8,6.72],"faces":{"north":{"uv":[0,0,16,16],"texture":"#display"},"south":{"uv":[0,0,16,16],"texture":"#display"},"east":{"uv":[0,0,16,16],"texture":"#display"},"west":{"uv":[0,0,16,16],"texture":"#display"},"up":{"uv":[0,0,16,16],"texture":"#display"},"down":{"uv":[0,0,16,16],"texture":"#display"}},"shade":true},{"name":"earpiece","from":[7.9,15.2,6.7],"to":[8.1,15.3,6.72],"faces":{"north":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"south":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"east":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"west":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"up":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"down":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"}}},{"name":"Pixel camera bar","from":[3.7,11.8,9.05],"to":[12.3,14.3,9.65],"faces":{"north":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"south":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"east":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"west":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"up":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"down":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"}}},{"name":"lens 0","from":[5,12.6,9.6],"to":[6.2,13.799999999999999,9.85],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"up":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"down":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},{"name":"lens 1","from":[7,12.6,9.6],"to":[8.2,13.799999999999999,9.85],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"up":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"down":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},{"name":"lens 2","from":[9,12.6,9.6],"to":[10.2,13.799999999999999,9.85],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"up":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"down":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}}]}
+{
+  "texture_size": [
+    64,
+    64
+  ],
+  "textures": {
+    "all": "vaporworks:item/neutral/handset_003_body",
+    "particle": "vaporworks:item/neutral/handset_003_body",
+    "shell": "vaporworks:item/neutral/handset_003_body",
+    "display": "vaporworks:item/call_screen",
+    "hardware": "vaporworks:item/neutral/handset_009_cover"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        20,
+        145,
+        -8
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.9,
+        0.9,
+        0.9
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        5,
+        0
+      ],
+      "scale": [
+        1.1,
+        1.1,
+        1.1
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        -0.8,
+        0.9,
+        -2.6
+      ],
+      "scale": [
+        0.55,
+        0.55,
+        0.55
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "translation": [
+        0,
+        5,
+        1
+      ],
+      "scale": [
+        1.35,
+        1.35,
+        1.35
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        0.8,
+        0.9,
+        -2.6
+      ],
+      "scale": [
+        0.55,
+        0.55,
+        0.55
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "translation": [
+        0,
+        5,
+        1
+      ],
+      "scale": [
+        1.35,
+        1.35,
+        1.35
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "elements": [
+    {"name":"oversized metal frame","from":[3.5,0.3,6.9],"to":[12.5,15.7,9.1],"faces":{"north":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"south":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"east":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"west":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0}}},
+    {"name":"oversized metal frame lower bevel","from":[3.724,-0.2,6.9],"to":[12.276,-0.033,9.1],"faces":{"north":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"south":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"east":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"west":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"down":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0}}},
+    {"name":"oversized metal frame upper bevel","from":[3.724,16.033,6.9],"to":[12.276,16.2,9.1],"faces":{"north":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"south":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"east":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"west":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"up":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0}}},
+    {"name":"oversized metal frame lower bevel","from":[3.567,-0.033,6.9],"to":[12.433,0.133,9.1],"faces":{"north":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"south":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"east":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"west":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"down":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0}}},
+    {"name":"oversized metal frame upper bevel","from":[3.567,15.867,6.9],"to":[12.433,16.033,9.1],"faces":{"north":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"south":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"east":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"west":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"up":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0}}},
+    {"name":"oversized metal frame lower bevel","from":[3.507,0.133,6.9],"to":[12.493,0.3,9.1],"faces":{"north":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"south":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"east":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"west":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"down":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0}}},
+    {"name":"oversized metal frame upper bevel","from":[3.507,15.7,6.9],"to":[12.493,15.867,9.1],"faces":{"north":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"south":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"east":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"west":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"up":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0}}},
+    {"name":"front black glass","from":[3.6,0.46,6.65],"to":[12.4,15.54,6.93],"faces":{"north":{"uv":[0,0,16,16],"texture":"#display"},"south":{"uv":[0,0,16,16],"texture":"#display"},"east":{"uv":[0,0,16,16],"texture":"#display"},"west":{"uv":[0,0,16,16],"texture":"#display"}}},
+    {"name":"front black glass lower bevel","from":[3.806,0.0,6.65],"to":[12.194,0.153,6.93],"faces":{"north":{"uv":[0,0,16,16],"texture":"#display"},"south":{"uv":[0,0,16,16],"texture":"#display"},"east":{"uv":[0,0,16,16],"texture":"#display"},"west":{"uv":[0,0,16,16],"texture":"#display"},"down":{"uv":[0,0,16,16],"texture":"#display"}}},
+    {"name":"front black glass upper bevel","from":[3.806,15.847,6.65],"to":[12.194,16.0,6.93],"faces":{"north":{"uv":[0,0,16,16],"texture":"#display"},"south":{"uv":[0,0,16,16],"texture":"#display"},"east":{"uv":[0,0,16,16],"texture":"#display"},"west":{"uv":[0,0,16,16],"texture":"#display"},"up":{"uv":[0,0,16,16],"texture":"#display"}}},
+    {"name":"front black glass lower bevel","from":[3.662,0.153,6.65],"to":[12.338,0.307,6.93],"faces":{"north":{"uv":[0,0,16,16],"texture":"#display"},"south":{"uv":[0,0,16,16],"texture":"#display"},"east":{"uv":[0,0,16,16],"texture":"#display"},"west":{"uv":[0,0,16,16],"texture":"#display"},"down":{"uv":[0,0,16,16],"texture":"#display"}}},
+    {"name":"front black glass upper bevel","from":[3.662,15.693,6.65],"to":[12.338,15.847,6.93],"faces":{"north":{"uv":[0,0,16,16],"texture":"#display"},"south":{"uv":[0,0,16,16],"texture":"#display"},"east":{"uv":[0,0,16,16],"texture":"#display"},"west":{"uv":[0,0,16,16],"texture":"#display"},"up":{"uv":[0,0,16,16],"texture":"#display"}}},
+    {"name":"front black glass lower bevel","from":[3.606,0.307,6.65],"to":[12.394,0.46,6.93],"faces":{"north":{"uv":[0,0,16,16],"texture":"#display"},"south":{"uv":[0,0,16,16],"texture":"#display"},"east":{"uv":[0,0,16,16],"texture":"#display"},"west":{"uv":[0,0,16,16],"texture":"#display"},"down":{"uv":[0,0,16,16],"texture":"#display"}}},
+    {"name":"front black glass upper bevel","from":[3.606,15.54,6.65],"to":[12.394,15.693,6.93],"faces":{"north":{"uv":[0,0,16,16],"texture":"#display"},"south":{"uv":[0,0,16,16],"texture":"#display"},"east":{"uv":[0,0,16,16],"texture":"#display"},"west":{"uv":[0,0,16,16],"texture":"#display"},"up":{"uv":[0,0,16,16],"texture":"#display"}}},
+    {"name":"large lit display","from":[3.72,0.66,6.58],"to":[12.28,15.34,6.72],"faces":{"north":{"uv":[0,0,16,16],"texture":"#display"},"south":{"uv":[0,0,16,16],"texture":"#display"},"east":{"uv":[0,0,16,16],"texture":"#display"},"west":{"uv":[0,0,16,16],"texture":"#display"}}},
+    {"name":"large lit display lower bevel","from":[3.926,0.2,6.58],"to":[12.074,0.353,6.72],"faces":{"north":{"uv":[0,0,16,16],"texture":"#display"},"south":{"uv":[0,0,16,16],"texture":"#display"},"east":{"uv":[0,0,16,16],"texture":"#display"},"west":{"uv":[0,0,16,16],"texture":"#display"},"down":{"uv":[0,0,16,16],"texture":"#display"}}},
+    {"name":"large lit display upper bevel","from":[3.926,15.647,6.58],"to":[12.074,15.8,6.72],"faces":{"north":{"uv":[0,0,16,16],"texture":"#display"},"south":{"uv":[0,0,16,16],"texture":"#display"},"east":{"uv":[0,0,16,16],"texture":"#display"},"west":{"uv":[0,0,16,16],"texture":"#display"},"up":{"uv":[0,0,16,16],"texture":"#display"}}},
+    {"name":"large lit display lower bevel","from":[3.782,0.353,6.58],"to":[12.218,0.507,6.72],"faces":{"north":{"uv":[0,0,16,16],"texture":"#display"},"south":{"uv":[0,0,16,16],"texture":"#display"},"east":{"uv":[0,0,16,16],"texture":"#display"},"west":{"uv":[0,0,16,16],"texture":"#display"},"down":{"uv":[0,0,16,16],"texture":"#display"}}},
+    {"name":"large lit display upper bevel","from":[3.782,15.493,6.58],"to":[12.218,15.647,6.72],"faces":{"north":{"uv":[0,0,16,16],"texture":"#display"},"south":{"uv":[0,0,16,16],"texture":"#display"},"east":{"uv":[0,0,16,16],"texture":"#display"},"west":{"uv":[0,0,16,16],"texture":"#display"},"up":{"uv":[0,0,16,16],"texture":"#display"}}},
+    {"name":"large lit display lower bevel","from":[3.726,0.507,6.58],"to":[12.274,0.66,6.72],"faces":{"north":{"uv":[0,0,16,16],"texture":"#display"},"south":{"uv":[0,0,16,16],"texture":"#display"},"east":{"uv":[0,0,16,16],"texture":"#display"},"west":{"uv":[0,0,16,16],"texture":"#display"},"down":{"uv":[0,0,16,16],"texture":"#display"}}},
+    {"name":"large lit display upper bevel","from":[3.726,15.34,6.58],"to":[12.274,15.493,6.72],"faces":{"north":{"uv":[0,0,16,16],"texture":"#display"},"south":{"uv":[0,0,16,16],"texture":"#display"},"east":{"uv":[0,0,16,16],"texture":"#display"},"west":{"uv":[0,0,16,16],"texture":"#display"},"up":{"uv":[0,0,16,16],"texture":"#display"}}},
+    {"name":"earpiece","from":[7.9,15.2,6.7],"to":[8.1,15.3,6.72],"faces":{"north":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"south":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"east":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"west":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"up":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"down":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"}}},
+    {"name":"Pixel camera bar","from":[3.7,11.8,9.05],"to":[12.3,14.3,9.65],"faces":{"north":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"south":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"east":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"west":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"up":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"},"down":{"uv":[8.0,0.0,11.75,3.75],"texture":"#all"}}},
+    {"name":"lens 0","from":[5,13.14,9.6],"to":[6.2,13.26,9.85],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
+    {"name":"lens 0 lower bevel","from":[5.183,12.6,9.6],"to":[6.017,12.87,9.85],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"down":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
+    {"name":"lens 0 upper bevel","from":[5.183,13.53,9.6],"to":[6.017,13.8,9.85],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"up":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
+    {"name":"lens 0 lower bevel","from":[5.017,12.87,9.6],"to":[6.183,13.14,9.85],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"down":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
+    {"name":"lens 0 upper bevel","from":[5.017,13.26,9.6],"to":[6.183,13.53,9.85],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"up":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
+    {"name":"lens 0 optical glass","from":[5.14,13.135,9.84],"to":[6.06,13.265,9.875],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
+    {"name":"lens 0 optical glass lower bevel","from":[5.274,12.74,9.84],"to":[5.926,12.938,9.875],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"down":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
+    {"name":"lens 0 optical glass upper bevel","from":[5.274,13.462,9.84],"to":[5.926,13.66,9.875],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"up":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
+    {"name":"lens 0 optical glass lower bevel","from":[5.153,12.938,9.84],"to":[6.047,13.135,9.875],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"down":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
+    {"name":"lens 0 optical glass upper bevel","from":[5.153,13.265,9.84],"to":[6.047,13.462,9.875],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"up":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
+    {"name":"lens 1","from":[7,13.14,9.6],"to":[8.2,13.26,9.85],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
+    {"name":"lens 1 lower bevel","from":[7.183,12.6,9.6],"to":[8.017,12.87,9.85],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"down":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
+    {"name":"lens 1 upper bevel","from":[7.183,13.53,9.6],"to":[8.017,13.8,9.85],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"up":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
+    {"name":"lens 1 lower bevel","from":[7.017,12.87,9.6],"to":[8.183,13.14,9.85],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"down":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
+    {"name":"lens 1 upper bevel","from":[7.017,13.26,9.6],"to":[8.183,13.53,9.85],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"up":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
+    {"name":"lens 1 optical glass","from":[7.14,13.135,9.84],"to":[8.06,13.265,9.875],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
+    {"name":"lens 1 optical glass lower bevel","from":[7.274,12.74,9.84],"to":[7.926,12.938,9.875],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"down":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
+    {"name":"lens 1 optical glass upper bevel","from":[7.274,13.462,9.84],"to":[7.926,13.66,9.875],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"up":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
+    {"name":"lens 1 optical glass lower bevel","from":[7.153,12.938,9.84],"to":[8.047,13.135,9.875],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"down":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
+    {"name":"lens 1 optical glass upper bevel","from":[7.153,13.265,9.84],"to":[8.047,13.462,9.875],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"up":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
+    {"name":"lens 2","from":[9,13.14,9.6],"to":[10.2,13.26,9.85],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
+    {"name":"lens 2 lower bevel","from":[9.183,12.6,9.6],"to":[10.017,12.87,9.85],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"down":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
+    {"name":"lens 2 upper bevel","from":[9.183,13.53,9.6],"to":[10.017,13.8,9.85],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"up":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
+    {"name":"lens 2 lower bevel","from":[9.017,12.87,9.6],"to":[10.183,13.14,9.85],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"down":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
+    {"name":"lens 2 upper bevel","from":[9.017,13.26,9.6],"to":[10.183,13.53,9.85],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"up":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
+    {"name":"lens 2 optical glass","from":[9.14,13.135,9.84],"to":[10.06,13.265,9.875],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
+    {"name":"lens 2 optical glass lower bevel","from":[9.274,12.74,9.84],"to":[9.926,12.938,9.875],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"down":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
+    {"name":"lens 2 optical glass upper bevel","from":[9.274,13.462,9.84],"to":[9.926,13.66,9.875],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"up":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
+    {"name":"lens 2 optical glass lower bevel","from":[9.153,12.938,9.84],"to":[10.047,13.135,9.875],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"down":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
+    {"name":"lens 2 optical glass upper bevel","from":[9.153,13.265,9.84],"to":[10.047,13.462,9.875],"faces":{"north":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"south":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"east":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"west":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"},"up":{"uv":[12.0,0.0,15.75,3.75],"texture":"#all"}}},
+    {"name":"hardware/side power key","from":[12.45,11.2,7.39],"to":[12.64,12.35,7.66],"faces":{"north":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"south":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"east":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"west":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"up":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"down":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0}}},
+    {"name":"hardware/volume rail","from":[3.36,10.9,7.39],"to":[3.57,13.0,7.66],"faces":{"north":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"south":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"east":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"west":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"up":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0},"down":{"uv":[4.0,0.0,7.75,3.75],"texture":"#shell","tintindex":0}}},
+    {"name":"hardware/charging port","from":[7.4,-0.218,7.83],"to":[8.6,-0.18,8.17],"faces":{"north":{"uv":[0,0,1,1],"texture":"#hardware"},"south":{"uv":[0,0,1,1],"texture":"#hardware"},"west":{"uv":[0,0,1,1],"texture":"#hardware"},"east":{"uv":[0,0,1,1],"texture":"#hardware"},"up":{"uv":[0,0,1,1],"texture":"#hardware"},"down":{"uv":[0,0,1,1],"texture":"#hardware"}}},
+    {"name":"hardware/flash","from":[8.5,13.7,9.1],"to":[8.83,14.03,9.155],"faces":{"north":{"uv":[14,2,15,3],"texture":"#hardware"},"south":{"uv":[14,2,15,3],"texture":"#hardware"},"west":{"uv":[14,2,15,3],"texture":"#hardware"},"east":{"uv":[14,2,15,3],"texture":"#hardware"},"up":{"uv":[14,2,15,3],"texture":"#hardware"},"down":{"uv":[14,2,15,3],"texture":"#hardware"}}},
+    {"name":"hardware/speaker grille","from":[5.85,-0.219,7.93],"to":[5.95,-0.18,8.07],"faces":{"north":{"uv":[0,0,1,1],"texture":"#hardware"},"south":{"uv":[0,0,1,1],"texture":"#hardware"},"west":{"uv":[0,0,1,1],"texture":"#hardware"},"east":{"uv":[0,0,1,1],"texture":"#hardware"},"up":{"uv":[0,0,1,1],"texture":"#hardware"},"down":{"uv":[0,0,1,1],"texture":"#hardware"}}},
+    {"name":"hardware/speaker grille","from":[6.11,-0.219,7.93],"to":[6.21,-0.18,8.07],"faces":{"north":{"uv":[0,0,1,1],"texture":"#hardware"},"south":{"uv":[0,0,1,1],"texture":"#hardware"},"west":{"uv":[0,0,1,1],"texture":"#hardware"},"east":{"uv":[0,0,1,1],"texture":"#hardware"},"up":{"uv":[0,0,1,1],"texture":"#hardware"},"down":{"uv":[0,0,1,1],"texture":"#hardware"}}},
+    {"name":"hardware/speaker grille","from":[6.37,-0.219,7.93],"to":[6.47,-0.18,8.07],"faces":{"north":{"uv":[0,0,1,1],"texture":"#hardware"},"south":{"uv":[0,0,1,1],"texture":"#hardware"},"west":{"uv":[0,0,1,1],"texture":"#hardware"},"east":{"uv":[0,0,1,1],"texture":"#hardware"},"up":{"uv":[0,0,1,1],"texture":"#hardware"},"down":{"uv":[0,0,1,1],"texture":"#hardware"}}},
+    {"name":"hardware/front sensor","from":[7.74,15.26,6.531],"to":[8.26,15.35,6.57],"faces":{"north":{"uv":[0,0,1,1],"texture":"#hardware"},"south":{"uv":[0,0,1,1],"texture":"#hardware"},"west":{"uv":[0,0,1,1],"texture":"#hardware"},"east":{"uv":[0,0,1,1],"texture":"#hardware"}}},
+    {"name":"hardware/front sensor lower bevel","from":[7.804,15.07,6.531],"to":[8.196,15.165,6.57],"faces":{"north":{"uv":[0,0,1,1],"texture":"#hardware"},"south":{"uv":[0,0,1,1],"texture":"#hardware"},"west":{"uv":[0,0,1,1],"texture":"#hardware"},"east":{"uv":[0,0,1,1],"texture":"#hardware"},"down":{"uv":[0,0,1,1],"texture":"#hardware"}}},
+    {"name":"hardware/front sensor upper bevel","from":[7.804,15.445,6.531],"to":[8.196,15.54,6.57],"faces":{"north":{"uv":[0,0,1,1],"texture":"#hardware"},"south":{"uv":[0,0,1,1],"texture":"#hardware"},"west":{"uv":[0,0,1,1],"texture":"#hardware"},"east":{"uv":[0,0,1,1],"texture":"#hardware"},"up":{"uv":[0,0,1,1],"texture":"#hardware"}}},
+    {"name":"hardware/front sensor lower bevel","from":[7.746,15.165,6.531],"to":[8.254,15.26,6.57],"faces":{"north":{"uv":[0,0,1,1],"texture":"#hardware"},"south":{"uv":[0,0,1,1],"texture":"#hardware"},"west":{"uv":[0,0,1,1],"texture":"#hardware"},"east":{"uv":[0,0,1,1],"texture":"#hardware"},"down":{"uv":[0,0,1,1],"texture":"#hardware"}}},
+    {"name":"hardware/front sensor upper bevel","from":[7.746,15.35,6.531],"to":[8.254,15.445,6.57],"faces":{"north":{"uv":[0,0,1,1],"texture":"#hardware"},"south":{"uv":[0,0,1,1],"texture":"#hardware"},"west":{"uv":[0,0,1,1],"texture":"#hardware"},"east":{"uv":[0,0,1,1],"texture":"#hardware"},"up":{"uv":[0,0,1,1],"texture":"#hardware"}}},
+    {"name":"hardware/front optics","from":[8.03,15.21,6.524],"to":[8.21,15.4,6.54],"faces":{"north":{"uv":[5,1,7,3],"texture":"#hardware"},"south":{"uv":[5,1,7,3],"texture":"#hardware"},"west":{"uv":[5,1,7,3],"texture":"#hardware"},"east":{"uv":[5,1,7,3],"texture":"#hardware"},"up":{"uv":[5,1,7,3],"texture":"#hardware"},"down":{"uv":[5,1,7,3],"texture":"#hardware"}}}
+  ]
+}
