@@ -144,10 +144,43 @@ public final class PhoneScreen extends Screen {
     private String handApp = "home";
     private boolean handLaunchPending;
     private boolean fromHand;
+    private boolean handDisplay, handKeyboardPointer;
+    private int handX = 118, handY = 220;
+
+    boolean handDisplay() { return handDisplay; }
+
+    void handDisplay(boolean value) {
+        handDisplay = value;
+        if (minecraft != null) rebuildWidgets();
+    }
+
+    int handWidth() { return pw; }
+    int handHeight() { return flipCover() ? PhoneFold.DISPLAY_HEIGHT / 2 : ph; }
+
+    void extractHandDisplay(GuiGraphicsExtractor graphics) {
+        var mc = minecraft;
+        float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        var window = mc.getWindow();
+        int mouseX = (int) mc.mouseHandler.getScaledXPos(window);
+        int mouseY = (int) mc.mouseHandler.getScaledYPos(window);
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(-left, -top);
+        if (flipCover()) renderFlipExterior(graphics,left+pw/2,top,1);
+        else renderPhoneFace(graphics,mouseX,mouseY,partial,true);
+        if (handKeyboardPointer && !flipCover()) {
+            int x = left + handX, y = top + handY;
+            graphics.nextStratum();
+            graphics.fill(x-1,y-4,x+2,y+5,0xff121620);
+            graphics.fill(x-4,y-1,x+5,y+2,0xff121620);
+            graphics.fill(x,y-3,x+1,y+4,0xffffffff);
+            graphics.fill(x-3,y,x+4,y+1,0xffffffff);
+        }
+        graphics.pose().popMatrix();
+    }
+
 
     void openFromHand(String target) {
         fromHand = true;
-        if (PhoneFold.of(PhoneClient.device()) == PhoneFold.FLIP) PhoneHandMode.unfolded(true);
         handApp = target;
         if (theme.pinHash.isEmpty() || PhoneHandMode.unlocked(theme.pinHash)) {
             locked = false;
@@ -1041,7 +1074,7 @@ public final class PhoneScreen extends Screen {
     }
     private float handsetHinge() {
         long now=System.currentTimeMillis();
-        if(closingAt!=0){
+        if(closingAt!=0 && !fromHand){
             double fraction=(now-closingAt)/(closeDuration()*foldBeforeRetractFraction());
             float motion=hasMovingLeaf() ? PhoneFold.hingeEase(fraction) : PhoneLock.ease(fraction);
             return closingHinge*(1-motion);
@@ -1053,7 +1086,7 @@ public final class PhoneScreen extends Screen {
                 : PhoneFold.progress(elapsed);
             return handsetUnfolded?motion:1-motion;
         }
-        if(foldable==PhoneFold.FLIP&&handsetUnfolded){
+        if(!fromHand&&foldable==PhoneFold.FLIP&&handsetUnfolded){
             return PhoneFold.hingeEase((now-openedAt)/(double)PhoneFold.HINGE_DURATION_MS);
         }
         return handsetUnfolded?1:0;
@@ -1095,7 +1128,7 @@ public final class PhoneScreen extends Screen {
         webTextFocus(false);
         rebuildWidgets();
     }
-    private boolean canRotate(){return !laptop&&(foldable==null||foldable==PhoneFold.FLIP&&handsetUnfolded)&&Set.of("doom","browser","youtube").contains(app);}
+    private boolean canRotate(){return !handDisplay&&!laptop&&(foldable==null||foldable==PhoneFold.FLIP&&handsetUnfolded)&&Set.of("doom","browser","youtube").contains(app);}
     private void toggleOrientation(){requestedLandscape=!requestedLandscape;rebuildWidgets();}
     private float rotationFrom,rotationTo;
     private long rotationAt;
@@ -1115,8 +1148,8 @@ public final class PhoneScreen extends Screen {
         }
         float fit=(float)Math.min((width-24)/(252*c+456*sn),(height-24)/(456*c+252*sn));float t=Math.clamp((float)(a/(Math.PI/2)),0,1);return Math.min(1,fit)*(1-t)+fit*t;}
     private float contentAngle(){return phoneAngle()-(landscape?(float)Math.PI/2:0);}
-    private double localX(double x,double y){if(doomFullscreen&&app.equals("doom"))return x;double a=contentAngle(),dx=(x-width/2.0)/phoneScale(),dy=(y-height/2.0)/phoneScale()+hardwareOffset();return (laptop?desktopLeft()+380:left+pw/2.0)+dx*Math.cos(a)+dy*Math.sin(a);}
-    private double localY(double x,double y){if(doomFullscreen&&app.equals("doom"))return y;double a=contentAngle(),dx=(x-width/2.0)/phoneScale(),dy=(y-height/2.0)/phoneScale()+hardwareOffset();return (laptop?desktopTop()+desktopCenterY():top+ph/2.0)-dx*Math.sin(a)+dy*Math.cos(a);}
+    private double localX(double x,double y){if(handDisplay)return left+(handKeyboardPointer?handX:PhoneHandDisplay.pointer(x,y).x*pw);if(doomFullscreen&&app.equals("doom"))return x;double a=contentAngle(),dx=(x-width/2.0)/phoneScale(),dy=(y-height/2.0)/phoneScale()+hardwareOffset();return (laptop?desktopLeft()+380:left+pw/2.0)+dx*Math.cos(a)+dy*Math.sin(a);}
+    private double localY(double x,double y){if(handDisplay)return top+(handKeyboardPointer?handY:PhoneHandDisplay.pointer(x,y).y*handHeight());if(doomFullscreen&&app.equals("doom"))return y;double a=contentAngle(),dx=(x-width/2.0)/phoneScale(),dy=(y-height/2.0)/phoneScale()+hardwareOffset();return (laptop?desktopTop()+desktopCenterY():top+ph/2.0)-dx*Math.sin(a)+dy*Math.cos(a);}
     private int webTop(){return 67;}
     private int webHeight(){return ph-webTop()-18;}
     private EditBox input,red,green,blue,discName,discUrl,wallpaperPath,groupName;
@@ -2026,6 +2059,41 @@ public final class PhoneScreen extends Screen {
         if(hardware!=null)hardware.physical(event.key(),true);
         int key=logicalKey(event.key());
         if (PhoneHandMode.raised() && PhoneHandMode.matchesBind(event)) { onClose(); return true; }
+        if (fromHand && PhoneCallView.matchesOpenKey(event)) {
+            if (handDisplay || comms.phase().equals("idle")) handDisplay(!handDisplay);
+            else PhoneCallView.minimize();
+            return true;
+        }
+        if (handDisplay && foldable != null && PhoneHandMode.matchesHingeBind(event)) {
+            toggleHandsetHinge();
+            hingeAt = 0;
+            rebuildWidgets();
+            return true;
+        }
+        if (handDisplay && !flipCover() && !webFocus && !gameOpen() && !app.equals("doom")
+                && !(getFocused() instanceof net.minecraft.client.gui.components.EditBox)) {
+            int dx = event.key() == InputConstants.KEY_LEFT ? -8 : event.key() == InputConstants.KEY_RIGHT ? 8 : 0;
+            int dy = event.key() == InputConstants.KEY_UP ? -8 : event.key() == InputConstants.KEY_DOWN ? 8 : 0;
+            if (dx != 0 || dy != 0) {
+                if (!handKeyboardPointer) {
+                    var window = minecraft.getWindow();
+                    var pointer = PhoneHandDisplay.pointer(minecraft.mouseHandler.getScaledXPos(window), minecraft.mouseHandler.getScaledYPos(window));
+                    handX = pointer.x >= 0 && pointer.x <= 1 ? (int) (pointer.x * pw) : pw / 2;
+                    handY = pointer.y >= 0 && pointer.y <= 1 ? (int) (pointer.y * ph) : ph / 2;
+                }
+                handKeyboardPointer = true;
+                handX = Math.clamp(handX + dx, 1, pw - 2);
+                handY = Math.clamp(handY + dy, 1, ph - 2);
+                return true;
+            }
+            if (handKeyboardPointer && (event.key() == InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_NUMPADENTER)) {
+                var click = new net.minecraft.client.input.MouseButtonEvent(-10000,-10000,
+                        new net.minecraft.client.input.MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, event.modifiers()));
+                mouseClicked(click,false);
+                mouseReleased(click);
+                return true;
+            }
+        }
         if(!comms.phase().equals("idle")&&(event.key()==InputConstants.KEY_ESCAPE||PhoneCallView.matchesOpenKey(event))){
             PhoneCallView.minimize();return true;
         }
@@ -2064,7 +2132,7 @@ public final class PhoneScreen extends Screen {
         if((key==257||key==335)&&input!=null&&input.isFocused()){sendMessage();return true;}return super.keyPressed(event);
     }
     @Override public boolean keyReleased(KeyEvent event){if(hardware!=null)hardware.physical(event.key(),false);if(theme.bricked)return true;if(gameOpen()&&game.kind==PhoneGame.Kind.DINO){if(event.key()==InputConstants.KEY_SPACE||event.key()==InputConstants.KEY_UP||event.key()==InputConstants.KEY_W)game.dino.releaseJump();if(event.key()==InputConstants.KEY_DOWN||event.key()==InputConstants.KEY_S)game.dino.duck(false);}if(webOpen()&&webFocus){browser.key(webKey(event.key()),webMods(event.modifiers()),false);return true;}if(app.equals("doom")&&doom!=null){doom.key(PhoneDoom.scan(event.key()),false);return true;}return super.keyReleased(event);}
-    @Override public void onClose(){closeWorldPhoto();cancelCamera();cancelVoice();stopAudio();webTextFocus(false);if(browser!=null){browser.detach();browser=null;}if(closingAt==0){if(doomMouse)doomCapture(false);if(doom!=null){doom.close();doom=null;}closingHinge=handsetHinge();closingAt=System.currentTimeMillis();}}
+    @Override public void onClose(){closeWorldPhoto();cancelCamera();cancelVoice();stopAudio();webTextFocus(false);if(browser!=null){browser.detach();browser=null;}if(closingAt==0){if(doomMouse)doomCapture(false);if(doom!=null){doom.close();doom=null;}closingHinge=fromHand?0:handsetHinge();closingAt=System.currentTimeMillis();}}
 
     @Override public void tick(){
         if (handLaunchPending && comms.phase().equals("idle")) launchHandApp();
@@ -2135,6 +2203,7 @@ public final class PhoneScreen extends Screen {
     }
     @Override public void extractBackground(GuiGraphicsExtractor g,int mx,int my,float partial){}
     @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float partial){
+        if (PhoneHandDisplay.active()) return;
         if(doomFullscreen&&app.equals("doom")){doomFullscreenRender(g,mx,my,partial);return;}
         desktopMouseX=localX(mx,my);desktopMouseY=localY(mx,my);
         g.fill(0,0,width,height,0x77000000);
@@ -2189,7 +2258,25 @@ public final class PhoneScreen extends Screen {
             FoldableShell.bezel(g,left,top,pw,ph,foldable.radius,handsetPaint(),hinge==0&&foldable!=PhoneFold.FLIP);
         }
         renderPhoneFace(g,mx,my,partial,true);
+        drawMiPopup(g);
         g.pose().popMatrix();
+    }
+
+    float callAspect() {
+        return pw > 280 ? 236f / 440f : (pw - 8f) / (ph - 50);
+    }
+
+    private void drawMiPopup(GuiGraphicsExtractor g) {
+        if (!mi9t()) return;
+        float extension = com.createfly.vaporworks.clientonly.CallHandsetVisual.extension(true);
+        int height = Math.round(19 * extension);
+        if (height <= 0) return;
+        int x = left + pw / 5, y = top - height;
+        PhoneButton.rounded(g, x, y, 35, height + 1, 3, 0xff252936);
+        if (height > 6) {
+            PhoneButton.rounded(g, x + 8, y + 3, 15, Math.min(12, height - 4), 3, 0xff080b15);
+            PhoneButton.rounded(g, x + 13, y + 5, 5, Math.min(5, height - 5), 2, 0xff465e83);
+        }
     }
 
     private void renderFlip(GuiGraphicsExtractor g,float partial,float hinge){
@@ -2374,8 +2461,8 @@ public final class PhoneScreen extends Screen {
         else if(comms.phase().equals("idle")&&!home&&!webApp(app))large(g,title,left+39,top+44,Math.min(landscape&&app.equals("doom")?1f:1.15f,(pw-55f)/Math.max(1,font.width(PhoneTheme.label(title)))),fg);
         if(!comms.phase().equals("idle")){
             if(comms.phase().equals("active")&&VoiceBridgeCalls.peerCamera()){
-                PhoneCallView.drawCall(g,left+16,top+77,pw-32,Math.max(1,ph-255));
-                center(g,PhoneCallView.phase(),top+ph-174,fg);
+                PhoneCallView.drawCall(g,left+4,top+33,pw-8,ph-50);
+                PhoneTypography.centered(g, font, PhoneCallView.phase(), left+pw/2, top+51, 10, pw-16, 0xffffffff);
             }else{
                 PhoneButton.rounded(g,left+pw/2-36,top+ph/3-89,72,72,36,theme.accent());
                 if(!PhoneAvatars.draw(g,comms.peer(),left+pw/2,top+ph/3-53,64))large(g,comms.name().isEmpty()?"?":comms.name().substring(0,1).toUpperCase(Locale.ROOT),left+pw/2-9,top+ph/3-69,2.4f,0xffffffff);
@@ -2873,7 +2960,7 @@ public final class PhoneScreen extends Screen {
     }
     private net.minecraft.client.input.MouseButtonEvent pointer(net.minecraft.client.input.MouseButtonEvent e){return new net.minecraft.client.input.MouseButtonEvent(localX(e.x(),e.y()),localY(e.x(),e.y()),e.buttonInfo());}
     @Override public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent e,boolean doubleClick){
-        if(foldable!=null&&closingAt==0&&opening()>=.99f&&!hingeMoving()
+        if(!handDisplay&&foldable!=null&&closingAt==0&&opening()>=.99f&&!hingeMoving()
                 &&!doomFullscreen&&!doomMouseCaptured()&&hingeButtonHit(e.x(),e.y())){
             if(e.button()==InputConstants.MOUSE_BUTTON_LEFT){hingeButtonPressed=true;toggleHandsetHinge();}
             return true;
@@ -3003,7 +3090,7 @@ public final class PhoneScreen extends Screen {
         double fraction=Math.clamp((yy-viewportTop()-thumb/2.0)/Math.max(1,h-thumb),0,1);
         if(conversation())chatScroll=chatTarget=(1-fraction)*scrollLimit;else contactScroll=contactTarget=fraction*scrollLimit;
     }
-    @Override public void mouseMoved(double x,double y){if(flipCover()||hingeMoving())return;if(webOpen()&&webInside(localX(x,y),localY(x,y)))browser.mouse(503,webX(localX(x,y)),webY(localY(x,y)),0);if(doomMouseCaptured())return;super.mouseMoved(localX(x,y),localY(x,y));}
+    @Override public void mouseMoved(double x,double y){handKeyboardPointer=false;if(flipCover()||hingeMoving())return;if(webOpen()&&webInside(localX(x,y),localY(x,y)))browser.mouse(503,webX(localX(x,y)),webY(localY(x,y)),0);if(doomMouseCaptured())return;super.mouseMoved(localX(x,y),localY(x,y));}
     @Override public boolean mouseScrolled(double x,double y,double horizontal,double vertical){
         if(flipCover()||hingeMoving()||theme.bricked||lockVisible()||closingAt>0)return true;
         if(hardware!=null&&hardware.scroll(localX(x,y),localY(x,y),horizontal,vertical))return true;

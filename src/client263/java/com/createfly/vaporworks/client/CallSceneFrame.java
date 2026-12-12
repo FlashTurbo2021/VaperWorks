@@ -140,7 +140,8 @@ record CallSceneFrame(CallScene.Lens lens, Vector4f sky, List<Cell> blocks,
         return new Figure(entity.getId(), BuiltInRegistries.ENTITY_TYPE.getId(entity.getType()),
                 entity.position().subtract(offset), Mth.wrapDegrees(entity instanceof LivingEntity ? entity.getYHeadRot() : entity.getYRot()),
                 Mth.wrapDegrees(entity.getXRot()),
-                Mth.wrapDegrees(entity.getVisualRotationYInDegrees()), entity.getPose(),
+                Mth.wrapDegrees(entity.getVisualRotationYInDegrees()),
+                CallWorldCamera.gliding(entity) ? Pose.FALL_FLYING : entity.getPose(),
                 mc.getEntityRenderDispatcher().getPackedLightCoords(entity, 1), currentEmote(entity), items,
                 CallSceneFigureVisual.capture(entity, equipment));
     }

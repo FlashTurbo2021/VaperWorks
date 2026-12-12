@@ -2,6 +2,7 @@ package com.createfly.vaporworks.clientonly;
 
 import com.createfly.vaporworks.client.CallScreenTexture;
 import com.createfly.vaporworks.client.PhoneCallView;
+import com.createfly.vaporworks.client.PhoneHandDisplay;
 import com.createfly.vaporworks.client.PhoneHandMode;
 import com.createfly.vaporworks.client.PhoneHandset;
 import com.createfly.vaporworks.client.PhoneWorldPhoto;
@@ -56,6 +57,11 @@ public final class CallHandsetVisual {
         };
     }
 
+    public static float callAspect(String model, boolean unfolded) {
+        float aspect = screen(model, unfolded).aspect();
+        return aspect > .70f ? 236f / 440f : aspect;
+    }
+
     private static final class Popup {
         private boolean open;
         private float start;
@@ -89,7 +95,8 @@ public final class CallHandsetVisual {
     }
     private static final float SCREEN_LEFT = -.415f, SCREEN_RIGHT = .415f;
     private static final float SCREEN_BOTTOM = -.754f, SCREEN_TOP = .787f;
-    private static final float HANDSET_X = -.411f, HANDSET_Y = -.048f, HANDSET_Z = -.71f;
+    private static final float HANDSET_X = -.411f, HANDSET_Y = -.083f, HANDSET_Z = -.71f;
+    private static final float GRIP_Y = -.270f;
 
     private CallHandsetVisual() {}
 
@@ -115,14 +122,28 @@ public final class CallHandsetVisual {
         shell(pose, out, light, handset, extension(true), unfolded);
         Screen screen = screen(handset.model(), unfolded);
         screen.position(pose);
+        boolean apps = PhoneHandDisplay.active();
+        if (apps) {
+            var game = Minecraft.getInstance().gameRenderer.gameRenderState();
+            var camera = game.levelRenderState.cameraRenderState;
+            var projection = new net.minecraft.client.renderer.Projection();
+            projection.setupPerspective(.05f, camera.depthFar, camera.hudFov,
+                    game.windowRenderState.width, game.windowRenderState.height);
+            float sourceAspect = PhoneHandDisplay.aspect();
+            float halfWidth = (SCREEN_RIGHT - SCREEN_LEFT) / 2 * Math.min(1, sourceAspect / screen.aspect());
+            float halfHeight = (SCREEN_TOP - SCREEN_BOTTOM) / 2 * Math.min(1, screen.aspect() / sourceAspect);
+            float center = (SCREEN_BOTTOM + SCREEN_TOP) / 2;
+            PhoneHandDisplay.locate(projection.getMatrix(new org.joml.Matrix4f()).mul(pose.last().pose()),
+                    -halfWidth, halfWidth, center-halfHeight, center+halfHeight, FRONT + .005f);
+        }
         float radius = handset.model().equals(PhoneHandset.MI_9T) ? .054f : .093f;
-        boolean showLauncher = PhoneHandMode.raised() && PhoneCallView.showingHandMenu() && !PhoneCallView.showingCallHandset();
-        if (!showLauncher) display(pose, out, SHELL, 0xff0a0e15, radius, 0);
+        boolean showLauncher = !apps && PhoneHandMode.raised() && PhoneCallView.showingHandMenu() && !PhoneCallView.showingCallHandset();
+        if (!showLauncher) display(pose, out, SHELL, 0xff0a0e15, radius, 0, false);
         if (PhoneCallView.screenReady()) {
             float aspect = screen.aspect();
             float sourceAspect = CallScreenTexture.aspect();
-            if (Math.abs(aspect / sourceAspect - 1) < .03f) {
-                display(pose, out, CallScreenTexture.ID, -1, radius, .003f);
+            if (Math.abs(aspect / sourceAspect - 1) < .001f) {
+                display(pose, out, CallScreenTexture.ID, -1, radius, .003f, false);
             } else {
                 float halfWidth = (SCREEN_RIGHT - SCREEN_LEFT) / 2 * Math.min(1, sourceAspect / aspect);
                 float halfHeight = (SCREEN_TOP - SCREEN_BOTTOM) / 2 * Math.min(1, aspect / sourceAspect);
@@ -132,11 +153,10 @@ public final class CallHandsetVisual {
                                 FRONT + .003f, 0, 1, 0, 1));
             }
         }
-        if (PhoneCallView.showingCallHandset()) {
+        if (!apps && PhoneCallView.showingCallHandset()) {
             caption(pose, out, PhoneCallView.peerName(), .663f, .012f);
             caption(pose, out, PhoneCallView.handsetStatus(), .554f, .008f);
-            if (!PhoneHandMode.raised()) caption(pose, out, PhoneCallView.handsetKey(), -.623f, .010f);
-            else menu(pose, out);
+            menu(pose, out);
         } else if (showLauncher) {
             launcher(pose, out, screen.aspect(), radius);
         }
@@ -148,28 +168,30 @@ public final class CallHandsetVisual {
         return PhoneHandMode.unfolded() && (model.equals("handset_008") || model.equals("handset_010"));
     }
 
-    private static void display(PoseStack pose, SubmitNodeCollector out, Identifier texture, int color, float radius, float lift) {
+    private static void display(PoseStack pose, SubmitNodeCollector out, Identifier texture, int color, float radius, float lift, boolean topDown) {
         out.submitCustomGeometry(pose, RenderTypes.entityCutout(texture), (p, c) -> {
             float height = SCREEN_TOP - SCREEN_BOTTOM;
             float z = FRONT + .002f + lift;
             panel(c, p, 0xf000f0, color, SCREEN_LEFT, SCREEN_BOTTOM + radius, SCREEN_RIGHT, SCREEN_TOP - radius,
-                    z, 0, 1, radius / height, 1 - radius / height);
+                    z, 0, 1, v(radius / height, topDown), v(1 - radius / height, topDown));
             for (int i = 0; i < 5; i++) {
                 float low = radius * i / 5, high = radius * (i + 1) / 5;
                 float inset = radius - (float)Math.sqrt(radius * radius - (radius-low)*(radius-low));
                 float u = inset / (SCREEN_RIGHT - SCREEN_LEFT);
                 panel(c, p, 0xf000f0, color, SCREEN_LEFT + inset, SCREEN_BOTTOM + low, SCREEN_RIGHT - inset, SCREEN_BOTTOM + high,
-                        z, u, 1-u, low/height, high/height);
+                        z, u, 1-u, v(low/height, topDown), v(high/height, topDown));
                 panel(c, p, 0xf000f0, color, SCREEN_LEFT + inset, SCREEN_TOP - high, SCREEN_RIGHT - inset, SCREEN_TOP - low,
-                        z, u, 1-u, 1-high/height, 1-low/height);
+                        z, u, 1-u, v(1-high/height, topDown), v(1-low/height, topDown));
             }
         });
     }
 
+    private static float v(float fromBottom, boolean topDown) { return topDown ? 1 - fromBottom : fromBottom; }
+
     private static void launcher(PoseStack pose, SubmitNodeCollector out, float aspect, float radius) {
         var launcher = PhoneHandMode.launcher();
         if (launcher == null) return;
-        display(pose, out, launcher.wallpaper(), -1, radius, 0);
+        display(pose, out, launcher.wallpaper(), -1, radius, 0, true);
         var time = java.time.LocalTime.now();
         caption(pose, out, "%02d:%02d".formatted(time.getHour(), time.getMinute()), .686f, .008f);
         if (PhoneHandMode.locked()) {
@@ -215,7 +237,7 @@ public final class CallHandsetVisual {
                              float x, float y, float width, float height, float layer) {
         out.submitCustomGeometry(pose, RenderTypes.entityCutout(texture), (p, c) ->
                 panel(c, p, 0xf000f0, color, x - width / 2, y - height, x + width / 2, y,
-                        FRONT + layer, 0, 1, 0, 1));
+                        FRONT + layer, 0, 1, 1, 0));
     }
 
     private static void menu(PoseStack pose, SubmitNodeCollector out) {
@@ -270,10 +292,15 @@ public final class CallHandsetVisual {
     }
 
     public static void positionLeftArm(PoseStack pose, float horizontalAdjustment) {
-        // Put the hand under the handset and let the arm extend back toward the player.
-        pose.translate(HANDSET_X + horizontalAdjustment + .102f, HANDSET_Y - .228f, HANDSET_Z + .018f);
-        pose.rotate(new Quaternionf().rotationTo(0, 1, 0, .23f, .32f, -.29f));
-        pose.scale(.53f, .53f, .53f);
+        var handset = PhoneCallView.handset(Minecraft.getInstance().player);
+        var face = screen(handset.model(), PhoneHandMode.unfolded());
+        float size = wideOpen(handset.model()) ? .27f : .31f;
+        float edge = (8 - face.right()) * MODEL_SCALE * size / 16;
+        // Anchor the wrist at the lower outside corner of the physical left hand.
+        pose.translate(HANDSET_X + horizontalAdjustment + edge + .017f,
+                GRIP_Y, HANDSET_Z + .026f);
+        pose.rotate(new Quaternionf().rotationTo(0, 1, 0, .12f, .32f, -.38f));
+        pose.scale(.46f, .46f, .46f);
         pose.translate(-6 / 16f, -12 / 16f, 0);
     }
 

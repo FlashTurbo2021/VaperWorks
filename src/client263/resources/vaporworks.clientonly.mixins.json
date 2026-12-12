@@ -27,6 +27,7 @@
     "VisualIntensityMixin",
     "PhoneEditBoxAccessor",
     "PhoneGuiAccessor",
+    "PhoneHandGuiRendererMixin",
     "PhoneDoomMouseMixin",
     "VulkanMainPassMixin",
     "VulkanRendererMixin",

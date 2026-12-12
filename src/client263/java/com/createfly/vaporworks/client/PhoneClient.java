@@ -81,9 +81,15 @@ public final class PhoneClient {
     private static Ledger ledger(){Path path=RelayClient.DIR.resolve("phone-account-"+hash(scope())+".json");if(!path.equals(ledgerPath)){ledgerPath=path;ledger=null;try{if(Files.exists(path))ledger=PhoneData.JSON.fromJson(Files.readString(path),Ledger.class);}catch(Exception ignored){}if(ledger==null)ledger=new Ledger();}return ledger;}
     private static void save(){try{write(ledgerPath,PhoneData.JSON.toJson(ledger));}catch(Exception e){ClientMod.LOG.warn("Cannot save phone account",e);}}
     public static void open(){Minecraft.getInstance().gui.setScreen(new PhoneScreen(snapshot()));}
+    static void openCall() {
+        var screen = new PhoneScreen(snapshot());
+        screen.openFromHand("home");
+        Minecraft.getInstance().gui.setScreen(screen);
+    }
     static void openFromHand(String app) {
         var screen = new PhoneScreen(snapshot());
         screen.openFromHand(app);
+        screen.handDisplay(true);
         Minecraft.getInstance().gui.setScreen(screen);
     }
     public static void openLaptop(){Minecraft.getInstance().gui.setScreen(new PhoneScreen(snapshot(),true));}

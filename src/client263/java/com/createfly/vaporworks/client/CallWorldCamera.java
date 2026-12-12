@@ -73,6 +73,7 @@ final class CallWorldCamera {
     private Player source;
     private boolean sourceRear;
     private final int resolutionScale;
+    private int frameWidth = CallScene.WIDTH, frameHeight = CallScene.HEIGHT;
     private CallSceneFrame remoteSource;
     private WeatherEffectRenderer weather;
     private final WeatherRenderState weatherState = new WeatherRenderState();
@@ -90,6 +91,21 @@ final class CallWorldCamera {
     CallWorldCamera() { this(1); }
 
     CallWorldCamera(int resolutionScale) { this.resolutionScale = resolutionScale; }
+
+    void callAspect(float aspect) {
+        int width = Math.round(288 * aspect);
+        if (width == frameWidth && frameHeight == 288) return;
+        frameWidth = width;
+        frameHeight = 288;
+        close();
+    }
+
+    float aspect() { return (float) frameWidth / frameHeight; }
+
+    static boolean gliding(Entity entity) {
+        return entity.getPose() == net.minecraft.world.entity.Pose.FALL_FLYING
+                || entity instanceof net.minecraft.world.entity.LivingEntity living && living.isFallFlying();
+    }
 
     boolean ready(Player subject, boolean rear) {
         return source == subject && sourceRear == rear && target != null && !failed;
@@ -227,7 +243,7 @@ final class CallWorldCamera {
         long elapsed = now - nearbyTime;
         Vec3 body = subject.getPosition(delta);
         if (nearbyLens != null && source == subject && nearbyLevel == level && elapsed < 250_000_000L
-                && nearbyPose == subject.getPose() && !subject.isFallFlying()
+                && nearbyPose == subject.getPose()
                 && body.distanceToSqr(nearbySubjectPosition) < 9) {
             float alpha = (float) -Math.expm1(-elapsed / 55_000_000.0);
             Vec3 anchored = nearbyLens.position().add(body.subtract(nearbySubjectPosition));
@@ -266,7 +282,7 @@ final class CallWorldCamera {
             focus = body.subtract(alongBed.scale(.55)).add(0, .38, 0);
             desired = focus.add(acrossBed.scale(1.7)).add(alongBed.scale(.35)).add(0, 1.1, 0);
             eye = body.add(0, .48, 0);
-        } else if (subject.isFallFlying()) {
+        } else if (gliding(subject)) {
             // The gliding model extends well beyond the player's collision box.
             focus = body.add(0, .45, 0);
             desired = focus.add(forward.scale(2.85)).add(left.scale(.85)).add(0, 1.15, 0);
@@ -276,7 +292,7 @@ final class CallWorldCamera {
         }
         var hit = level.clip(new ClipContext(eye, desired, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, subject));
         if (hit.getType() != HitResult.Type.MISS) {
-            if (subject.isFallFlying()) {
+            if (gliding(subject)) {
                 Vec3 otherSide = desired.subtract(left.scale(1.7));
                 var otherHit = level.clip(new ClipContext(eye, otherSide, ClipContext.Block.VISUAL,
                         ClipContext.Fluid.NONE, subject));
@@ -368,6 +384,11 @@ final class CallWorldCamera {
         var state = dispatcher.extractEntity(entity, delta);
         state.nameTag = null;
         state.outlineColor = 0;
+        if (state instanceof net.minecraft.client.renderer.entity.state.AvatarRenderState avatar && gliding(entity)) {
+            avatar.isFallFlying = true;
+            avatar.pose = net.minecraft.world.entity.Pose.FALL_FLYING;
+            avatar.fallFlyingTimeInTicks = Math.max(6, avatar.fallFlyingTimeInTicks);
+        }
         if (figure != null) {
             if (figure.light() >= 0) state.lightCoords = figure.light();
             figure.visual().apply(mc, entity, state, camera.orientation);
@@ -405,7 +426,7 @@ final class CallWorldCamera {
     }
 
     private void createTarget() {
-        target = new TextureTarget("Phone call camera", CallScene.WIDTH * resolutionScale, CallScene.HEIGHT * resolutionScale,
+        target = new TextureTarget("Phone call camera", frameWidth * resolutionScale, frameHeight * resolutionScale,
                 com.mojang.renderpearl.api.GpuFormat.RGBA8_UNORM, com.mojang.renderpearl.api.GpuFormat.D32_FLOAT);
         projection = new ProjectionMatrixBuffer("Phone call camera projection");
     }
@@ -458,7 +479,7 @@ final class CallWorldCamera {
             pose.popPose();
         }
         submitEntities(mc, subject, camera, lens, delta, pose, nodes, rear);
-        perspective.setupPerspective(.06f, RANGE + 1, FOV, CallScene.WIDTH, CallScene.HEIGHT);
+        perspective.setupPerspective(.06f, RANGE + 1, FOV, frameWidth, frameHeight);
         var frustum = new Frustum(lens.view(), perspective.getMatrix(new Matrix4f()));
         frustum.prepare(camera.pos.x, camera.pos.y, camera.pos.z);
         weatherState.reset();
@@ -531,7 +552,7 @@ final class CallWorldCamera {
             }
             cloud.submit(nodes,camera);
         }
-        perspective.setupPerspective(.06f,RANGE+1,FOV,CallScene.WIDTH,CallScene.HEIGHT);
+        perspective.setupPerspective(.06f,RANGE+1,FOV,frameWidth,frameHeight);
         render(mc,lens,frame.sky(),nodes,frame.weather());
     }
 

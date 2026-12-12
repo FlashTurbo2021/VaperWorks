@@ -107,6 +107,8 @@ public final class PhoneHandMode {
     public static int page() { return page; }
     public static int focus() { return Math.min(selection, Math.max(0, apps().size() - 1)); }
 
+    static boolean matchesHingeBind(KeyEvent event) { return hingeBind != null && hingeBind.matches(event); }
+
     static boolean matchesBind(KeyEvent event) { return bind != null && bind.matches(event); }
 
     static ItemStack findPhone(Minecraft mc) {
@@ -131,7 +133,7 @@ public final class PhoneHandMode {
 
     private static List<Entry> entries() {
         var entries = new ArrayList<Entry>(4);
-        entries.add(new Entry("Открыть", () -> PhoneClient.openFromHand("home")));
+        entries.add(new Entry("Открыть", PhoneClient::openCall));
         if (VoiceBridgeCalls.incoming())
             entries.add(new Entry("Ответить", VoiceBridgeCalls::accept));
         if (VoiceBridgeCalls.canToggleCamera())
@@ -191,7 +193,7 @@ public final class PhoneHandMode {
 
     public static boolean key(int action, KeyEvent event) {
         var mc = Minecraft.getInstance();
-        if (!raised || mc.gui.screen() != null || !PhoneCallView.inHand()) return false;
+        if ((!raised && !calling()) || mc.gui.screen() != null || !PhoneCallView.inHand()) return false;
         int key = event.key();
         boolean confirm = key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER;
         boolean close = key == InputConstants.KEY_BACKSPACE;
@@ -199,7 +201,9 @@ public final class PhoneHandMode {
                 : key == InputConstants.KEY_UP ? -4 : key == InputConstants.KEY_DOWN ? 4 : 0;
         if (!confirm && !close && step == 0) return false;
         if (action == InputConstants.PRESS || (step != 0 && action == InputConstants.REPEAT)) {
-            if (close) lower();
+            if (close) {
+                if (!calling()) lower();
+            }
             else if (!calling()) launcherKey(step, confirm);
             else {
                 var entries = entries();

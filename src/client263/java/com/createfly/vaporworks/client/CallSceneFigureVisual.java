@@ -69,9 +69,9 @@ record CallSceneFigureVisual(boolean handset, boolean invisible, Direction bed, 
                 armor.showBasePlate(), armor.isMarker(), List.of(armor.getHeadPose(), armor.getBodyPose(),
                 armor.getLeftArmPose(), armor.getRightArmPose(), armor.getLeftLegPose(), armor.getRightLegPose())) : null;
         Flight flight = null;
-        if (living != null && living.isFallFlying()) {
+        if (living != null && CallWorldCamera.gliding(living)) {
             var wings = living.elytraAnimationState;
-            flight = new Flight(Math.clamp(living.getFallFlyingTicks(), 1, 255),
+            flight = new Flight(Math.clamp(living.getFallFlyingTicks(), 6, 255),
                     wings.getRotX(1), wings.getRotY(1), wings.getRotZ(1));
         }
         return new CallSceneFigureVisual(entity instanceof Player player && PhoneCallView.holdingHandset(player),
@@ -90,9 +90,12 @@ record CallSceneFigureVisual(boolean handset, boolean invisible, Direction bed, 
                 phone.vaporworks$setHandsetModel(PhoneCallView.handset(player),
                         CallHandsetVisual.extensionFor(player), CallHandsetVisual.unfoldedFor(player));
             }
-            if (flight != null) {
+            if (flight != null || CallWorldCamera.gliding(model)) {
                 avatar.isFallFlying = true;
-                avatar.fallFlyingTimeInTicks = flight.ticks;
+                avatar.pose = Pose.FALL_FLYING;
+                avatar.fallFlyingTimeInTicks = flight != null ? Math.max(6, flight.ticks) : 6;
+            }
+            if (flight != null) {
                 avatar.elytraRotX = flight.wingX;
                 avatar.elytraRotY = flight.wingY;
                 avatar.elytraRotZ = flight.wingZ;

@@ -10,6 +10,8 @@ import net.minecraft.resources.Identifier;
 /** Exposes the current camera attachment to the first-person handset material. */
 public final class CallScreenTexture extends AbstractTexture {
     public static final Identifier ID = Identifier.fromNamespaceAndPath("vaporworks", "item/call_screen");
+    private static final Identifier STANDBY = Identifier.fromNamespaceAndPath(
+            "vaporworks", "textures/item/phone_case_black.png");
     private static CallScreenTexture binding;
     private static float aspect = 1;
 
@@ -23,9 +25,16 @@ public final class CallScreenTexture extends AbstractTexture {
             binding = new CallScreenTexture();
             Minecraft.getInstance().getTextureManager().register(ID, binding);
         }
-        binding.texture = frame == null ? null : frame.getColorTexture();
-        binding.textureView = frame == null ? null : frame.getColorTextureView();
-        if (frame != null) aspect = (float) frame.width / frame.height;
+        if (frame == null) {
+            // A hand render extracted before the mode changed can still use this material.
+            var standby = Minecraft.getInstance().getTextureManager().getTexture(STANDBY);
+            binding.texture = standby.getTexture();
+            binding.textureView = standby.getTextureView();
+        } else {
+            binding.texture = frame.getColorTexture();
+            binding.textureView = frame.getColorTextureView();
+            aspect = (float) frame.width / frame.height;
+        }
     }
 
     public static float aspect() { return aspect; }

@@ -1,6 +1,7 @@
 package com.createfly.vaporworks.client;
 
 import com.createfly.vaporworks.clientonly.ClientMod;
+import com.createfly.vaporworks.clientonly.CallHandsetVisual;
 import com.createfly.vaporworks.clientonly.HandsetPresence;
 import com.createfly.vaporworks.clientonly.VoiceBridgeCalls;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -9,6 +10,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.core.BlockPos;
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.world.entity.HumanoidArm;
@@ -24,6 +26,9 @@ public final class PhoneCallView {
     private static CallSceneFrame remoteFrame;
     private static java.util.UUID cameraPeer;
     private static BlockPos streamOrigin;
+    private static Player nearbySubject;
+    private static Object nearbyLevel;
+    private static int nearbyStableTicks;
     private static Object streamLevel;
     private static long streamId, nextScene;
     private static final long SCENE_INTERVAL = 320_000_000L;
@@ -72,13 +77,13 @@ public final class PhoneCallView {
     public static boolean inHand() {
         Minecraft mc = Minecraft.getInstance();
         return mc.player != null && !mc.player.isSpectator() && mc.player.isAlive()
-                && (((inCall(mc) || PhoneHandMode.raised()) && worldScreen(mc)) || PhoneWorldPhoto.active())
+                && (((inCall(mc) || PhoneHandMode.raised()) && worldScreen(mc)) || PhoneHandDisplay.active() || PhoneWorldPhoto.active())
                 && mc.options.getCameraType().isFirstPerson()
                 && !mc.gui.hud.isHidden() && !mc.player.isScoping();
     }
 
     private static boolean worldScreen(Minecraft mc) {
-        return mc.gui.screen() == null || mc.gui.screen() instanceof ChatScreen;
+        return mc.gui.screen() == null || mc.gui.screen() instanceof ChatScreen || mc.gui.screen() instanceof PauseScreen;
     }
 
     private static net.minecraft.world.entity.LivingEntity.SwingDescription lastSwing;
@@ -110,6 +115,14 @@ public final class PhoneCallView {
 
     public static void tick(Minecraft mc) {
         PhoneHandMode.tick(mc);
+        Player candidate = visibleSubject(mc);
+        if (candidate == null || candidate != nearbySubject || mc.level != nearbyLevel) {
+            nearbySubject = candidate;
+            nearbyLevel = mc.level;
+            nearbyStableTicks = 0;
+        } else if (nearbyStableTicks < 6) {
+            nearbyStableTicks++;
+        }
         if (!inCall(mc)) {
             lastSwing = latestSwing = null;
             started = 0;
@@ -129,7 +142,7 @@ public final class PhoneCallView {
             } else {
                 started = 0;
             }
-            if (openCall.consumeClick() && worldScreen(mc)) PhoneClient.open();
+            if (openCall.consumeClick() && !(mc.gui.screen() instanceof PauseScreen) && worldScreen(mc)) PhoneClient.openCall();
         }
         while (openCall.consumeClick()) {
             // Discard key repeats and presses made outside a call.
@@ -165,6 +178,8 @@ public final class PhoneCallView {
 
     /** Updates the texture binding before the first-person hand pass. */
     public static void bindHandsetDisplay() {
+        var apps = PhoneHandDisplay.frame();
+        if (PhoneHandDisplay.active()) { CallScreenTexture.bind(apps); return; }
         var photo = PhoneWorldPhoto.handsetFrame();
         CallScreenTexture.bind(PhoneWorldPhoto.active() ? photo : screenReady() ? CAMERA.renderTarget() : null);
     }
@@ -177,8 +192,11 @@ public final class PhoneCallView {
             CAMERA.close();
             cameraPeer = peer;
         }
-        Player subject = visibleSubject(mc);
-        if (subject != null) {
+        var phone = mc.gui.screen() instanceof PhoneScreen screen ? screen : null;
+        CAMERA.callAspect(phone != null ? phone.callAspect()
+                : CallHandsetVisual.callAspect(handset(mc.player).model(), PhoneHandMode.unfolded()));
+        Player subject = nearbyStableTicks >= 6 ? nearbySubject : null;
+        if (subject != null && visibleSubject(mc) == subject) {
             CAMERA.capture(mc, subject);
         } else if (peer != null && remoteFrame != null && mc.level != null
                 && sceneCall.equals(VoiceBridgeCalls.sceneCallId())) {
@@ -204,7 +222,7 @@ public final class PhoneCallView {
         if (!peer.matches("[0-9a-f]{64}")) return null;
 
         var mc = Minecraft.getInstance();
-        boolean want = VoiceBridgeCalls.peerCamera() && visibleSubject(mc) == null && (inHand() || phoneGui());
+        boolean want = VoiceBridgeCalls.peerCamera() && nearbyStableTicks < 6 && (inHand() || phoneGui());
         var request = new com.google.gson.JsonObject();
         request.addProperty("id", call);
         request.addProperty("peer", peer);
@@ -251,6 +269,7 @@ public final class PhoneCallView {
 
     /** True when the current handset has a frame to show. */
     public static boolean screenReady() {
+        if (PhoneHandDisplay.active()) return PhoneHandDisplay.frame() != null;
         if (PhoneWorldPhoto.active()) return PhoneWorldPhoto.handsetFrame() != null;
         if (!VoiceBridgeCalls.peerCamera()) return false;
         return CAMERA.hasPicture();
@@ -308,10 +327,10 @@ public final class PhoneCallView {
             }
             return;
         }
-        float aspect = (float) CallScene.WIDTH / CallScene.HEIGHT;
-        float crop = Math.max(0, (1 - (float) w / h / aspect) / 2);
-        float verticalCrop = Math.max(0, (1 - (float) h / w * aspect) / 2);
-        CAMERA.blit(g, x, y, w, h, crop, verticalCrop);
+        float aspect = CAMERA.aspect();
+        int dw = Math.min(w, Math.max(1, Math.round(h * aspect)));
+        int dh = Math.min(h, Math.max(1, Math.round(w / aspect)));
+        CAMERA.blit(g, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh, 0, 0);
     }
 
     public static boolean showingCallHandset() { return inCall(Minecraft.getInstance()) && inHand() && !PhoneWorldPhoto.active(); }
