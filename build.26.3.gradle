@@ -2,7 +2,7 @@ plugins {
     id 'net.fabricmc.fabric-loom' version '1.17.21'
 }
 group = 'com.createfly.vaporworks'
-version = '2.2.51-client+mc26.3'
+version = '2.2.52-client+mc26.3'
 base { archivesName = 'vaporworks' }
 layout.buildDirectory = layout.projectDirectory.dir('build/client-26.3')
 loom {
