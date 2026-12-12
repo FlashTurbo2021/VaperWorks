@@ -4,6 +4,8 @@ on:
   push:
     tags:
       - 'v*'
+    branches:
+      - 'codex/release/v*'
 
 permissions:
   contents: read
@@ -14,8 +16,19 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Validate release tag
+        id: release
+        shell: bash
+        run: |
+          tag="${GITHUB_REF_NAME#codex/release/}"
+          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Expected a release tag in the form vMAJOR.MINOR.PATCH" >&2
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         with:
+          ref: refs/tags/${{ steps.release.outputs.tag }}
           persist-credentials: false
       - uses: actions/setup-java@v4
         with:
@@ -27,12 +40,10 @@ jobs:
       - name: Build and verify public JAR
         id: build
         shell: bash
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
         run: |
-          if [[ ! "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "Expected a release tag in the form vMAJOR.MINOR.PATCH" >&2
-            exit 1
-          fi
-          version="${GITHUB_REF_NAME#v}"
+          version="${RELEASE_TAG#v}"
           gradle --no-daemon -PminecraftTarget=26.3 -PpublicRelease build
           jar="build/client-26.3/libs/vaporworks-${version}-client+mc26.3.jar"
           python3 tools/audit_public_jar.py "$jar"
@@ -43,6 +54,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_JAR: ${{ steps.build.outputs.jar }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
         run: |
-          gh release create --repo "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" "$RELEASE_JAR" \
-            --verify-tag --title "VaperWorks ${GITHUB_REF_NAME#v} for Fabric 26.3" --notes-from-tag
+          notes="$(git for-each-ref --format='%(contents)' "refs/tags/$RELEASE_TAG")"
+          gh release create --repo "$GITHUB_REPOSITORY" "$RELEASE_TAG" "$RELEASE_JAR" \
+            --verify-tag --title "VaperWorks ${RELEASE_TAG#v} for Fabric 26.3" --notes "$notes"
