@@ -6,7 +6,7 @@ final class PhoneCasinoView {
  private static void text(GuiGraphicsExtractor g,String value,int x,int y,int color){PhoneTypography.draw(g,Minecraft.getInstance().font,PhoneTheme.label(value),x,y,color);}
  static void draw(GuiGraphicsExtractor g,int x,int y,int w,long start,int[] reels,String[] symbols,int balance,int settled,boolean won){
   long elapsed=start==0?10000:System.currentTimeMillis()-start;boolean spinning=elapsed<2400;boolean win=!spinning&&won&&elapsed<4300;
-  text(g,"ДОЛБЕРИС · JACKPOT",x+8,y,0xffffd77a);text(g,(spinning?balance:settled)+" монет",x+8,y+22,0xffefeff5);
+  text(g,"JACKPOT",x+8,y,0xffffd77a);text(g,(spinning?balance:settled)+" монет",x+8,y+22,0xffefeff5);
   PhoneButton.rounded(g,x,y+48,w,112,16,0xff292239);PhoneButton.rounded(g,x+4,y+52,w-8,104,13,0xff100e1b);
   int rw=(w-24)/3;
   for(int i=0;i<3;i++){

@@ -2,7 +2,7 @@ plugins {
     id 'net.fabricmc.fabric-loom' version '1.17.21'
 }
 group = 'com.createfly.vaporworks'
-version = '2.2.48-client+mc26.3'
+version = '2.2.49-client+mc26.3'
 base { archivesName = 'vaporworks' }
 layout.buildDirectory = layout.projectDirectory.dir('build/client-26.3')
 loom {
@@ -13,6 +13,10 @@ repositories { mavenCentral(); maven { url = 'https://maven.fabricmc.net/' }; ma
 def voicechatLocal = providers.gradleProperty('voicechatJar').orElse('/mnt/tb/PrismDir/instances/vapetest/minecraft/mods/voicechat-fabric-2.6.24+26.3.jar').get()
 def voicechatCompile = file(voicechatLocal).isFile() ? files(voicechatLocal) : 'maven.modrinth:simple-voice-chat:OLnMVWXy'
 def foxMobileBundle = providers.gradleProperty('foxMobileJar').map { file(it) }
+def publicRelease = providers.gradleProperty('publicRelease').isPresent()
+if (publicRelease && foxMobileBundle.isPresent()) {
+    throw new GradleException('A public release cannot bundle Fox Mobile')
+}
 if (foxMobileBundle.isPresent() && !foxMobileBundle.get().isFile()) {
     throw new GradleException('The Fox Mobile bundle supplied via -PfoxMobileJar does not exist')
 }
@@ -22,6 +26,9 @@ sourceSets {
         java.setSrcDirs(['src/client263/java', 'src/phoneShared/java'])
         resources.setSrcDirs(['src/client263/resources', 'src/clientOnly/resources', 'src/main/resources', 'src/client/resources'])
         resources.exclude 'assets.zip', 'fabric.mod.json', 'vaporworks.client.mixins.json', 'data/**', 'doom/**'
+        if (publicRelease) {
+            resources.exclude 'assets/vaporworks/models/item/furniture_*.json', 'assets/vaporworks/items/furniture_*.json'
+        }
     }
     clientOnlyTest {
         java.setSrcDirs(['src/client263Test/java'])

@@ -590,7 +590,8 @@ public final class PhoneScreen extends Screen {
     private void launchGame(int i){game=new PhoneGame(PhoneGame.Kind.values()[i]);go("game_"+PhoneGame.IDS[i]);}
     private String subscriptionTerm(){int m=Math.max(1,data.elytraMinutes());return m%60==0?m/60+" ч":m+" мин";}
     private java.util.List<String> homeApps(){
-        var result=new ArrayList<>(List.of("phone","max","contacts","gallery","settings","shop","market"));
+        var result=new ArrayList<>(List.of("phone","max","contacts","gallery","settings","market"));
+        if(laptop)result.add(5,"shop");
         result.add(FoxMobileApp.ID);
         result.add("camera");
         for(String id:DOWNLOADS)if(theme.installed.contains(installKey(id)))result.add(id);
@@ -622,7 +623,7 @@ public final class PhoneScreen extends Screen {
     }
 
     private void configureHomeLayout() {
-        theme.ensureWidgets();migrateWidgetGrid();var apps=homeApps();if(theme.layoutRevision<3){theme.appSlots.clear();int[] slots={16,17,18,19,12,13,14};for(int i=0;i<7;i++)theme.appSlots.put(apps.get(i),slots[i]);theme.homePages=1;theme.layoutRevision=4;theme.save();}if(theme.layoutRevision<4){theme.appSlots.replaceAll((id,slot)->PhoneHomeLayout.migrateSlot(slot));theme.layoutRevision=4;theme.save();}var previous=new LinkedHashMap<>(theme.appSlots);boolean newFox=!theme.appSlots.containsKey(FoxMobileApp.ID);PhoneHomeLayout.ensure(theme.appSlots,apps);avoidWidgetIcons();if(newFox&&theme.appSlots.get(FoxMobileApp.ID)>=20){for(int slot=0;slot<16;slot++)if(!widgetBlocksSlot(slot)){PhoneHomeLayout.move(theme.appSlots,FoxMobileApp.ID,slot);break;}}if(draggedHome.isEmpty()){theme.homePages=launcherPages();homePage=Math.min(homePage,theme.homePages-1);}if(!previous.equals(theme.appSlots))theme.save();
+        theme.ensureWidgets();migrateWidgetGrid();var apps=homeApps();if(theme.layoutRevision<3){theme.appSlots.clear();int[] slots=laptop?new int[]{16,17,18,19,12,13,14}:new int[]{16,17,18,19,12,14};for(int i=0;i<slots.length;i++)theme.appSlots.put(apps.get(i),slots[i]);theme.homePages=1;theme.layoutRevision=4;theme.save();}if(theme.layoutRevision<4){theme.appSlots.replaceAll((id,slot)->PhoneHomeLayout.migrateSlot(slot));theme.layoutRevision=4;theme.save();}var previous=new LinkedHashMap<>(theme.appSlots);boolean newFox=!theme.appSlots.containsKey(FoxMobileApp.ID);PhoneHomeLayout.ensure(theme.appSlots,apps);avoidWidgetIcons();if(newFox&&theme.appSlots.get(FoxMobileApp.ID)>=20){for(int slot=0;slot<16;slot++)if(!widgetBlocksSlot(slot)){PhoneHomeLayout.move(theme.appSlots,FoxMobileApp.ID,slot);break;}}if(draggedHome.isEmpty()){theme.homePages=launcherPages();homePage=Math.min(homePage,theme.homePages-1);}if(!previous.equals(theme.appSlots))theme.save();
     }
 
     private void homeWidgets(){
@@ -1325,6 +1326,7 @@ public final class PhoneScreen extends Screen {
         theme.save();if(doom!=null)doom.sensitivity(theme.doomSensitivity);
     }
     private void goNow(String next){
+        if(!laptop&&next.equals("shop"))next="home";
         if(!next.equals("camera"))closeWorldPhoto();
         if(!app.equals(next)){
             if(app.equals("round"))closeRound();
@@ -1455,7 +1457,10 @@ public final class PhoneScreen extends Screen {
             case "doom" -> {
                 doomWidgets(x,top+ph-82,Math.min(w,280));
             }
-            case "loot" -> button("В магазин",x,top+ph-62,w,30,()->go("shop"));
+            case "loot" -> {
+                if(laptop)button("В магазин",x,top+ph-62,w,30,()->go("shop"));
+                else button("Домой",x,top+ph-62,w,30,()->go("home"));
+            }
             case "game_blockblast","game_tetris","game_snake","game_mines","game_2048","game_sudoku","game_dino" -> {
                 if(game==null){go("home");return;}
                 gameDialogState=game.over?2:game.paused?1:0;

@@ -6,6 +6,7 @@ import sys,zipfile,json,re,io
 kseps_compatibility = {
  'com/createfly/vaporworks/clientonly/ClientSmoke.class',
  'com/createfly/vaporworks/clientonly/KsepsMonitors.class',
+ 'com/createfly/vaporworks/clientonly/FramedDeviceModels.class',
  'com/createfly/vaporworks/client/PhoneScreen.class',
 }
 for arg in sys.argv[1:]:

@@ -15,8 +15,12 @@ public final class FramedDeviceModels {
 
         String directory = model.equals("cellphone") ? "weapons/shield/" : "furniture/furniture/";
         Identifier resource = Identifier.fromNamespaceAndPath("ksepsp", "models/item/9_0/" + directory + model + ".json");
-        if (Minecraft.getInstance().getResourceManager().getResource(resource).isPresent()) return null;
+        var resources = Minecraft.getInstance().getResourceManager();
+        if (resources.getResource(resource).isPresent()) return null;
 
-        return Identifier.fromNamespaceAndPath("vaporworks", "furniture_" + model);
+        String itemModel = "furniture_" + model;
+        Identifier definition = Identifier.fromNamespaceAndPath("vaporworks", "items/" + itemModel + ".json");
+        return resources.getResource(definition).isPresent()
+                ? Identifier.fromNamespaceAndPath("vaporworks", itemModel) : null;
     }
 }

@@ -1,0 +1,48 @@
+name: Publish Fabric 26.3 release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.8.2'
+      - name: Build and verify public JAR
+        id: build
+        shell: bash
+        run: |
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Expected a release tag in the form vMAJOR.MINOR.PATCH" >&2
+            exit 1
+          fi
+          version="${GITHUB_REF_NAME#v}"
+          gradle --no-daemon -PminecraftTarget=26.3 -PpublicRelease build
+          jar="build/client-26.3/libs/vaporworks-${version}-client+mc26.3.jar"
+          python3 tools/audit_public_jar.py "$jar"
+          unzip -tq "$jar"
+          echo "jar=$jar" >> "$GITHUB_OUTPUT"
+      - name: Publish to GitHub Releases
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_JAR: ${{ steps.build.outputs.jar }}
+        run: |
+          gh release create --repo "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" "$RELEASE_JAR" \
+            --verify-tag --title "VaperWorks ${GITHUB_REF_NAME#v} for Fabric 26.3" --notes-from-tag
