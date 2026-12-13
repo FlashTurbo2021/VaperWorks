@@ -2,7 +2,7 @@ plugins {
     id 'net.fabricmc.fabric-loom' version '1.17.21'
 }
 group = 'com.createfly.vaporworks'
-version = '2.2.57-client+mc26.3'
+version = '2.2.58-client+mc26.3'
 base { archivesName = 'vaporworks' }
 layout.buildDirectory = layout.projectDirectory.dir('build/client-26.3')
 loom {
@@ -89,9 +89,10 @@ tasks.register('prepareClientOnlyGameCheck', Copy) {
     inputs.property('callGameCheck', providers.gradleProperty('callGameCheck').isPresent())
     inputs.property('laptopGameCheck', providers.gradleProperty('laptopGameCheck').isPresent())
     inputs.property('phoneGameCheck', providers.gradleProperty('phoneGameCheck').isPresent())
+    inputs.property('phoneMenuCheck', providers.gradleProperty('phoneMenuCheck').isPresent())
     doLast {
         file(layout.buildDirectory.file('verification-mod/verification.mixins.json')).text = '''{"required":true,"package":"com.createfly.vaporworks.verification.mixin","compatibilityLevel":"JAVA_25","client":["GameCaptureMixin"],"injectors":{"defaultRequire":1}}'''
-        file(layout.buildDirectory.file('verification-mod/fabric.mod.json')).text = '''{"schemaVersion":1,"id":"vaporworks_client_verification","version":"1","environment":"client","entrypoints":{"client":["com.createfly.vaporworks.clientonly.GameVerification"]},"mixins":["verification.mixins.json"]}'''.replace('com.createfly.vaporworks.clientonly.GameVerification', providers.gradleProperty('laptopGameCheck').isPresent() ? 'com.createfly.vaporworks.clientonly.LaptopVerification' : providers.gradleProperty('browserGameCheck').isPresent() ? 'com.createfly.vaporworks.clientonly.BrowserVerification' : providers.gradleProperty('musicGameCheck').isPresent() ? 'com.createfly.vaporworks.clientonly.MusicVerification' : providers.gradleProperty('callGameCheck').isPresent() ? 'com.createfly.vaporworks.clientonly.CallVerification' : providers.gradleProperty('phoneGameCheck').isPresent() ? 'com.createfly.vaporworks.clientonly.PhoneVerification' : 'com.createfly.vaporworks.clientonly.GameVerification')
+        file(layout.buildDirectory.file('verification-mod/fabric.mod.json')).text = '''{"schemaVersion":1,"id":"vaporworks_client_verification","version":"1","environment":"client","entrypoints":{"client":["com.createfly.vaporworks.clientonly.GameVerification"]},"mixins":["verification.mixins.json"]}'''.replace('com.createfly.vaporworks.clientonly.GameVerification', providers.gradleProperty('phoneMenuCheck').isPresent() ? 'com.createfly.vaporworks.client.PhoneMenuVerification' : providers.gradleProperty('laptopGameCheck').isPresent() ? 'com.createfly.vaporworks.clientonly.LaptopVerification' : providers.gradleProperty('browserGameCheck').isPresent() ? 'com.createfly.vaporworks.clientonly.BrowserVerification' : providers.gradleProperty('musicGameCheck').isPresent() ? 'com.createfly.vaporworks.clientonly.MusicVerification' : providers.gradleProperty('callGameCheck').isPresent() ? 'com.createfly.vaporworks.clientonly.CallVerification' : providers.gradleProperty('phoneGameCheck').isPresent() ? 'com.createfly.vaporworks.clientonly.PhoneVerification' : 'com.createfly.vaporworks.clientonly.GameVerification')
     }
 }
 if (providers.gradleProperty('clientOnlyGameCheck').isPresent()) {

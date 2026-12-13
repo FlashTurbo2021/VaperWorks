@@ -37,6 +37,31 @@ final class PhoneScrollList extends AbstractWidget {
         return row.enabled()||row.remove()!=null;
     }
 
+    boolean hasSelectionTarget() {
+        for (int i = 0; i < headers.size() + rows.size(); i++) if (selectable(i)) return true;
+        return false;
+    }
+
+    record KeyboardFocus(int index, String title, boolean secondary) {}
+    KeyboardFocus keyboardFocus() {
+        return new KeyboardFocus(selection, selection < headers.size() ? null : rows.get(selection - headers.size()).title(),
+                secondarySelected);
+    }
+    void restoreKeyboardFocus(KeyboardFocus focus) {
+        if (focus == null) return;
+        int index = focus.index();
+        if (focus.title() != null) {
+            for (int i = 0; i < rows.size(); i++) {
+                if (!rows.get(i).title().equals(focus.title())) continue;
+                index = i + headers.size();
+                break;
+            }
+        }
+        if (index >= 0 && select(index, 1) && selection >= headers.size()
+                && focus.secondary() && rows.get(selection - headers.size()).remove() != null) secondarySelected = true;
+        if (selection < 0) focusFirst();
+    }
+
     boolean focusFirst(){return select(0,1);}
 
     private boolean select(int start,int step){
@@ -59,6 +84,11 @@ final class PhoneScrollList extends AbstractWidget {
         super.setFocused(value);
         if(!value&&selection>=0&&selection<headers.size())headers.get(selection).setFocused(false);
         if(!value){selection=-1;secondarySelected=false;}
+    }
+
+    @Override public net.minecraft.client.gui.ComponentPath nextFocusPath(
+            net.minecraft.client.gui.navigation.FocusNavigationEvent event) {
+        return hasSelectionTarget() ? super.nextFocusPath(event) : null;
     }
 
     @Override public boolean keyPressed(KeyEvent event){
