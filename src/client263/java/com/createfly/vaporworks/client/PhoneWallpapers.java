@@ -67,7 +67,8 @@ final class PhoneWallpapers {
     static void foldable(GuiGraphicsExtractor g,PhoneTheme theme,int x,int y,int width,int height,int radius){
         String custom=theme.customWallpaper;
         boolean own=custom!=null&&filesSafe(custom);
-        String file=own?custom:"wallpaper"+Math.floorMod(theme.wallpaper,COUNT)+".png";
+        String builtin=PhoneStyle.pixel(theme.device)&&theme.wallpaper==0?"wallpaper_pixel":"wallpaper"+Math.floorMod(theme.wallpaper,COUNT);
+        String file=own?custom:builtin+".png";
         String key="foldable/"+width+"x"+height+"/"+radius+"/"+file;
         Identifier texture=TEXTURES.get(key);
         if(texture==null){

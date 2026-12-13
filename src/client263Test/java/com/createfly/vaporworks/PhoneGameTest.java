@@ -4,7 +4,43 @@ import java.util.*;
 public final class PhoneGameTest {
     private static int checks;
     private static void check(boolean ok,String why){checks++;if(!ok)throw new AssertionError(why);}
+    private static void checkArcade() {
+        var match = new PhoneGame(PhoneGame.Kind.MATCH, new Random(12));
+        for (int y = 0; y < match.height; y++) {
+            for (int x = 0; x < match.width; x++) match.board[y][x] = (x + y) % 5 + 1;
+        }
+        match.board[0][2] = 1;
+        match.board[1][1] = 1;
+        int original = Arrays.deepHashCode(match.board);
+        match.click(5, 5, false);
+        match.click(6, 5, false);
+        check(Arrays.deepHashCode(match.board) == original && match.lines == 25, "Invalid swap is undone");
+        match.click(1, 1, false);
+        match.click(1, 0, false);
+        check(match.score >= 30 && match.lines == 24, "Three matching gems clear and consume one move");
+
+        var bubbles = new PhoneGame(PhoneGame.Kind.BUBBLES, new Random(13));
+        for (var row : bubbles.board) Arrays.fill(row, 0);
+        bubbles.board[0][0] = bubbles.board[0][1] = 2;
+        bubbles.board[1][1] = 3;
+        bubbles.arcadeSelected = 2;
+        bubbles.arcadeX = 0;
+        bubbles.key(32);
+        check(bubbles.over && bubbles.won && bubbles.score == 40, "Matching bubbles clear and detached bubbles fall");
+
+        var bird = new PhoneGame(PhoneGame.Kind.BIRD, new Random(14));
+        double altitude = bird.birdY;
+        bird.tick();
+        check(bird.birdY == altitude, "Bird waits for the first input");
+        bird.key(32);
+        bird.tick();
+        check(bird.birdY < altitude, "Bird rises when the player flaps");
+        for (int i = 0; i < 80; i++) bird.tick();
+        check(bird.over && bird.score == 0, "Falling ends the run without adding points");
+    }
+
     public static void main(String[] args){
+        checkArcade();
         var dino=new PhoneGame(PhoneGame.Kind.DINO,new Random(1));
         for(int i=0;i<30;i++)dino.tick();check(dino.dino.frames==0&&dino.score==0,"Dino waits for input");
         dino.key(32);dino.tick();check(dino.dino.y>0,"Dino jumps");

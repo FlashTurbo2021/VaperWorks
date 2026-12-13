@@ -34,6 +34,7 @@ final class PhoneBrowser implements AutoCloseable {
     private final Map<String,String> locations=new HashMap<>();
     private final java.util.concurrent.BlockingQueue<byte[]> commands=new java.util.concurrent.LinkedBlockingQueue<>();
     private final java.util.concurrent.atomic.AtomicReference<byte[]> motion=new java.util.concurrent.atomic.AtomicReference<>();
+    static String startUrl(String app) { return switch(app){case "neftgames"->"https://neft.games";case "youtube"->"https://m.youtube.com";case "tiktok"->"https://www.tiktok.com";case "twitch"->"https://www.twitch.tv";case "kick"->"https://kick.com";default->"https://www.google.com";}; }
     static synchronized PhoneBrowser acquire(String app){if(shared!=null&&shared.failed){shared.close();shared=null;}if(shared==null||shared.closed)shared=new PhoneBrowser();shared.attach(app);return shared;}
     static synchronized void prewarm(){if(shared==null||shared.closed){shared=new PhoneBrowser();shared.attached=false;shared.send(8,o->o.writeBoolean(false));}}
     static synchronized void shutdown(){if(shared!=null){shared.close();shared=null;}}
@@ -41,7 +42,7 @@ final class PhoneBrowser implements AutoCloseable {
     private void attach(String app){
         boolean changed=!application.equals(app);if(changed){locations.put(application,url);application=app;pending=null;pageFrame=false;}attached=true;
         send(9,o->{o.writeUTF(app.equals("neftgames")?"neft.games":"");o.writeUTF(app);});
-        if(changed&&!app.equals("browser"))navigate(locations.getOrDefault(app,switch(app){case "neftgames"->"https://neft.games";case "youtube"->"https://m.youtube.com";case "tiktok"->"https://www.tiktok.com";default->"https://www.google.com";}));
+        if(changed&&!app.equals("browser"))navigate(locations.getOrDefault(app,startUrl(app)));
         if(changed&&app.equals("browser"))home();
         send(8,o->o.writeBoolean(!homePage()));
     }

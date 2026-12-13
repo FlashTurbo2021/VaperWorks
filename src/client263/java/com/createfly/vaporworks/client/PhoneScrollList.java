@@ -48,7 +48,7 @@ final class PhoneScrollList extends AbstractWidget {
             if(i<headers.size())headers.get(i).setFocused(true);
             int startY=i<headers.size()?i*68:headerHeight()+(i-headers.size())*rowHeight;
             int endY=startY+(i<headers.size()?68:rowHeight)-8;
-            position.target=Math.clamp(position.target,endY-getHeight(),startY);
+            position.target=Math.clamp(position.target,Math.min(startY,endY-getHeight()),startY);
             clamp();
             return true;
         }

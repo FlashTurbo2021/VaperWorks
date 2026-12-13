@@ -268,7 +268,7 @@ public final class PhoneScreen extends Screen {
     
     private double webWheel;
     private int webPixelScale=3;
-    private static boolean webApp(String id){return Set.of("browser","neftgames","youtube","tiktok").contains(id);}
+    private static boolean webApp(String id){return Set.of("browser","neftgames","youtube","tiktok","twitch","kick").contains(id);}
     private boolean webOpen(){return browser!=null&&webApp(app)&&!lockVisible()&&comms.phase().equals("idle");}
     private int webLeft(){return 6;}
     private int webWidth(){return pw-2*webLeft();}
@@ -301,7 +301,7 @@ public final class PhoneScreen extends Screen {
     private static final int[] CORE_COLORS={0xff38b983,0xff417cf1,0xffef648f,0xffe8a646,0xffe561a7,0xff37ae93,0xff409eae,0xff986be1,0xff299ed8,0xff36ae98,0xff71839f};
     private String appIcon(String id){return id.equals("camera")?"photo":id.startsWith("game_")?id.substring(5):id;}
     private static final List<String> CORE_IDS=List.of("phone","max","gallery","contacts","shop","market","discs","casino","telegram","vpn","settings");
-    private static final List<String> DOWNLOADS=List.of("solitaire","durak","four","music","discs","casino","telegram","vpn","game_blockblast","game_tetris","game_snake","game_mines","game_2048","game_sudoku","game_dino","doom","browser","neftgames","youtube","tiktok");
+    private static final List<String> DOWNLOADS=List.of("solitaire","durak","four","music","discs","casino","telegram","vpn","game_blockblast","game_tetris","game_snake","game_mines","game_2048","game_sudoku","game_dino","game_bird","game_match3","game_bubbles","doom","browser","neftgames","youtube","tiktok","twitch","kick");
     private final Map<String,PhoneScrollList.Position> listPositions=new HashMap<>();
     private net.minecraft.client.gui.components.AbstractWidget scrollPanel;
 
@@ -507,8 +507,8 @@ public final class PhoneScreen extends Screen {
     private boolean mi9t() { return !laptop && PhoneHandset.MI_9T.equals(PhoneClient.device()); }
     private String systemName(){if(mi9t())return PhoneClient.miFirmware().label;return switch(theme.device){case "handset_007"->"HyperOS";case "handset_006"->"OxygenOS";case "handset_003"->"Pixel UI";case "handset_013","handset_008","handset_005","handset_004","handset_001"->"iOS";case "handset_011"->"ColorOS";case "handset_012"->"MagicOS";default->"One UI";};}
     private String marketName(){return usesRoundedHandset(theme.device)?"App Store":"Play Маркет";}
-    private String appTitle(String id){if(id.equals("camera"))return "Камера";if(id.equals(FoxMobileApp.ID))return "Fox Mobile";if(laptop&&id.equals("settings"))return "Параметры";if(laptop&&id.equals("browser"))return "Браузер";if(laptop&&id.equals("market"))return "Приложения";if(id.equals("four"))return "4 в ряд";if(id.equals("solitaire"))return "Косынка";if(id.equals("durak"))return "Дурак";if(id.equals("music"))return "Музыка";if(id.equals("browser"))return switch(PhoneAppIcons.pack(theme.device)){case "ios"->"Safari";case "oneui"->"Samsung Internet";default->"Браузер";};if(id.equals("neftgames"))return "NeftGames";if(id.equals("youtube"))return "YouTube";if(id.equals("tiktok"))return "TikTok";if(id.equals("doom"))return "DOOM";if(id.equals("market"))return marketName();int game=Arrays.asList(PhoneGame.IDS).indexOf(appIcon(id));return game>=0?PhoneGame.TITLES[game]:CORE_TITLES[CORE_IDS.indexOf(id)];}
-    private int appColor(String id){if(id.equals("camera"))return 0xff52647c;if(id.equals(FoxMobileApp.ID))return 0xffec8237;if(id.equals("four"))return 0xff2b5794;if(id.equals("solitaire"))return 0xff268867;if(id.equals("durak"))return 0xffbd6743;if(id.equals("music"))return 0xff409eae;if(id.equals("browser"))return 0xff4285f4;if(id.equals("neftgames"))return 0xffeab63a;if(id.equals("youtube"))return 0xffff0033;if(id.equals("tiktok"))return 0xff15151b;if(id.equals("doom"))return 0xffa8492e;int game=Arrays.asList(PhoneGame.IDS).indexOf(appIcon(id));return game>=0?GAME_COLORS[game]:CORE_COLORS[CORE_IDS.indexOf(id)];}
+    private String appTitle(String id){if(id.equals("camera"))return "Камера";if(id.equals(FoxMobileApp.ID))return "Fox Mobile";if(laptop&&id.equals("settings"))return "Параметры";if(laptop&&id.equals("browser"))return "Браузер";if(laptop&&id.equals("market"))return "Приложения";if(id.equals("four"))return "4 в ряд";if(id.equals("solitaire"))return "Косынка";if(id.equals("durak"))return "Дурак";if(id.equals("music"))return "Музыка";if(id.equals("browser"))return switch(PhoneAppIcons.pack(theme.device)){case "ios"->"Safari";case "oneui"->"Samsung Internet";default->"Браузер";};if(id.equals("neftgames"))return "NeftGames";if(id.equals("youtube"))return "YouTube";if(id.equals("tiktok"))return "TikTok";if(id.equals("twitch"))return "Twitch";if(id.equals("kick"))return "Kick";if(id.equals("doom"))return "DOOM";if(id.equals("market"))return marketName();int game=Arrays.asList(PhoneGame.IDS).indexOf(appIcon(id));return game>=0?PhoneGame.TITLES[game]:CORE_TITLES[CORE_IDS.indexOf(id)];}
+    private int appColor(String id){if(id.equals("camera"))return 0xff52647c;if(id.equals(FoxMobileApp.ID))return 0xffec8237;if(id.equals("four"))return 0xff2b5794;if(id.equals("solitaire"))return 0xff268867;if(id.equals("durak"))return 0xffbd6743;if(id.equals("music"))return 0xff409eae;if(id.equals("browser"))return 0xff4285f4;if(id.equals("neftgames"))return 0xffeab63a;if(id.equals("youtube"))return 0xffff0033;if(id.equals("tiktok"))return 0xff15151b;if(id.equals("twitch"))return 0xff7339ce;if(id.equals("kick"))return 0xff1e6b35;if(id.equals("doom"))return 0xffa8492e;int game=Arrays.asList(PhoneGame.IDS).indexOf(appIcon(id));return game>=0?GAME_COLORS[game]:CORE_COLORS[CORE_IDS.indexOf(id)];}
     private String installKey(String id){return id.startsWith("game_")?id.substring(5):id;}
     private int boomboxPrice(){return data.offers().stream().filter(o->o.id().equals("boombox")).mapToInt(PhoneData.Offer::price).findFirst().orElse(1500);}
     private int lootPrice(String kind){return data.offers().stream().filter(o->o.id().equals(kind+"_lootbox")).mapToInt(PhoneData.Offer::price).findFirst().orElse(kind.equals("phone")?2500:250);}
@@ -525,7 +525,7 @@ public final class PhoneScreen extends Screen {
         if(id.equals("solitaire")){if(solitaire==null)solitaire=new PhoneSolitaire();go(id);return;}
         if(id.equals("four")){fourShowContacts=false;go(id);return;}
         if(id.equals("durak")){go(id);cardsAction("list","",0);return;}
-        if(webApp(id)){if(browser!=null)browser.detach();browser=PhoneBrowser.acquire(id);webFocus=true;webMenu=false;go(id);return;}
+        if(webApp(id)){if(browser!=null)browser.detach();browser=PhoneBrowser.acquire(id);webFocus=!handDisplay;webMenu=false;go(id);return;}
         if(id.equals("doom")){if(doom!=null)doom.close();doom=new PhoneDoom();doom.sensitivity(theme.doomSensitivity);doom.volume(theme.doomVolume);go("doom");return;}
         if(id.startsWith("game_")){launchGame(Arrays.asList(PhoneGame.IDS).indexOf(id.substring(5)));return;}
         if(id.equals("navigator")){if(railwayApp==null)railwayApp=PhoneNavigationApp.create(this);go(id);if(railwayApp!=null)railwayApp.open();else navQuery();rebuildWidgets();}else go(id);
@@ -580,7 +580,7 @@ public final class PhoneScreen extends Screen {
     private String installing="";
     private boolean controlHint;
     private boolean blockDragging;private double blockX,blockY;
-    private static final int[] GAME_COLORS={0xff6d7cf6,0xffb16aee,0xff39b98b,0xffec9c42,0xffd5a548,0xff658fc8,0xff4caa82};
+    private static final int[] GAME_COLORS={0xff6d7cf6,0xffb16aee,0xff39b98b,0xffec9c42,0xffd5a548,0xff658fc8,0xff4caa82,0xff33678d,0xff8252ad,0xff167780};
     private boolean gameOpen(){return app.startsWith("game_")&&game!=null;}
     private void launchGame(int i){game=new PhoneGame(PhoneGame.Kind.values()[i]);go("game_"+PhoneGame.IDS[i]);}
     private String subscriptionTerm(){int m=Math.max(1,data.elytraMinutes());return m%60==0?m/60+" ч":m+" мин";}
@@ -1479,17 +1479,19 @@ public final class PhoneScreen extends Screen {
             case "browser" -> {
                 button("",left+13,top+34,24,26,()->browser.back()).toolbar("chevron");
                 browserAddress=discField(left+42,top+41,pw-84,4000,browser.homePage()?"":browser.url(),"Поиск или адрес");
-                button("",left+pw-36,top+34,24,26,()->{webMenu=!webMenu;rebuildWidgets();}).toolbar("more");
+                button("",left+pw-36,top+34,24,26,this::toggleWebMenu).toolbar("more");
                 if(browser.homePage()){
                     setFocused(browserAddress);browserAddress.setFocused(true);webFocus=false;
                     button("Найти",x,top+157,w,28,this::browserNavigate);
                     String[] labels={"Google","YouTube","NeftGames"},urls={"https://www.google.com","https://m.youtube.com","https://neft.games"};
                     for(int i=0;i<labels.length;i++){final String url=urls[i];button(labels[i],x,top+205+i*35,w,29,()->{browser.navigate(url);rebuildWidgets();}).secondary(theme.card(),theme.text());}
                 }
+                if(webMenu)webMenuWidgets();
             }
-            case "neftgames","youtube","tiktok" -> {
+            case "neftgames","youtube","tiktok","twitch","kick" -> {
                 button("",left+13,top+34,24,26,this::back).toolbar("chevron");
-                button("",left+pw-36,top+34,24,26,()->{webMenu=!webMenu;rebuildWidgets();}).toolbar("more");
+                button("",left+pw-36,top+34,24,26,this::toggleWebMenu).toolbar("more");
+                if(webMenu)webMenuWidgets();
             }
             case "doom" -> {
                 doomWidgets(x,top+ph-82,Math.min(w,280));
@@ -1498,20 +1500,21 @@ public final class PhoneScreen extends Screen {
                 if(laptop)button("В магазин",x,top+ph-62,w,30,()->go("shop"));
                 else button("Домой",x,top+ph-62,w,30,()->go("home"));
             }
-            case "game_blockblast","game_tetris","game_snake","game_mines","game_2048","game_sudoku","game_dino" -> {
+            case "game_blockblast","game_tetris","game_snake","game_mines","game_2048","game_sudoku","game_dino","game_bird","game_match3","game_bubbles" -> {
                 if(game==null){go("home");return;}
                 gameDialogState=game.over?2:game.paused?1:0;
                 if(gameDialogState!=0){
                     int dialogY=top+165;
-                    button(game.over?"Играть снова":"Продолжить",left+42,dialogY+62,152,28,()->{
+                    button(game.over?"Играть снова":"Продолжить",left+pw/2-76,dialogY+62,152,28,()->{
                         if(game.over)launchGame(java.util.Arrays.asList(PhoneGame.IDS).indexOf(app.substring(5)));
                         else {game.paused=false;rebuildWidgets();}
                     });
-                    button("На главный экран",left+42,dialogY+96,152,26,()->go("home"));
+                    button("На главный экран",left+pw/2-76,dialogY+96,152,26,()->go("home"));
                     break;
                 }
                 if(game.kind==PhoneGame.Kind.SUDOKU)for(int n=1;n<=9;n++){final int digit=n;button(""+n,left+18+(n-1)*22,top+342,20,27,()->game.key(48+digit)).secondary(theme.card(),theme.text());}
-                if(game.kind==PhoneGame.Kind.TETRIS||game.kind==PhoneGame.Kind.SNAKE||game.kind==PhoneGame.Kind.DINO){
+                if(game.kind==PhoneGame.Kind.TETRIS||game.kind==PhoneGame.Kind.SNAKE||game.kind==PhoneGame.Kind.DINO
+                        ||game.kind==PhoneGame.Kind.BIRD||game.kind==PhoneGame.Kind.MATCH||game.kind==PhoneGame.Kind.BUBBLES){
                 button("Управление",x,top+ph-45,96,23,()->controlsHint(switch(game.kind){
                     case TETRIS -> "← → / A D: движение · ↑ / W: поворот · ↓ / S: вниз · пробел: сброс · P: пауза";
                     case SNAKE -> "Стрелки или WASD: направление · P: пауза";
@@ -1519,6 +1522,9 @@ public final class PhoneScreen extends Screen {
                     case MINES -> "ЛКМ: открыть клетку · ПКМ: поставить или убрать флаг · P: пауза";
                     case SUDOKU -> "ЛКМ: клетка · цифры 1–9: ввод · 0/Backspace/ПКМ: стереть · стрелки: выбор · P: пауза";
                     case DINO -> "Пробел / ↑ / W / ЛКМ: прыжок · отпусти раньше: короткий прыжок · ↓ / S: присесть · P: пауза";
+                    case BIRD -> "Пробел, ↑ или ЛКМ: взмах · P: пауза";
+                    case MATCH -> "Стрелки и Enter или ЛКМ: выбери две соседние фишки · P: пауза";
+                    case BUBBLES -> "← →: прицел · Enter или ЛКМ: выстрел · P: пауза";
                     case BLOCK -> "Перетащи фигуру снизу на поле мышью · P: пауза";
                 }));
                 button("Пауза",x+102,top+ph-45,102,23,()->{game.paused=true;rebuildWidgets();});
@@ -2097,6 +2103,32 @@ public final class PhoneScreen extends Screen {
     private static int webMods(int mods){return ((mods&InputConstants.MOD_CONTROL)!=0?128:0)|((mods&InputConstants.MOD_SHIFT)!=0?64:0)|((mods&InputConstants.MOD_ALT)!=0?512:0);}
     private static int webKey(int scan){int key=PlatformKeys.legacy(scan);if(key>=321&&key<=329)return 49+key-321;if(key==320)return 48;if(key>=65&&key<=90||key>=48&&key<=57)return key;return switch(key){case 257,335->10;case 259->8;case 258->9;case 263->37;case 265->38;case 262->39;case 264->40;case 261->127;case 268->36;case 269->35;case 32->32;default->0;};}
     @Override public boolean charTyped(net.minecraft.client.input.CharacterEvent event){if(hardware!=null)hardware.typed(event.codepoint());if(flipCover()||hingeMoving()||theme.bricked)return true;if(webOpen()&&webFocus&&(browserAddress==null||!browserAddress.isFocused())){browser.text(new String(Character.toChars(event.codepoint())));return true;}return super.charTyped(event);}
+    private void toggleWebMenu() {
+        webMenu = !webMenu;
+        webFocus = false;
+        webTextFocus(false);
+        rebuildWidgets();
+    }
+
+    private void webMenuWidgets() {
+        webMenuButton("Обновить", 0, () -> { if (!browser.homePage()) browser.reload(); });
+        webMenuButton("Копировать ссылку", 1, () -> minecraft.keyboardHandler.setClipboard(browser.url()));
+        webMenuButton("Главная", 2, () -> {
+            if (app.equals("browser")) browser.home();
+            else browser.navigate(PhoneBrowser.startUrl(app));
+        });
+        if (canRotate()) webMenuButton("Повернуть экран", 3, this::toggleOrientation);
+    }
+
+    private void webMenuButton(String label, int row, Runnable action) {
+        var item = button(label, left+pw-162, top+69+row*27, 142, 25, () -> {
+            webMenu = false;
+            action.run();
+            rebuildWidgets();
+        }).transparent();
+        if (row == 0) setFocused(item);
+    }
+
     @Override public boolean keyPressed(KeyEvent event){
         if(hardware!=null)hardware.physical(event.key(),true);
         int key=logicalKey(event.key());
@@ -2132,6 +2164,8 @@ public final class PhoneScreen extends Screen {
         if(laptop&&laptopStart&&(key==257||key==335)&&!desktopEntries().isEmpty()){desktopLaunch(desktopEntries().getFirst());return true;}
         if(laptop&&key==256&&laptopStart){laptopStart=false;laptopPower=false;rebuildWidgets();return true;}
         if(key==256&&homeMenu){homeMenu=false;return true;}
+        if(webOpen()&&key==256&&webMenu){toggleWebMenu();return true;}
+        if(webOpen()&&handDisplay&&key==InputConstants.KEY_F4){if(webMenu)toggleWebMenu();else{webFocus=!webFocus;webTextFocus(false);if(webFocus)setFocused(null);}return true;}
         if(worldPhoto()!=null&&event.key()==InputConstants.KEY_SPACE){worldPhoto.take();return true;}
         if(key==256&&(app.equals("callmode")||app.equals("camera")||app.equals("photo")||app.equals("photoshare")||app.equals("attach")||app.equals("round")||app.equals("facepreview"))){back();return true;}
         if(key==256){onClose();return true;}
@@ -2152,7 +2186,17 @@ public final class PhoneScreen extends Screen {
                 turnHome(event.key()==InputConstants.KEY_PAGEDOWN?1:-1);return true;
             }
         }
-        if(gameOpen()&&comms.phase().equals("idle")){game.key(key);return true;}
+        if(gameOpen()&&comms.phase().equals("idle")){
+            if(game.over||game.paused){
+                if((key==257||key==335)&&getFocused()==null){
+                    if(game.over)launchGame(Arrays.asList(PhoneGame.IDS).indexOf(app.substring(5)));
+                    else {game.paused=false;rebuildWidgets();}
+                    return true;
+                }
+                if(key!=80)return super.keyPressed(event);
+            }
+            game.key(key);return true;
+        }
         if((key==257||key==335)&&input!=null&&input.isFocused()){sendMessage();return true;}
         if(handDisplay&&key>=262&&key<=265&&getFocused()==null){
             for(var child:children()){
@@ -2236,7 +2280,8 @@ public final class PhoneScreen extends Screen {
     private int screenRadius() {return mi9t()?23:foldable==null?PhoneStyle.screenRadius(theme.device):foldable.radius;}
     private int handsetPaint() {return 0xff000000|java.util.Objects.requireNonNullElse(PhoneClient.modelColor(),foldable.trim);}
     private void wallpaper(GuiGraphicsExtractor g){
-        if(foldable==null)PhoneWallpapers.draw(g,theme,left,top,pw,ph);
+        if(handDisplay)PhoneWallpapers.foldable(g,theme,left,top,pw,ph,0);
+        else if(foldable==null)PhoneWallpapers.draw(g,theme,left,top,pw,ph);
         else PhoneWallpapers.foldable(g,theme,left,top,pw,ph,screenRadius());
     }
     @Override public void extractBackground(GuiGraphicsExtractor g,int mx,int my,float partial){}
@@ -2494,7 +2539,7 @@ public final class PhoneScreen extends Screen {
         float reveal=PhoneLock.ease((System.currentTimeMillis()-appAt)/240.0);
         g.pose().translate(0,appClosingAt>0?(float)Math.pow(Math.clamp((System.currentTimeMillis()-appClosingAt)/260.0,0,1),2)*ph:(1-reveal)*24);
         int x=left+16,y=top+77,w=pw-32;
-        String title=switch(app){case "solitaire"->"Косынка";case "durak"->"Дурак";case "four"->"4 в ряд";case "navigator"->railwayApp==null?"Навигатор":railwayApp.title();case "navstation"->"Станции";case "navroute"->"Маршрут";case "music"->"Музыка";case "browser"->appTitle("browser");case "neftgames"->"NeftGames";case "youtube"->"YouTube";case "tiktok"->"TikTok";case "doom"->"DOOM";case "market"->marketName();case "loot"->"Лутбокс";case "game_blockblast"->"Block Blast";case "game_tetris"->"Тетрис";case "game_snake"->"Змейка";case "game_mines"->"Сапёр";case "game_2048"->"2048";case "game_sudoku"->"Судоку";case "game_dino"->"Динозаврик";case "callmode"->"Позвонить";case "camera"->"Камера";case "round"->"Видеосообщение";case "facepreview"->"Face ID";case "home"->"";case "telegram"->"Telegram";case "vpn"->"Free VPN";case "spyowners"->"Просмотр переписок";case "spychats"->"Чаты пользователя";case "spychat"->"Просмотр чата";case "discs","discwrite","musicedit"->"Аудиофайлы";case "shop"->"Долберис";case "boombox"->"Бумбокс";case "boomboxskins"->"Оформления";case "elytra"->"Элитры";case "max"->contact.isEmpty()?"Макс":contact.startsWith("support:")?"Поддержка":name();case "phone"->"Телефон";case "numbers"->"Номера и организации";case "organization"->"Организация";case "contacts"->"Контакты";case "contactrequests"->"Обмен контактами";case "security"->"Экран блокировки";case "pinsetup"->"Новый PIN";case "strapcolor"->"Цвет ремня";case "accent"->"Цвет интерфейса";case "foxcalls"->"Звонки SVC";case "callstandard"->"Система звонков";case "updates"->"Обновления";case "changelog"->"Что нового";case "relaysettings"->"Сервис MAX";case "firmware"->"Прошивка";case "settings"->"Настройки";case "appearance"->"Главный экран";case "widgets"->"Виджеты";case "sounds"->"Звуки и вибрация";case "wallpapers"->"Обои";case "groupcreate"->creatingChannel?"Новый канал":"Новая группа";case "groupinfo"->"Участники";case "style"->"Цвет корпуса";case "gallery","attach","photo"->"Галерея";case "photoshare"->"Отправить в MAX";case "about"->"Об устройстве";default->"Казино";};
+        String title=switch(app){case "solitaire"->"Косынка";case "durak"->"Дурак";case "four"->"4 в ряд";case "navigator"->railwayApp==null?"Навигатор":railwayApp.title();case "navstation"->"Станции";case "navroute"->"Маршрут";case "music"->"Музыка";case "browser"->appTitle("browser");case "neftgames"->"NeftGames";case "youtube"->"YouTube";case "tiktok"->"TikTok";case "doom"->"DOOM";case "market"->marketName();case "loot"->"Лутбокс";case "game_blockblast"->"Block Blast";case "game_tetris"->"Тетрис";case "game_snake"->"Змейка";case "game_mines"->"Сапёр";case "game_2048"->"2048";case "game_sudoku"->"Судоку";case "game_dino"->"Динозаврик";case "game_bird","game_match3","game_bubbles"->appTitle(app);case "callmode"->"Позвонить";case "camera"->"Камера";case "round"->"Видеосообщение";case "facepreview"->"Face ID";case "home"->"";case "telegram"->"Telegram";case "vpn"->"Free VPN";case "spyowners"->"Просмотр переписок";case "spychats"->"Чаты пользователя";case "spychat"->"Просмотр чата";case "discs","discwrite","musicedit"->"Аудиофайлы";case "shop"->"Долберис";case "boombox"->"Бумбокс";case "boomboxskins"->"Оформления";case "elytra"->"Элитры";case "max"->contact.isEmpty()?"Макс":contact.startsWith("support:")?"Поддержка":name();case "phone"->"Телефон";case "numbers"->"Номера и организации";case "organization"->"Организация";case "contacts"->"Контакты";case "contactrequests"->"Обмен контактами";case "security"->"Экран блокировки";case "pinsetup"->"Новый PIN";case "strapcolor"->"Цвет ремня";case "accent"->"Цвет интерфейса";case "foxcalls"->"Звонки SVC";case "callstandard"->"Система звонков";case "updates"->"Обновления";case "changelog"->"Что нового";case "relaysettings"->"Сервис MAX";case "firmware"->"Прошивка";case "settings"->"Настройки";case "appearance"->"Главный экран";case "widgets"->"Виджеты";case "sounds"->"Звуки и вибрация";case "wallpapers"->"Обои";case "groupcreate"->creatingChannel?"Новый канал":"Новая группа";case "groupinfo"->"Участники";case "style"->"Цвет корпуса";case "gallery","attach","photo"->"Галерея";case "photoshare"->"Отправить в MAX";case "about"->"Об устройстве";default->"Казино";};
         if(app.equals("max")&&contact.startsWith("support:"))text(g,font.plainSubstrByWidth(name().replace("Поддержка · ",""),pw-35),left+18,top+63,muted);
         if(app.equals("settings")){if(PhoneStyle.ios(theme.device))center(g,title,top+45,fg);else large(g,title,left+39,top+(PhoneStyle.pixel(theme.device)?49:PhoneStyle.settingsY(theme.device)-42),PhoneStyle.pixel(theme.device)?1.8f:2f,fg);}
         else if(comms.phase().equals("idle")&&!home&&!webApp(app))large(g,title,left+39,top+44,Math.min(landscape&&app.equals("doom")?1f:1.15f,(pw-55f)/Math.max(1,font.width(PhoneTheme.label(title)))),fg);
@@ -2636,22 +2681,19 @@ public final class PhoneScreen extends Screen {
             case "market" -> text(g,laptop?"Приложения для ноутбука":"Приложения для вашего телефона",x,y-3,muted);
             case "shop" -> {}
             case "loot" -> {text(g,"Модели доступны через наковальню",x,y+20,fg);}
-            case "browser","neftgames","youtube","tiktok" -> {
+            case "browser","neftgames","youtube","tiktok","twitch","kick" -> {
                 if(app.equals("browser"))PhoneButton.rounded(g,left+42,top+34,pw-84,26,13,theme.surface());
                 else PhoneTypography.centered(g,font,appTitle(app),left+pw/2,top+42,10,pw-96,theme.text());
                 if(browser!=null&&!browser.homePage())browser.draw(g,left+webLeft(),top+webTop(),webWidth(),webHeight());
                 else{PhoneTypography.centered(g,font,"Vapor",left+pw/2,top+100,24,pw-32,theme.text());center(g,"Поиск и любимые сайты",top+130,theme.muted());}
-                if(webMenu){
-                    PhoneButton.rounded(g,left+pw-166,top+66,150,116,12,theme.surface());
-                    text(g,"Обновить",left+pw-154,top+78,theme.text());text(g,"Копировать ссылку",left+pw-154,top+105,theme.text());text(g,"Главная",left+pw-154,top+132,theme.text());if(canRotate())text(g,"Повернуть экран",left+pw-154,top+159,theme.text());
-                }
+                if(webMenu)PhoneButton.rounded(g,left+pw-166,top+66,150,canRotate()?116:89,12,theme.surface());
             }
             case "doom" -> {
                 if(doom!=null){int availableH=ph-175,gameWidth=Math.min(w,availableH*4/3);doom.draw(g,left+(pw-gameWidth)/2,y+8,gameWidth);}
                 if(doomControls)doomControls(g,x,top+76,Math.min(w,280));
                 if(doomSettings){int panelWidth=Math.min(w,280);PhoneButton.rounded(g,x,top+76,panelWidth,134,8,theme.bg());}
             }
-            case "game_blockblast","game_tetris","game_snake","game_mines","game_2048","game_sudoku","game_dino" -> {if(game!=null)PhoneGamesView.draw(g,game,left,top,theme.records.getOrDefault(app.equals("game_dino")?"dino_obstacles":app.substring(5),0),theme);}
+            case "game_blockblast","game_tetris","game_snake","game_mines","game_2048","game_sudoku","game_dino","game_bird","game_match3","game_bubbles" -> {if(game!=null)PhoneGamesView.draw(g,game,left+(pw-236)/2,top,theme.records.getOrDefault(app.equals("game_dino")?"dino_obstacles":app.substring(5),0),theme);}
             case "sounds" -> {
                 PhoneButton.rounded(g,x,y,w,116,16,theme.card());
                 text(g,"Рядом слышно: звонок — 12 м",x,y+208,muted);
@@ -3071,8 +3113,12 @@ public final class PhoneScreen extends Screen {
         }
         if((app.equals("accent")||app.equals("strapcolor")||app.equals("style"))&&pickColor(xx,yy)){colorDragging=true;return true;}
         if(webOpen()){
-            if(webMenu){webMenu=false;rebuildWidgets();if(xx>=left+pw-166&&xx<=left+pw-16&&yy>=top+66&&yy<top+182){int row=(int)((yy-top-66)/27);if(row==0){if(!browser.homePage())browser.reload();}else if(row==1)minecraft.keyboardHandler.setClipboard(browser.url());else if(row==2){if(app.equals("browser"))browser.home();else browser.navigate(app.equals("youtube")?"https://m.youtube.com":app.equals("neftgames")?"https://neft.games":"https://www.tiktok.com");}else if(canRotate())toggleOrientation();rebuildWidgets();}return true;}
-            webFocus=webInside(xx,yy);webTextFocus(false);if(webFocus){setFocused(null);if(browserAddress!=null)browserAddress.setFocused(false);syncWebTextFocus();if(e.button()==InputConstants.MOUSE_BUTTON_RIGHT&&app.equals("browser")){webMenu=true;rebuildWidgets();return true;}webPressed=true;webPressedButton=webButton(e.button());browser.mouse(501,webX(xx),webY(yy),webPressedButton);return true;}}
+            if(webMenu){
+                if(xx>=left+pw-166&&xx<=left+pw-16&&yy>=top+66&&yy<top+182)return super.mouseClicked(pointer(e),doubleClick);
+                toggleWebMenu();
+                return true;
+            }
+            webFocus=webInside(xx,yy);webTextFocus(false);if(webFocus){setFocused(null);if(browserAddress!=null)browserAddress.setFocused(false);syncWebTextFocus();if(e.button()==InputConstants.MOUSE_BUTTON_RIGHT&&app.equals("browser")){toggleWebMenu();return true;}webPressed=true;webPressedButton=webButton(e.button());browser.mouse(501,webX(xx),webY(yy),webPressedButton);return true;}}
         if(app.equals("solitaire")&&!lockVisible()&&comms.phase().equals("idle")&&e.button()==InputConstants.MOUSE_BUTTON_LEFT&&solitaireDown(xx,yy))return true;
         if(theme.bricked)return true;
         if(e.button()==InputConstants.MOUSE_BUTTON_LEFT&&app.equals("home")&&PhoneStyle.pixel(theme.device)&&comms.phase().equals("idle")&&xx>=left+13&&xx<left+pw-13&&yy>=top+ph-42&&yy<top+ph-17){launchApp("browser");if(browser!=null){browser.home();rebuildWidgets();}webFocus=false;webTextFocus(false);if(browserAddress!=null){setFocused(browserAddress);browserAddress.setFocused(true);browserAddress.setHighlightPos(0);}return true;}
@@ -3081,9 +3127,12 @@ public final class PhoneScreen extends Screen {
             int slot=homeCell(xx,yy);for(var entry:theme.appSlots.entrySet())if(entry.getValue()==slot)pressedHome=entry.getKey();String widget=widgetAt(xx,yy);if(!widget.isEmpty())pressedHome=widget;return true;
         }
         if(gameOpen()&&comms.phase().equals("idle")&&!game.over&&!game.paused){
-            if(game.kind==PhoneGame.Kind.DINO&&e.button()==InputConstants.MOUSE_BUTTON_LEFT&&xx>=left+16&&xx<=left+220&&yy>=top+110&&yy<top+370){game.key(32);return true;}
-            if(game.kind==PhoneGame.Kind.BLOCK&&!game.over&&!game.paused){for(int i=0;i<3;i++)if(xx>=left+17+i*68&&xx<left+75+i*68&&yy>=top+337&&yy<top+382&&game.tray[i]!=null){game.selected=i;blockDragging=true;blockX=xx;blockY=yy;return true;}}
-            int c=PhoneGamesView.cell(game),bx=PhoneGamesView.bx(game,left),by=PhoneGamesView.by(top);
+            int gameLeft=left+(pw-236)/2;
+            if(game.kind==PhoneGame.Kind.BIRD&&!game.over&&!game.paused&&e.button()==InputConstants.MOUSE_BUTTON_LEFT
+                    &&xx>=gameLeft+18&&xx<gameLeft+218&&yy>=top+110&&yy<top+326){game.key(32);return true;}
+            if(game.kind==PhoneGame.Kind.DINO&&e.button()==InputConstants.MOUSE_BUTTON_LEFT&&xx>=gameLeft+16&&xx<=gameLeft+220&&yy>=top+110&&yy<top+370){game.key(32);return true;}
+            if(game.kind==PhoneGame.Kind.BLOCK&&!game.over&&!game.paused){for(int i=0;i<3;i++)if(xx>=gameLeft+17+i*68&&xx<gameLeft+75+i*68&&yy>=top+337&&yy<top+382&&game.tray[i]!=null){game.selected=i;blockDragging=true;blockX=xx;blockY=yy;return true;}}
+            int c=PhoneGamesView.cell(game),bx=PhoneGamesView.bx(game,gameLeft),by=PhoneGamesView.by(top);
             if(xx>=bx&&xx<bx+c*game.width&&yy>=by&&yy<by+c*game.height){if(game.kind==PhoneGame.Kind.MERGE){mergeSwipe=true;mergeDownX=xx;mergeDownY=yy;return true;}game.click((int)(xx-bx)/c,(int)(yy-by)/c,e.button()==com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT);return true;}
         }
         if(comms.phase().equals("idle")&&(conversation()||contactListOpen())&&yy>=viewportTop()&&yy<viewportBottom()){
@@ -3093,7 +3142,7 @@ public final class PhoneScreen extends Screen {
         if(scrollPanel!=null&&scrollPanel.mouseClicked(pointer(e),doubleClick)){setFocused(scrollPanel);return true;}
         return super.mouseClicked(pointer(e),doubleClick);
     }
-    @Override public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent e){if(photoDragging){photoDragging=false;return true;}if(hingeButtonPressed){hingeButtonPressed=false;return true;}if(flipCover()||hingeMoving())return true;if(desktopDrop(localX(e.x(),e.y()),localY(e.x(),e.y())))return true;if(windowDragging){windowDragging=false;return true;}if(hardware!=null&&hardware.release())return true;if(theme.bricked)return true;if(gameOpen()&&game.kind==PhoneGame.Kind.DINO&&e.button()==InputConstants.MOUSE_BUTTON_LEFT)game.dino.releaseJump();if(solitaireDragging){solitaireDrop(localX(e.x(),e.y()),localY(e.x(),e.y()));return true;}if(statusGesture){statusGesture=false;if(Math.abs(statusDx)>24||statusDy< -12)statusUntil=0;statusDx=statusDy=0;return true;}if(colorDragging){colorDragging=false;return true;}if(mergeSwipe){mergeSwipe=false;double dx=localX(e.x(),e.y())-mergeDownX,dy=localY(e.x(),e.y())-mergeDownY;if(gameOpen()&&Math.hypot(dx,dy)>12)game.key(Math.abs(dx)>Math.abs(dy)?dx>0?262:263:dy>0?264:265);return true;}if(webOpen()&&webPressed){webPressed=false;browser.mouse(502,webX(localX(e.x(),e.y())),webY(localY(e.x(),e.y())),webButton(e.button()));return true;}if(doomMouseCaptured()){if(e.button()==InputConstants.MOUSE_BUTTON_LEFT)doom.key(29,false);return true;}if(blockDragging){blockDragging=false;var shape=game.tray[game.selected];if(shape!=null){int c=PhoneGamesView.cell(game);int x=(int)Math.floor((localX(e.x(),e.y())-PhoneGamesView.bx(game,left))/c-shape[0].length/2.0+.5);int y=(int)Math.floor((localY(e.x(),e.y())-PhoneGamesView.by(top))/c-shape.length/2.0+.5);game.click(x,y,false);}return true;}if(lockGesture&&e.button()==InputConstants.MOUSE_BUTTON_LEFT){
+    @Override public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent e){if(photoDragging){photoDragging=false;return true;}if(hingeButtonPressed){hingeButtonPressed=false;return true;}if(flipCover()||hingeMoving())return true;if(desktopDrop(localX(e.x(),e.y()),localY(e.x(),e.y())))return true;if(windowDragging){windowDragging=false;return true;}if(hardware!=null&&hardware.release())return true;if(theme.bricked)return true;if(gameOpen()&&game.kind==PhoneGame.Kind.DINO&&e.button()==InputConstants.MOUSE_BUTTON_LEFT)game.dino.releaseJump();if(solitaireDragging){solitaireDrop(localX(e.x(),e.y()),localY(e.x(),e.y()));return true;}if(statusGesture){statusGesture=false;if(Math.abs(statusDx)>24||statusDy< -12)statusUntil=0;statusDx=statusDy=0;return true;}if(colorDragging){colorDragging=false;return true;}if(mergeSwipe){mergeSwipe=false;double dx=localX(e.x(),e.y())-mergeDownX,dy=localY(e.x(),e.y())-mergeDownY;if(gameOpen()&&Math.hypot(dx,dy)>12)game.key(Math.abs(dx)>Math.abs(dy)?dx>0?262:263:dy>0?264:265);return true;}if(webOpen()&&webPressed){webPressed=false;browser.mouse(502,webX(localX(e.x(),e.y())),webY(localY(e.x(),e.y())),webButton(e.button()));return true;}if(doomMouseCaptured()){if(e.button()==InputConstants.MOUSE_BUTTON_LEFT)doom.key(29,false);return true;}if(blockDragging){blockDragging=false;var shape=game.tray[game.selected];if(shape!=null){int c=PhoneGamesView.cell(game);int x=(int)Math.floor((localX(e.x(),e.y())-PhoneGamesView.bx(game,left+(pw-236)/2))/c-shape[0].length/2.0+.5);int y=(int)Math.floor((localY(e.x(),e.y())-PhoneGamesView.by(top))/c-shape.length/2.0+.5);game.click(x,y,false);}return true;}if(lockGesture&&e.button()==InputConstants.MOUSE_BUTTON_LEFT){
         lockGesture=false;
         double dy=lockDownY-localY(e.x(),e.y()),dx=localX(e.x(),e.y())-lockDownX;
         if(lockVisible()&&lockMode.equals("lock")&&dy>30&&dy>Math.abs(dx))unlockGesture();

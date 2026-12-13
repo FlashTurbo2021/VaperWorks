@@ -46,6 +46,60 @@ final class PhoneGamesView {
         g.pose().popMatrix();g.disableScissor();
         centered(g,d.started?"Пробел / ↑: прыжок · ↓: присесть":"Нажми, чтобы начать",left+118,y+222,theme.muted());
     }
+    private static final int[] ARCADE_COLORS={0,0xffee7d8f,0xfff2bf67,0xff66d3ae,0xff82b6fc,0xffc19bfa};
+
+    private static void arcade(GuiGraphicsExtractor g,PhoneGame game,int left,int top,PhoneTheme theme){
+        int c=cell(game),x=bx(game,left),y=by(top);
+        int w=c*game.width,h=c*game.height;
+        PhoneButton.rounded(g,x-4,y-4,w+8,h+8,12,theme.card());
+        if(game.kind==PhoneGame.Kind.BUBBLES){
+            int aim=x+game.arcadeX*c+c/2;
+            for(int i=y+6;i<y+h;i+=9)g.fill(aim-1,i,aim+1,i+4,0x806cd8ed);
+        }
+        for(int row=0;row<game.height;row++)for(int col=0;col<game.width;col++){
+            int px=x+col*c,py=y+row*c,value=game.board[row][col];
+            if(game.kind==PhoneGame.Kind.MATCH){
+                PhoneButton.rounded(g,px+2,py+2,c-4,c-4,5,theme.surface());
+                PhoneButton.rounded(g,px+5,py+5,c-10,c-10,5,ARCADE_COLORS[value]);
+                g.fill(px+8,py+7,px+c-8,py+9,0x60ffffff);
+                if(game.arcadeSelected==row*game.width+col)PhoneButton.focusRing(g,px+3,py+3,c-6,c-6,theme.accentText());
+                if(game.arcadeX==col&&game.arcadeY==row)PhoneButton.focusRing(g,px,py,c,c,0xffffffff);
+            }else if(value!=0){
+                PhoneButton.circle(g,px+2,py+2,c-4,ARCADE_COLORS[value]);
+                PhoneButton.circle(g,px+6,py+5,4,0xc0ffffff);
+            }
+        }
+        if(game.kind==PhoneGame.Kind.BUBBLES)
+            PhoneButton.circle(g,x+game.arcadeX*c+2,y+h+5,c-4,ARCADE_COLORS[game.arcadeSelected]);
+        centered(g,(game.kind==PhoneGame.Kind.MATCH?"Ходы · ":"Выстрелы · ")+game.lines,
+                left+118,y+h+32,theme.muted());
+    }
+
+    private static void bird(GuiGraphicsExtractor g,PhoneGame game,int left,int top,PhoneTheme theme){
+        int x=left+18,y=by(top),w=200,h=216;
+        g.fill(x,y,x+w,y+h,0xff182c52);
+        g.enableScissor(x,y,x+w,y+h);
+        PhoneButton.circle(g,x+142,y+19,39,0xfff1d98c);
+        for(int i=0;i<5;i++){
+            int hillX=x+i*55-14;
+            PhoneButton.circle(g,hillX,y+142+i%2*17,82,0xff2a596f);
+        }
+        double fraction=game.paused||game.over?1:Math.clamp((System.nanoTime()-game.birdFrameAt)/50_000_000.0,0,1);
+        int gate=x+(int)(w*(game.gatePreviousX+(game.gateX-game.gatePreviousX)*fraction));
+        int gap=y+(int)(game.gateY*h);
+        g.fill(gate,y,gate+32,gap-40,0xff414477);
+        g.fill(gate,gap+40,gate+32,y+h,0xff414477);
+        g.fill(gate,gap-44,gate+32,gap-40,0xffa49df0);
+        g.fill(gate,gap+40,gate+32,gap+44,0xffa49df0);
+        int by=y+(int)(h*(game.birdPreviousY+(game.birdY-game.birdPreviousY)*fraction));
+        PhoneButton.circle(g,x+36,by-9,18,0xff76d9fa);
+        PhoneButton.rounded(g,x+37,by,12,8,4,0xff429fcb);
+        g.fill(x+49,by-4,x+56,by+1,0xffffc775);
+        g.fill(x+47,by-5,x+50,by-2,0xff15294d);
+        g.disableScissor();
+        centered(g,game.birdStarted?"Пробел · взмах":"Пробел · начать",left+118,y+h+12,theme.muted());
+    }
+
     static int blockColor(int value){return switch(value){case 1->0xff5bd39c;case 2->0xff6e9dff;default->0xffffb35d;};}
     private static int highlight(int color,double amount){int r=(color>>16)&255,g=(color>>8)&255,b=color&255;return 0xff000000|((int)(r+(255-r)*amount)<<16)|((int)(g+(255-g)*amount)<<8)|(int)(b+(255-b)*amount);}
     static int cell(PhoneGame game){return Math.min(200/game.width,216/game.height);}
@@ -56,6 +110,12 @@ final class PhoneGamesView {
         int c=cell(game),x=bx(game,left),y=by(top);
         if(game.kind==PhoneGame.Kind.DINO){dino(g,game,left,top,record,theme);dialog(g,game,left,top);return;}
         if(game.kind==PhoneGame.Kind.SUDOKU){text(g,"Судоку",left+18,top+77,0xff45b9f5);text(g,game.score+" / 81 клеток",left+128,top+77,0xff8998ad);}else{text(g,"Счёт "+game.score,left+18,top+77,0xff45b9f5);text(g,"Рекорд "+record,left+128,top+77,0xff8998ad);}
+        if(game.kind==PhoneGame.Kind.BIRD||game.kind==PhoneGame.Kind.MATCH||game.kind==PhoneGame.Kind.BUBBLES){
+            if(game.kind==PhoneGame.Kind.BIRD)bird(g,game,left,top,theme);
+            else arcade(g,game,left,top,theme);
+            dialog(g,game,left,top);
+            return;
+        }
         PhoneButton.rounded(g,x-5,y-5,game.width*c+10,game.height*c+10,10,0xff111e32);
         for(int j=0;j<game.height;j++)for(int i=0;i<game.width;i++){
             int value=game.board[j][i],color=0xff1d2c43;

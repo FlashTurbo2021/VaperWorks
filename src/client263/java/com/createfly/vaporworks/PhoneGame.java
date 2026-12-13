@@ -4,9 +4,9 @@ import java.util.*;
 
 /** Pure local game rules. No network, economy, or world state. */
 public final class PhoneGame {
-    public enum Kind { BLOCK, TETRIS, SNAKE, MINES, MERGE, SUDOKU, DINO }
-    public static final String[] IDS={"blockblast","tetris","snake","mines","2048","sudoku","dino"};
-    public static final String[] TITLES={"Block Blast","Тетрис","Змейка","Сапёр","2048","Судоку","Динозаврик"};
+    public enum Kind { BLOCK, TETRIS, SNAKE, MINES, MERGE, SUDOKU, DINO, BIRD, MATCH, BUBBLES }
+    public static final String[] IDS={"blockblast","tetris","snake","mines","2048","sudoku","dino","bird","match3","bubbles"};
+    public static final String[] TITLES={"Block Blast","Тетрис","Змейка","Сапёр","2048","Судоку","Динозаврик","Птичка","Три в ряд","Шарики"};
     public final Kind kind;
     public final PhoneDino dino;
     public final int width,height;
@@ -17,6 +17,11 @@ public final class PhoneGame {
     public final int[][][] tray=new int[3][][];
     public int[][] piece;
     public int px,py,food;
+    public int arcadeX, arcadeY, arcadeSelected = -1;
+    public boolean birdStarted;
+    public double birdY = .5, birdPreviousY = .5, gateX = 1, gatePreviousX = 1, gateY = .5;
+    public long birdFrameAt;
+    double birdVelocity;
     private final Random random;
     private int clock,dx=1,dy;
     private boolean seeded;
@@ -46,11 +51,13 @@ public final class PhoneGame {
     public PhoneGame(Kind kind){this(kind,new Random());}
     public PhoneGame(Kind kind,Random random){
         this.kind=kind;this.random=random;dino=kind==Kind.DINO?new PhoneDino(random):null;
-        width=switch(kind){case BLOCK->8;case TETRIS->10;case SNAKE->12;case MINES->9;case MERGE->4;case SUDOKU->9;case DINO->10;};
-        height=switch(kind){case BLOCK->8;case TETRIS,SNAKE->18;case MINES->12;case MERGE->4;case SUDOKU->9;case DINO->9;};
+        width=switch(kind){case BLOCK->8;case TETRIS->10;case SNAKE->12;case MINES->9;case MERGE->4;case SUDOKU->9;case DINO,BIRD->10;case MATCH->7;case BUBBLES->9;};
+        height=switch(kind){case BLOCK->8;case TETRIS,SNAKE->18;case MINES->12;case MERGE->4;case SUDOKU->9;case DINO,BIRD->9;case MATCH->7;case BUBBLES->8;};
         board=new int[height][width];opened=new boolean[height][width];flags=new boolean[height][width];
         if(kind==Kind.MERGE){mergeSpawn();mergeSpawn();}
         if(kind==Kind.SUDOKU)sudokuStart();
+        if(kind==Kind.MATCH){lines=25;PhoneArcade.startMatch(this,random);}
+        if(kind==Kind.BUBBLES){lines=30;arcadeX=width/2;PhoneArcade.startBubbles(this,random);}
         if(kind==Kind.BLOCK)refill();
         if(kind==Kind.TETRIS)spawn();
         if(kind==Kind.SNAKE){for(int x=4;x>=2;x--)snake.add(8*width+x);food();snakeBoard();}
@@ -58,12 +65,23 @@ public final class PhoneGame {
     public void tick(){
         if(paused||over)return;clock++;
         if(kind==Kind.DINO){dino.tick();score=dino.score;over=dino.over;}
+        if(kind==Kind.BIRD)PhoneArcade.birdTick(this,random);
         if(kind==Kind.SNAKE&&clock%4==0)stepSnake();
         if(kind==Kind.TETRIS&&clock%Math.max(3,15-lines/4)==0)drop();
     }
     public void key(int key){
         if(over)return;if(key==80){paused=!paused;return;}if(paused)return;
         if(kind==Kind.DINO){if(key==32||key==265||key==87)dino.jump();if(key==264||key==83)dino.duck(true);}
+        if(kind==Kind.BIRD && (key==32||key==265||key==87||key==257||key==335))PhoneArcade.flap(this);
+        if(kind==Kind.MATCH||kind==Kind.BUBBLES){
+            if(key==263||key==65)arcadeX=Math.max(0,arcadeX-1);
+            if(key==262||key==68)arcadeX=Math.min(width-1,arcadeX+1);
+            if(kind==Kind.MATCH){
+                if(key==265||key==87)arcadeY=Math.max(0,arcadeY-1);
+                if(key==264||key==83)arcadeY=Math.min(height-1,arcadeY+1);
+                if(key==32||key==257||key==335)PhoneArcade.selectMatch(this,random);
+            }else if(key==32||key==257||key==335||key==265)PhoneArcade.shoot(this,random);
+        }
         if(kind==Kind.SUDOKU){if(key>=321&&key<=329)key-=272;if(key==320)key=48;if(key>=49&&key<=57)sudokuEnter(key-48);if(key==48||key==259||key==261)sudokuEnter(0);if(key==263||key==65)sudokuX=Math.max(0,sudokuX-1);if(key==262||key==68)sudokuX=Math.min(8,sudokuX+1);if(key==265||key==87)sudokuY=Math.max(0,sudokuY-1);if(key==264||key==83)sudokuY=Math.min(8,sudokuY+1);}
         if(kind==Kind.MERGE){if(key==263||key==65)mergeMove(0);if(key==262||key==68)mergeMove(1);if(key==265||key==87)mergeMove(2);if(key==264||key==83)mergeMove(3);}
         if(kind==Kind.SNAKE){int a=0,b=0;if(key==263||key==65)a=-1;if(key==262||key==68)a=1;if(key==265||key==87)b=-1;if(key==264||key==83)b=1;int[] last=turns.peekLast();int lx=last==null?dx:last[0],ly=last==null?dy:last[1];if((a!=0||b!=0)&&(a!=-lx||b!=-ly)&&(a!=lx||b!=ly)&&turns.size()<3)turns.addLast(new int[]{a,b});}
@@ -94,6 +112,8 @@ public final class PhoneGame {
     }
     public void click(int x,int y,boolean secondary){
         if(over||paused||x<0||x>=width||y<0||y>=height)return;
+        if(!secondary&&kind==Kind.MATCH){arcadeX=x;arcadeY=y;PhoneArcade.selectMatch(this,random);}
+        if(!secondary&&kind==Kind.BUBBLES){arcadeX=x;PhoneArcade.shoot(this,random);}
         if(kind==Kind.SUDOKU){sudokuX=x;sudokuY=y;if(secondary)sudokuEnter(0);}
         if(kind==Kind.BLOCK)place(x,y);
         if(kind==Kind.MINES){if(secondary){if(!opened[y][x])flags[y][x]=!flags[y][x];return;}reveal(x,y);}
