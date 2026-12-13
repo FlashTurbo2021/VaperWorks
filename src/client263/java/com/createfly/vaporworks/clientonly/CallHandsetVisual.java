@@ -197,9 +197,9 @@ public final class CallHandsetVisual {
 
     private static void foldCrease(PoseStack pose, SubmitNodeCollector out) {
         out.submitCustomGeometry(pose, RenderTypes.entityTranslucentEmissive(SHELL), (p, c) -> {
-            panel(c, p, 0xf000f0, 0x30050810, -.006f, SCREEN_BOTTOM, .002f, SCREEN_TOP,
+            panel(c, p, 0xf000f0, 0x10050810, -.003f, SCREEN_BOTTOM, .001f, SCREEN_TOP,
                     FRONT + .006f, 0, 1, 0, 1);
-            panel(c, p, 0xf000f0, 0x25d1dcf0, .002f, SCREEN_BOTTOM, .007f, SCREEN_TOP,
+            panel(c, p, 0xf000f0, 0x08d1dcf0, .001f, SCREEN_BOTTOM, .003f, SCREEN_TOP,
                     FRONT + .006f, 0, 1, 0, 1);
         });
     }
