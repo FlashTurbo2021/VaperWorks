@@ -2986,7 +2986,7 @@ public final class PhoneScreen extends Screen {
     };}
     private void drawDuoCamera(GuiGraphicsExtractor g,boolean outer){
         if(outer){
-            int x=left+pw/2,y=top+19;
+            int x=left+pw-19,y=top+31;
             PhoneButton.circle(g,x-5,y-5,10,0xff080c13);
             PhoneButton.circle(g,x-2,y-2,4,0xff253449);
             return;
