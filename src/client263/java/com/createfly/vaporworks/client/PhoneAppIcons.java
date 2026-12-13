@@ -5,9 +5,20 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 /** Complete, filtered icon tiles shared by launcher, drag preview and marketplace. */
 final class PhoneAppIcons {
-    static final Set<String> APPS=Set.of("solitaire","durak","doom","music","neftgames","youtube","tiktok","browser","phone","max","contacts","gallery","settings","shop","market","discs","casino","telegram","vpn","navigator","blockblast","tetris","snake","mines","2048","sudoku","dino");
+    static final Set<String> APPS=Set.of("solitaire","durak","doom","music","youtube","tiktok","browser","phone","max","contacts","gallery","settings","shop","market","discs","casino","telegram","vpn","navigator","blockblast","tetris","snake","mines","2048","sudoku","dino");
     static String pack(String device){return switch(device){case "handset_007"->"hyper";case "handset_006"->"oxygen";case "handset_003"->"pixel";case "handset_001","handset_005","handset_004","handset_008","handset_013"->"ios";default->"oneui";};}
     static void draw(GuiGraphicsExtractor g,String device,String icon,int color,int x,int y,int size,boolean hover){
+        if (icon.equals("neftgames")) {
+            boolean monochrome = PhoneButton.monochromeIcons;
+            int radius = device.equals("windows_phone") ? 1 : size / 4;
+            PhoneButton.rounded(g, x, y, size, size, radius,
+                    monochrome ? PhoneButton.iconContainerColor : 0xff171615);
+            PhoneIcons.draw(g, monochrome ? "neftgames_pixel" : "neftgames_splash",
+                    x + size / 2, y + size / 2, size * 4 / 5,
+                    monochrome ? PhoneButton.iconInkColor : -1);
+            if (hover) PhoneButton.rounded(g, x, y, size, size, radius, 0x22ffffff);
+            return;
+        }
         if(Set.of("twitch","kick","bird","match3","bubbles").contains(icon)){
             miniApp(g,icon,color,x,y,size,hover);
             return;
@@ -40,7 +51,7 @@ final class PhoneAppIcons {
             if (hover) PhoneButton.rounded(g, x, y, size, size, size * 18 / 64, 0x22ffffff);
             return;
         }
-        if(PhoneButton.monochromeIcons&&APPS.contains(icon)){PhoneButton.rounded(g,x,y,size,size,size*18/64,PhoneButton.iconContainerColor);PhoneIcons.draw(g,icon.equals("doom")?"doom_pixel":icon.equals("neftgames")?"neftgames_pixel":icon.equals("shop")?"shop_pixel":icon.equals("settings")?"settings_pixel":icon.equals("max")?"max_pixel":icon,x+size/2,y+size/2,size*3/4,PhoneButton.iconInkColor);}
+        if(PhoneButton.monochromeIcons&&APPS.contains(icon)){PhoneButton.rounded(g,x,y,size,size,size*18/64,PhoneButton.iconContainerColor);PhoneIcons.draw(g,icon.equals("doom")?"doom_pixel":icon.equals("shop")?"shop_pixel":icon.equals("settings")?"settings_pixel":icon.equals("max")?"max_pixel":icon,x+size/2,y+size/2,size*3/4,PhoneButton.iconInkColor);}
         else if(APPS.contains(icon))g.blit(RenderPipelines.GUI_TEXTURED,Identifier.fromNamespaceAndPath("vaporworks","textures/gui/phone/packs/"+pack+"/"+icon+".png"),x,y,0,0,size,size,256,256,256,256,-1);
         else{if(pack.equals("pixel"))PhoneButton.circle(g,x,y,size,color);else PhoneButton.rounded(g,x,y,size,size,size/3,color);PhoneIcons.draw(g,icon,x+size/2,y+size/2,size*2/3,0xffffffff);}
         if(hover){if(PhoneButton.monochromeIcons)PhoneButton.rounded(g,x,y,size,size,size*18/64,0x22ffffff);else if(APPS.contains(icon))g.blit(RenderPipelines.GUI_TEXTURED,Identifier.fromNamespaceAndPath("vaporworks","textures/gui/phone/packs/"+pack+"/hover_"+icon+".png"),x,y,0,0,size,size,256,256,256,256,0x22ffffff);}
