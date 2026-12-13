@@ -2511,7 +2511,7 @@ public final class PhoneScreen extends Screen {
         if(lock)PhoneButton.rounded(g,left,top,pw,ph,screenRadius(),0x22060b20);
         int fg=home&&PhoneStyle.pixel(theme.device)?PhoneWallpapers.foreground(theme):home||lock?0xffffffff:theme.text(),muted=theme.muted();contentHits.clear();if(updateScroll)animateScroll();
         if(!laptop){PhoneStyle.clock(g,font,theme.device,LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")),left+17,top+12,1f,fg);
-        PhoneIcons.battery(g,left+pw-49-coverCameraSpace(),top+10,Math.clamp(100*data.phoneEnergy()/100,0,100),fg);
+        PhoneIcons.battery(g,left+pw-49,top+10,Math.clamp(100*data.phoneEnergy()/100,0,100),fg);
         g.pose().pushMatrix();g.pose().translate(left+pw/2f,top+ph/2f);if(landscape)g.pose().rotate((float)Math.PI/2);
         if(handDisplay||laptop||mi9t()){}
         else if(theme.device.equals("handset_013"))PhoneButton.rounded(g,-34,-220,68,13,5,0xff040509);
@@ -2986,7 +2986,7 @@ public final class PhoneScreen extends Screen {
     };}
     private void drawDuoCamera(GuiGraphicsExtractor g,boolean outer){
         if(outer){
-            int x=left+Math.round(pw*.91f),y=top+19;
+            int x=left+pw/2,y=top+19;
             PhoneButton.circle(g,x-5,y-5,10,0xff080c13);
             PhoneButton.circle(g,x-2,y-2,4,0xff253449);
             return;
@@ -2999,14 +2999,13 @@ public final class PhoneScreen extends Screen {
             }
         }
     }
-    private int coverCameraSpace(){return foldable==PhoneFold.DUO&&pw==foldable.closedWidth?18:0;}
     private void signalIndicator(GuiGraphicsExtractor g,int color){if(laptop)return;
         g.nextStratum();
         // Use the same textured surface pipeline as the battery, after app content.
         // Raw GUI fills can sort behind the wallpaper in the extracted GUI renderer.
         for(int bar=0;bar<4;bar++){
             int height=4+bar*2;
-            PhoneButton.rounded(g,left+pw-76-coverCameraSpace()+bar*5,top+22-height,3,height,1,
+            PhoneButton.rounded(g,left+pw-76+bar*5,top+22-height,3,height,1,
                 bar<comms.signal()?color:((color&0xffffff)|0x77000000));
         }
     }

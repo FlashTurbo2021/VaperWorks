@@ -58,7 +58,7 @@ public final class CallHandsetVisual {
             }
         }
         return switch (model) {
-            case "handset_008" -> new Screen(4.0624f, 1.0112f, 11.9376f, 14.9888f, 6.9066f, .85f);
+            case "handset_008" -> new Screen(3.9994f, .85745f, 12.0006f, 15.14255f, 6.9066f, .85f);
             case PhoneHandset.MI_9T -> new Screen(4.57f, .44f, 11.43f, 15.70f, 7.51f, .55f);
             default -> new Screen(3.72f, .20f, 12.28f, 15.80f, 6.58f, switch (model) {
                 case "handset_001", "handset_004", "handset_005" -> .99f;
@@ -212,11 +212,11 @@ public final class CallHandsetVisual {
         if (model.equals(PhoneHandset.MI_9T)) return;
         boolean notch = model.equals("handset_013");
         boolean island = model.equals("handset_001") || model.equals("handset_004") || model.equals("handset_005");
-        float x = model.equals("handset_008") && !unfolded ? .28f : 0;
+        boolean duoCover = model.equals("handset_008") && !unfolded;
         float width = notch ? .24f : island ? .169f : .053f;
-        float y = notch ? .786f : .763f;
-        tile(pose, out, SHELL, 0xff040609, x, y, width, .043f, .009f);
-        tile(pose, out, SHELL, 0xff253750, x + (island || notch ? .035f : 0), y - .013f, .019f, .017f, .010f);
+        float y = notch ? .786f : duoCover ? .737f : .763f;
+        tile(pose, out, SHELL, 0xff040609, 0, y, width, .043f, .009f);
+        tile(pose, out, SHELL, 0xff253750, (island || notch ? .035f : 0), y - .013f, .019f, .017f, .010f);
     }
 
     private static void tile(PoseStack pose, SubmitNodeCollector out, Identifier texture, int color,
