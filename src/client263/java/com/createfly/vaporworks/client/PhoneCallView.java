@@ -179,7 +179,7 @@ public final class PhoneCallView {
     /** Updates the texture binding before the first-person hand pass. */
     public static void bindHandsetDisplay() {
         var apps = PhoneHandDisplay.frame();
-        if (PhoneHandDisplay.active()) { CallScreenTexture.bind(apps); return; }
+        if (apps != null || PhoneHandDisplay.active()) { CallScreenTexture.bind(apps); return; }
         var photo = PhoneWorldPhoto.handsetFrame();
         CallScreenTexture.bind(PhoneWorldPhoto.active() ? photo : screenReady() ? CAMERA.renderTarget() : null);
     }
@@ -270,6 +270,7 @@ public final class PhoneCallView {
     /** True when the current handset has a frame to show. */
     public static boolean screenReady() {
         if (PhoneHandDisplay.active()) return PhoneHandDisplay.frame() != null;
+        if (PhoneHandDisplay.frame() != null) return true;
         if (PhoneWorldPhoto.active()) return PhoneWorldPhoto.handsetFrame() != null;
         if (!VoiceBridgeCalls.peerCamera()) return false;
         return CAMERA.hasPicture();

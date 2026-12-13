@@ -27,6 +27,7 @@ public final class PhoneHandDisplay {
     private static float left, right, bottom, top, depth;
     private static boolean positioned;
     private static long nextFrame;
+    private static PhoneScreen frameOwner;
 
     private PhoneHandDisplay() {}
 
@@ -36,7 +37,16 @@ public final class PhoneHandDisplay {
                 && mc.gui.screen() instanceof PhoneScreen phone && phone.handDisplay();
     }
 
-    static RenderTarget frame() { return active() && positioned ? target : null; }
+    private static boolean launcherActive() {
+        return PhoneHandMode.raised() && PhoneHandMode.launcher() != null
+                && PhoneCallView.showingHandMenu() && !PhoneCallView.showingCallHandset();
+    }
+
+    static RenderTarget frame() {
+        var screen = active() ? Minecraft.getInstance().gui.screen()
+                : launcherActive() ? PhoneHandMode.launcher() : null;
+        return screen != null && screen == frameOwner ? target : null;
+    }
 
     public static float aspect() {
         var phone = (PhoneScreen) Minecraft.getInstance().gui.screen();
@@ -45,19 +55,24 @@ public final class PhoneHandDisplay {
 
     public static void render() {
         var mc = Minecraft.getInstance();
-        if (!active() || !PhoneCallView.inHand()) {
+        boolean app = active();
+        if ((!app && !launcherActive()) || !PhoneCallView.inHand()) {
             positioned = false;
+            frameOwner = null;
             if (target != null) {
                 target.destroyBuffers();
                 target = null;
             }
             return;
         }
-        var phone = (PhoneScreen) mc.gui.screen();
-        int width = phone.handWidth(), height = phone.handHeight();
+        var phone = app ? (PhoneScreen) mc.gui.screen() : PhoneHandMode.launcher();
+        float aspect = com.createfly.vaporworks.clientonly.CallHandsetVisual.displayAspect(
+                PhoneCallView.handset(mc.player).model(), PhoneHandMode.unfolded());
+        int width = app ? phone.handWidth() : Math.max(236, Math.round(440 * aspect));
+        int height = app ? phone.handHeight() : Math.round(width / aspect);
         if (width <= 0 || height <= 0) return;
         long now = System.nanoTime();
-        if (target != null && target.width == width && target.height == height && now < nextFrame) return;
+        if (frameOwner == phone && target != null && target.width == width && target.height == height && now < nextFrame) return;
         nextFrame = now + 33_333_333;
         if (renderer == null) {
             renderer = new GuiRenderer(GUI, mc.gameRenderer.featureRenderDispatcher(), List.of(
@@ -70,7 +85,9 @@ public final class PhoneHandDisplay {
         WINDOW.width = width;
         WINDOW.height = height;
         WINDOW.guiScale = 1;
-        phone.extractHandDisplay(new GuiGraphicsExtractor(mc, GUI, -10000, -10000));
+        var graphics = new GuiGraphicsExtractor(mc, GUI, -10000, -10000);
+        if (app) phone.extractHandDisplay(graphics);
+        else phone.extractHandLauncher(graphics, width, height);
         var oldProjection = RenderSystem.getProjectionMatrixBuffer();
         var oldType = RenderSystem.getProjectionType();
         try {
@@ -78,6 +95,7 @@ public final class PhoneHandDisplay {
                     target.getColorTexture(), new org.joml.Vector4f(.063f, .071f, .098f, 1), target.getDepthTexture(), 0);
             drawing = true;
             renderer.render();
+            frameOwner = phone;
         } finally {
             drawing = false;
             RenderSystem.setProjectionMatrix(oldProjection, oldType);
@@ -85,6 +103,7 @@ public final class PhoneHandDisplay {
     }
 
     public static void close() {
+        frameOwner = null;
         if (target != null) {
             target.destroyBuffers();
             target = null;

@@ -8,7 +8,6 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
@@ -17,15 +16,8 @@ import java.util.List;
 
 /** Launcher navigation for the phone displayed in the player's left hand. */
 public final class PhoneHandMode {
-    public record App(String id, String label, Identifier icon, int color, int slot) {
-        public int position() { return slot % 20; }
-    }
-
-    public record Launcher(String style, Identifier wallpaper, String pin, int accent, List<App> apps, int pages) {
-        public float iconY(int position) {
-            return position >= 16 ? PhoneStyle.dockY(style, 440) / 440f
-                    : (PhoneStyle.gridY(style, 440) + position / 4 * PhoneStyle.rowStep(style)) / 440f;
-        }
+    record App(String id, int slot) {
+        int position() { return slot % 20; }
     }
 
     private record Entry(String label, Runnable action) {}
@@ -34,7 +26,8 @@ public final class PhoneHandMode {
     private static Object level;
     private static boolean raised, unfolded;
     private static int selection, page;
-    private static Launcher launcher;
+    private static PhoneScreen launcher;
+    private static List<App> launcherApps = List.of();
     private static String launcherDevice = "", unlockedPin = "";
 
     private PhoneHandMode() {}
@@ -86,13 +79,15 @@ public final class PhoneHandMode {
             selection = 0;
             launcherDevice = device;
         }
-        launcher = new PhoneScreen(PhoneClient.snapshot()).handLauncher();
-        page = Math.min(page, launcher.pages() - 1);
+        launcher = new PhoneScreen(PhoneClient.snapshot());
+        launcherApps = launcher.handLauncher();
+        page = Math.min(page, launcher.handPages() - 1);
     }
 
     private static void lower() {
         raised = false;
         launcher = null;
+        launcherApps = List.of();
         selection = page = 0;
         clearUnlock();
     }
@@ -100,7 +95,7 @@ public final class PhoneHandMode {
     static void markUnlocked(String pin) { unlockedPin = pin; }
     static void clearUnlock() { unlockedPin = ""; }
     static boolean unlocked(String pin) { return pin.equals(unlockedPin); }
-    public static boolean locked() { return launcher != null && !unlocked(launcher.pin()); }
+    public static boolean locked() { return launcher != null && !unlocked(launcher.handPin()); }
     public static boolean raised() { return raised; }
     public static boolean unfolded() {
         return unfolded || alwaysOpen(PhoneCallView.handset(Minecraft.getInstance().player).model());
@@ -109,7 +104,7 @@ public final class PhoneHandMode {
     public static boolean alwaysOpen(String model) { return PhoneFold.of(model) == PhoneFold.FLIP; }
     public static void unfolded(boolean value) { unfolded = value; }
     public static boolean foldable(String model) { return PhoneFold.of(model) != null; }
-    public static Launcher launcher() { return launcher; }
+    static PhoneScreen launcher() { return launcher; }
     public static int page() { return page; }
     public static int focus() { return Math.min(selection, Math.max(0, apps().size() - 1)); }
 
@@ -159,9 +154,9 @@ public final class PhoneHandMode {
     public static List<String> labels() { return entries().stream().map(Entry::label).toList(); }
     public static int selected() { return Math.min(selection, entries().size() - 1); }
 
-    public static List<App> apps() {
+    static List<App> apps() {
         if (launcher == null) return List.of();
-        return launcher.apps().stream().filter(app -> app.slot() / 20 == page || app.position() >= 16)
+        return launcherApps.stream().filter(app -> app.slot() / 20 == page || app.position() >= 16)
                 .sorted(Comparator.comparingInt(App::position)).toList();
     }
 
@@ -175,8 +170,8 @@ public final class PhoneHandMode {
         }
         if (Math.abs(step) == 1) {
             int target = focus + step;
-            if ((target < 0 || target >= apps.size()) && launcher.pages() > 1) {
-                page = Math.floorMod(page + step, launcher.pages());
+            if ((target < 0 || target >= apps.size()) && launcher.handPages() > 1) {
+                page = Math.floorMod(page + step, launcher.handPages());
                 target = step > 0 ? 0 : apps().size() - 1;
             }
             selection = Math.floorMod(target, Math.max(1, apps().size()));

@@ -6,6 +6,8 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.KeyEvent;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /** One clipped, smoothly scrolling list. Header and gesture bar never move with its rows. */
 final class PhoneScrollList extends AbstractWidget {
@@ -23,6 +25,66 @@ final class PhoneScrollList extends AbstractWidget {
     private void positionHeaders(){for(int i=0;i<headers.size();i++){var h=headers.get(i);h.setX(getX());h.setY(getY()+i*68-(int)Math.round(position.offset));h.setWidth(getWidth());}}
 
     PhoneScrollList balanced(){balanced=true;return this;}
+    private int selection=-1;
+    private boolean secondarySelected;
+
+    private boolean selectable(int index){
+        if(index<headers.size()){
+            var header=headers.get(index);
+            return header.active&&header.visible;
+        }
+        var row=rows.get(index-headers.size());
+        return row.enabled()||row.remove()!=null;
+    }
+
+    boolean focusFirst(){return select(0,1);}
+
+    private boolean select(int start,int step){
+        for(int i=start;i>=0&&i<headers.size()+rows.size();i+=step){
+            if(!selectable(i))continue;
+            if(selection>=0&&selection<headers.size())headers.get(selection).setFocused(false);
+            selection=i;
+            secondarySelected=i>=headers.size()&&!rows.get(i-headers.size()).enabled();
+            if(i<headers.size())headers.get(i).setFocused(true);
+            int startY=i<headers.size()?i*68:headerHeight()+(i-headers.size())*rowHeight;
+            int endY=startY+(i<headers.size()?68:rowHeight)-8;
+            position.target=Math.clamp(position.target,endY-getHeight(),startY);
+            clamp();
+            return true;
+        }
+        return false;
+    }
+
+    @Override public void setFocused(boolean value){
+        super.setFocused(value);
+        if(!value&&selection>=0&&selection<headers.size())headers.get(selection).setFocused(false);
+        if(!value){selection=-1;secondarySelected=false;}
+    }
+
+    @Override public boolean keyPressed(KeyEvent event){
+        if(!(Minecraft.getInstance().gui.screen() instanceof PhoneScreen phone)||!phone.handDisplay())return false;
+        int key=event.key();
+        boolean confirm=key==InputConstants.KEY_RETURN||key==InputConstants.KEY_NUMPADENTER||key==InputConstants.KEY_SPACE;
+        if(key==InputConstants.KEY_UP||key==InputConstants.KEY_DOWN){
+            int step=key==InputConstants.KEY_UP?-1:1;
+            return select(selection<0&&step<0?headers.size()+rows.size()-1:selection+step,step);
+        }
+        if(!confirm&&key!=InputConstants.KEY_LEFT&&key!=InputConstants.KEY_RIGHT)return false;
+        if(selection<0)return focusFirst();
+        if(selection<headers.size())return headers.get(selection).keyPressed(event);
+        var row=rows.get(selection-headers.size());
+        if(confirm){
+            Runnable action=secondarySelected?row.remove():row.enabled()?row.press():null;
+            if(action!=null)action.run();
+            return action!=null;
+        }
+        if(row.remove()!=null&&row.enabled()){
+            secondarySelected=key==InputConstants.KEY_LEFT;
+            return true;
+        }
+        return false;
+    }
+
     private double downY,startOffset;
     private boolean pressed,dragged;
     private long lastFrame;
@@ -37,7 +99,12 @@ final class PhoneScrollList extends AbstractWidget {
         var font=Minecraft.getInstance().font;
         g.enableScissor(getX(),getY(),getX()+getWidth(),getY()+getHeight());
         positionHeaders();
-        for(var header:headers)if(header.getY()+header.getHeight()>getY()&&header.getY()<getY()+getHeight())header.extractRenderState(g,mx,my,partial);
+        for(int i=0;i<headers.size();i++){
+            var header=headers.get(i);
+            if(header.getY()+header.getHeight()<=getY()||header.getY()>=getY()+getHeight())continue;
+            header.extractRenderState(g,mx,my,partial);
+            if(isFocused()&&selection==i)PhoneButton.focusRing(g,header.getX(),header.getY(),header.getWidth(),header.getHeight(),0xffd5e5ff);
+        }
         for(int i=0;i<rows.size();i++){
             int y=getY()+headerHeight()+i*rowHeight-(int)Math.round(position.offset),h=rowHeight-8;
             if(y+h<=getY()||y>=getY()+getHeight())continue;var row=rows.get(i);
@@ -55,6 +122,10 @@ final class PhoneScrollList extends AbstractWidget {
                 PhoneButton.rounded(g,bx,by,bw,24,12,row.enabled()?theme.accent():theme.surface());
                 var label=PhoneTheme.label(row.action());PhoneTypography.draw(g,font,label,bx+(bw-font.width(label))/2,by+5,theme.onAccent());
                 if(!row.secondary().isEmpty()){int sx=getX()+12;PhoneButton.rounded(g,sx,by,bw,24,12,theme.surface());var secondary=PhoneTheme.label(row.secondary());PhoneTypography.draw(g,font,secondary,sx+(bw-font.width(secondary))/2,by+5,theme.text());}
+                if(isFocused()&&selection==i+headers.size())
+                    PhoneButton.focusRing(g,secondarySelected?getX()+12:bx,by,bw,24,0xffd5e5ff);
+            }else if(isFocused()&&selection==i+headers.size()){
+                PhoneButton.focusRing(g,getX(),y,getWidth(),h,0xffd5e5ff);
             }
         }
         g.disableScissor();

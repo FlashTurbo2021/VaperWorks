@@ -42,6 +42,14 @@ final class PhoneButton extends AbstractButton {
     @Override public void playDownSound(net.minecraft.client.sounds.SoundManager soundManager){}
     @Override public void onPress(InputWithModifiers input){action.run();}
     private static final net.minecraft.resources.Identifier SURFACE=net.minecraft.resources.Identifier.fromNamespaceAndPath("vaporworks","textures/gui/phone/surface.png");
+    static void focusRing(GuiGraphicsExtractor g,int x,int y,int w,int h,int color){
+        g.nextStratum();
+        g.fill(x,y,x+w,y+1,color);
+        g.fill(x,y+h-1,x+w,y+h,color);
+        g.fill(x,y+1,x+1,y+h-1,color);
+        g.fill(x+w-1,y+1,x+w,y+h-1,color);
+    }
+
     static void rounded(GuiGraphicsExtractor g,int x,int y,int w,int h,int color){rounded(g,x,y,w,h,12,color);}
     private static final java.util.Map<String,net.minecraft.resources.Identifier> SHAPES=new java.util.HashMap<>();
     static void rounded(GuiGraphicsExtractor g,int x,int y,int w,int h,int radius,int color){

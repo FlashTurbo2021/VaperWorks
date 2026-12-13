@@ -20,11 +20,8 @@ public final class CallScreenTexture extends AbstractTexture {
     }
 
     static void bind(RenderTarget frame) {
-        if (binding == null) {
-            if (frame == null) return;
-            binding = new CallScreenTexture();
-            Minecraft.getInstance().getTextureManager().register(ID, binding);
-        }
+        boolean firstBind = binding == null;
+        if (firstBind) binding = new CallScreenTexture();
         if (frame == null) {
             // A hand render extracted before the mode changed can still use this material.
             var standby = Minecraft.getInstance().getTextureManager().getTexture(STANDBY);
@@ -35,6 +32,7 @@ public final class CallScreenTexture extends AbstractTexture {
             binding.textureView = frame.getColorTextureView();
             aspect = (float) frame.width / frame.height;
         }
+        if (firstBind) Minecraft.getInstance().getTextureManager().register(ID, binding);
     }
 
     public static float aspect() { return aspect; }

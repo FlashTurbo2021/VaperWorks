@@ -73,6 +73,10 @@ public final class CallHandsetVisual {
         };
     }
 
+    public static float displayAspect(String model, boolean unfolded) {
+        return screen(model, unfolded).aspect();
+    }
+
     public static float callAspect(String model, boolean unfolded) {
         float aspect = screen(model, unfolded).aspect();
         return aspect > .70f ? 236f / 440f : aspect;
@@ -152,12 +156,11 @@ public final class CallHandsetVisual {
             PhoneHandDisplay.locate(projection.getMatrix(new org.joml.Matrix4f()).mul(pose.last().pose()),
                     -halfWidth, halfWidth, center-halfHeight, center+halfHeight, FRONT + .005f);
         }
-        boolean showLauncher = !apps && PhoneHandMode.raised() && PhoneCallView.showingHandMenu() && !PhoneCallView.showingCallHandset();
-        if (!showLauncher) display(pose, out, SHELL, 0xff0a0e15, screen, 0, false);
+        display(pose, out, SHELL, 0xff0a0e15, screen, 0, false);
         if (PhoneCallView.screenReady()) {
             float aspect = screen.aspect();
             float sourceAspect = CallScreenTexture.aspect();
-            if (Math.abs(aspect / sourceAspect - 1) < .001f) {
+            if (Math.abs(aspect / sourceAspect - 1) < .005f) {
                 display(pose, out, CallScreenTexture.ID, -1, screen, .003f, false);
             } else {
                 float halfWidth = (SCREEN_RIGHT - SCREEN_LEFT) / 2 * Math.min(1, sourceAspect / aspect);
@@ -172,8 +175,7 @@ public final class CallHandsetVisual {
             caption(pose, out, Component.literal(PhoneCallView.peerName()), .663f, .012f, .72f, true);
             caption(pose, out, PhoneCallView.handsetStatus(), .554f, .008f);
             menu(pose, out);
-        } else if (showLauncher) {
-            launcher(pose, out, screen);
+
         }
         frontCamera(pose, out, handset.model(), unfolded);
         pose.popPose();
@@ -205,40 +207,6 @@ public final class CallHandsetVisual {
     }
 
     private static float v(float fromBottom, boolean topDown) { return topDown ? 1 - fromBottom : fromBottom; }
-
-    private static void launcher(PoseStack pose, SubmitNodeCollector out, Screen screen) {
-        var launcher = PhoneHandMode.launcher();
-        if (launcher == null) return;
-        display(pose, out, launcher.wallpaper(), -1, screen, 0, true);
-        var time = java.time.LocalTime.now();
-        caption(pose, out, "%02d:%02d".formatted(time.getHour(), time.getMinute()), .686f, .008f);
-        if (PhoneHandMode.locked()) {
-            caption(pose, out, "Enter", -.25f, .013f);
-            return;
-        }
-        var apps = PhoneHandMode.apps();
-        float iconAspect = (SCREEN_TOP - SCREEN_BOTTOM) * screen.aspect() / (SCREEN_RIGHT - SCREEN_LEFT);
-        float width = Math.min(.155f, .156f / iconAspect);
-        float height = width * iconAspect;
-        for (int i = 0; i < apps.size(); i++) {
-            var app = apps.get(i);
-            int position = app.position();
-            float x = (position % 4 - 1.5f) * .184f;
-            float y = SCREEN_TOP - launcher.iconY(position) * (SCREEN_TOP - SCREEN_BOTTOM);
-            int color = i == PhoneHandMode.focus() ? launcher.accent() : 0;
-            if (color != 0) tile(pose, out, SHELL, color, x, y + .009f, width + .036f, height + .029f, .004f);
-            tile(pose, out, app.icon() == null ? SHELL : app.icon(),
-                    app.icon() == null ? app.color() : -1, x, y, width, height, .005f);
-            if (position < 16 || app.icon() == null) {
-                pose.pushPose();
-                pose.translate(x, 0, 0);
-                caption(pose, out, app.label(), y - height - .018f, .0065f, .174f);
-                pose.popPose();
-            }
-        }
-        if (launcher.pages() > 1)
-            caption(pose, out, (PhoneHandMode.page() + 1) + "/" + launcher.pages(), -.66f, .006f);
-    }
 
     private static void frontCamera(PoseStack pose, SubmitNodeCollector out, String model, boolean unfolded) {
         if (model.equals(PhoneHandset.MI_9T)) return;
