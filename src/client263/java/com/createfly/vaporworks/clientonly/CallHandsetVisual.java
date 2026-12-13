@@ -15,12 +15,13 @@ import net.minecraft.network.chat.FontDescription;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import org.joml.Quaternionf;
 
-/** The case and live display sit in the same first-person pose as the left arm. */
+/** The case and live display sit in the same first-person pose as the off-hand arm. */
 public final class CallHandsetVisual {
     private static final Identifier SHELL =
             Identifier.fromNamespaceAndPath("vaporworks", "textures/misc/boombox_white.png");
@@ -129,14 +130,15 @@ public final class CallHandsetVisual {
         return wide + .52f * (1 - Math.min(1, aspect / 1.65f));
     }
 
-    public static void submit(PoseStack pose, SubmitNodeCollector out, int light, float horizontalAdjustment) {
+    public static void submit(PoseStack pose, SubmitNodeCollector out, int light, HumanoidArm arm, float horizontalAdjustment) {
         var handset = PhoneCallView.handset(Minecraft.getInstance().player);
         boolean unfolded = PhoneHandMode.unfolded();
         pose.pushPose();
-        pose.translate(HANDSET_X + horizontalAdjustment, HANDSET_Y, HANDSET_Z);
-        pose.rotate(Axis.YP.rotationDegrees(handset.model().equals(DUO) && !unfolded ? 23 : 6));
+        float side = arm == HumanoidArm.LEFT ? 1 : -1;
+        pose.translate(side * (HANDSET_X + horizontalAdjustment), HANDSET_Y, HANDSET_Z);
+        pose.rotate(Axis.YP.rotationDegrees(side * (handset.model().equals(DUO) && !unfolded ? 23 : 6)));
         pose.rotate(Axis.XP.rotationDegrees(-4));
-        pose.rotate(Axis.ZP.rotationDegrees(-5));
+        pose.rotate(Axis.ZP.rotationDegrees(side * -5));
 
         float size = heldScale(handset.model(), unfolded);
         pose.scale(size, size, size);
@@ -270,11 +272,12 @@ public final class CallHandsetVisual {
         }
     }
 
-    public static void submitInLeftHand(PoseStack pose, SubmitNodeCollector out, int light,
+    public static void submitInHand(PoseStack pose, SubmitNodeCollector out, int light, HumanoidArm arm,
                                         PhoneHandset handset, float extension, boolean unfolded) {
-        pose.translate(.025f, .52f, -.10f);
+        float side = arm == HumanoidArm.LEFT ? 1 : -1;
+        pose.translate(side * .025f, .52f, -.10f);
         pose.rotate(Axis.XP.rotationDegrees(66));
-        pose.rotate(Axis.YP.rotationDegrees(12));
+        pose.rotate(Axis.YP.rotationDegrees(side * 12));
         pose.rotate(Axis.ZP.rotationDegrees(180));
         pose.scale(.23f, .23f, .23f);
         pose.translate(0, .52f, 0);
@@ -303,18 +306,19 @@ public final class CallHandsetVisual {
         state.submit(pose, out, light, OverlayTexture.NO_OVERLAY, 0);
     }
 
-    public static void positionLeftArm(PoseStack pose, float horizontalAdjustment) {
+    public static void positionArm(PoseStack pose, HumanoidArm arm, float horizontalAdjustment) {
         var handset = PhoneCallView.handset(Minecraft.getInstance().player);
         boolean unfolded = PhoneHandMode.unfolded();
         var face = screen(handset.model(), unfolded);
         float size = heldScale(handset.model(), unfolded);
         float edge = (8 - face.right()) * MODEL_SCALE * size / 16;
-        // Anchor the wrist at the lower outside corner of the physical left hand.
-        pose.translate(HANDSET_X + horizontalAdjustment + edge + .017f,
+        float side = arm == HumanoidArm.LEFT ? 1 : -1;
+        // Anchor the wrist at the lower outside corner.
+        pose.translate(side * (HANDSET_X + horizontalAdjustment + edge + .017f),
                 GRIP_Y + (handset.model().equals(DUO) ? .031f : 0), HANDSET_Z + .026f);
-        pose.rotate(new Quaternionf().rotationTo(0, 1, 0, .12f, .32f, -.38f));
+        pose.rotate(new Quaternionf().rotationTo(0, 1, 0, side * .12f, .32f, -.38f));
         pose.scale(.46f, .46f, .46f);
-        pose.translate(-6 / 16f, -12 / 16f, 0);
+        pose.translate(-side * 6 / 16f, -12 / 16f, 0);
     }
 
     private static void caption(PoseStack pose, SubmitNodeCollector out, String text, float y, float scale) {

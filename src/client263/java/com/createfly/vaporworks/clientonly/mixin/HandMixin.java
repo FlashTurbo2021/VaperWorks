@@ -33,7 +33,7 @@ public abstract class HandMixin {
                                  float equip, PoseStack pose, SubmitNodeCollector collector, int light, CallbackInfo ci) {
         HumanoidArm arm = hand == InteractionHand.MAIN_HAND
                 ? player.avatarRenderState.mainArm : player.avatarRenderState.mainArm.getOpposite();
-        if (PhoneCallView.hideHeldItem(arm, stack)) {
+        if (PhoneCallView.hideHeldItem(hand, stack)) {
             ci.cancel();
             return;
         }
@@ -83,12 +83,13 @@ public abstract class HandMixin {
         float pace = Math.min(1, player.avatarRenderState.walkAnimationSpeed);
         pose.translate(Math.sin(stride) * .014 * pace, -Math.cos(stride * 2) * .012 * pace, 0);
         pose.rotate(Axis.ZP.rotationDegrees((float) Math.sin(stride) * 2 * pace));
+        HumanoidArm arm = player.avatarRenderState.mainArm.getOpposite();
         float shift = CallHandsetVisual.horizontalAdjustment();
         pose.pushPose();
-        CallHandsetVisual.positionLeftArm(pose, shift);
-        renderPlayerHand(pose, collector, light, HumanoidArm.LEFT, player);
+        CallHandsetVisual.positionArm(pose, arm, shift);
+        renderPlayerHand(pose, collector, light, arm, player);
         pose.popPose();
-        CallHandsetVisual.submit(pose, collector, light, shift);
+        CallHandsetVisual.submit(pose, collector, light, arm, shift);
         pose.popPose();
     }
 

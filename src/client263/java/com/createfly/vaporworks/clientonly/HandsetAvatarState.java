@@ -20,12 +20,13 @@ public interface HandsetAvatarState {
     static boolean holdsPhone(AvatarRenderState state) {
         var phone = (HandsetAvatarState) state;
         if (!phone.vaporworks$hasHandset()) return false;
-        if (phone.vaporworks$drawHand() != null && phone.vaporworks$drawHand().asArm(state.mainArm) == HumanoidArm.LEFT)
+        HumanoidArm holdingArm = state.mainArm.getOpposite();
+        if (phone.vaporworks$drawHand() != null && phone.vaporworks$drawHand().asArm(state.mainArm) == holdingArm)
             return false;
-        if (state.currentSwing != null && state.currentSwing.hand().asArm(state.mainArm) == HumanoidArm.LEFT)
+        if (state.currentSwing != null && state.currentSwing.hand().asArm(state.mainArm) == holdingArm)
             return false;
         if (!state.isUsingItem) return true;
         var activeArm = state.useItemHand.asArm(state.mainArm);
-        return activeArm != HumanoidArm.LEFT && !state.getArmPose(activeArm).isTwoHanded();
+        return activeArm != holdingArm && !state.getArmPose(activeArm).isTwoHanded();
     }
 }

@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/** Launcher navigation for the phone displayed in the player's left hand. */
+/** Launcher navigation for the phone displayed in the player's off hand. */
 public final class PhoneHandMode {
     record App(String id, int slot) {
         int position() { return slot % 20; }

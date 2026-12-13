@@ -36,6 +36,8 @@ public final class PhoneScreen extends Screen {
     private String relayAddressDraft;
     private String relayBackupDraft;
     private boolean numberService;
+    private EditBox numberField;
+    private PhoneButton dialButton;
     private String ownNumber="",numberDraft="",memberDraft="",selectedOrganization="",numberBack="phone";
     private JsonArray organizations=new JsonArray();
 
@@ -90,8 +92,10 @@ public final class PhoneScreen extends Screen {
 
     private void numberWidgets(int x,int y,int w){
         var number=discField(x,y,w,128,numberDraft,"Номер абонента");
+        numberField=number;
         number.setResponder(value->numberDraft=value);
-        button("Позвонить",x,y+30,w,28,()->dialNumber(number.getValue())).active=numberService;
+        dialButton=button("Позвонить",x,y+30,w,28,()->dialNumber(number.getValue()));
+        dialButton.active=numberService;
         button("Сохранить в контакты",x,y+62,w,28,()->saveNumberContact(number.getValue())).active=numberService;
         var rows=new ArrayList<PhoneScrollList.Row>();
         String personal=ownNumber.isEmpty()?"Номер ещё не назначен":ownNumber;
@@ -1011,6 +1015,8 @@ public final class PhoneScreen extends Screen {
     private long lastFrame;
     private String voiceRef="";
     private final List<Hit> contentHits=new ArrayList<>();
+    private net.minecraft.client.gui.components.AbstractWidget contactNavigation;
+    private String focusedContact = "";
     private record Hit(int x,int y,int w,int h,Runnable action){
         boolean contains(double px,double py){return px>=x&&px<x+w&&py>=y&&py<y+h;}
     }
@@ -1344,6 +1350,16 @@ public final class PhoneScreen extends Screen {
     private void request(String a,String target,String text,int value){PhoneClient.action(this,a,target,text,value);}
     void feedback(String text){status(text);}
     void rebuildPhone(){rebuildWidgets();}
+    @Override protected void rebuildWidgets() {
+        boolean restoreContact = handDisplay && contactNavigation != null && getFocused() == contactNavigation;
+        boolean restoreNumber = handDisplay && numberField != null && getFocused() == numberField;
+        super.rebuildWidgets();
+        if (restoreContact && contactNavigation != null && contactNavigation.active) setFocused(contactNavigation);
+        if (restoreNumber && numberField != null) {
+            setFocused(numberField);
+            numberField.moveCursorToEnd(false);
+        }
+    }
     void refreshGroup(){if(!contact.isEmpty()&&groupContact())acceptHistory(new PhonePayload.History(contact,List.of(),false,PhoneClient.group(contact)));}
     void refresh(){accept(PhoneClient.snapshot());}
 
@@ -1361,7 +1377,7 @@ public final class PhoneScreen extends Screen {
             if(app.equals("facepreview"))cancelCamera();
             if(app.equals("max")){cancelVoice();if(!next.equals("round"))stopAudio();}
         }
-        webTextFocus(false);if(browser!=null&&!webApp(next)){browser.detach();browser=null;webMenu=false;}if(doomMouse&&!next.equals("doom"))doomCapture(false);if(app.equals("doom")&&!next.equals("doom")&&doom!=null){doom.close();doom=null;}appAt=System.currentTimeMillis();telegramNotice=false;homeMenu=false;homeGesture=false;draggedHome="";if(app.equals("spychat")&&!next.equals("spychat"))request("spystop","","",0);if(input!=null)draft=input.getValue();input=null;app=next;if(!canRotate())requestedLandscape=false;if(next.equals("max")&&!contact.isEmpty()){history.remove(contact);historyMore.put(contact,true);historyLoading=false;}page=0;chatScroll=chatTarget=contactScroll=contactTarget=0;contentHits.clear();rebuildWidgets();if(next.equals("max")&&!contact.isEmpty())older();}
+        webTextFocus(false);if(browser!=null&&!webApp(next)){browser.detach();browser=null;webMenu=false;}if(doomMouse&&!next.equals("doom"))doomCapture(false);if(app.equals("doom")&&!next.equals("doom")&&doom!=null){doom.close();doom=null;}appAt=System.currentTimeMillis();telegramNotice=false;homeMenu=false;homeGesture=false;draggedHome="";if(app.equals("spychat")&&!next.equals("spychat"))request("spystop","","",0);if(input!=null)draft=input.getValue();input=null;app=next;focusedContact="";if(!canRotate())requestedLandscape=false;if(next.equals("max")&&!contact.isEmpty()){history.remove(contact);historyMore.put(contact,true);historyLoading=false;}page=0;chatScroll=chatTarget=contactScroll=contactTarget=0;contentHits.clear();rebuildWidgets();if(next.equals("max")&&!contact.isEmpty())older();}
     private PhoneButton button(String s,int x,int y,int w,int h,Runnable action){return addRenderableWidget(new PhoneButton(s,x,y,w,h,action));}
     private PhoneButton row(String s,int y,Runnable action){return button(s,left+16,y,pw-32,36,action).row(theme.text(),theme.muted());}
     private void icon(String title,String name,int color,int col,int row,Runnable action){
@@ -1375,7 +1391,7 @@ public final class PhoneScreen extends Screen {
         if(discName!=null)discNameDraft=discName.getValue();if(discUrl!=null)discUrlDraft=discUrl.getValue();discName=null;discUrl=null;
         if(wallpaperPath!=null)wallpaperDraft=wallpaperPath.getValue();wallpaperPath=null;if(groupName!=null)groupDraft=groupName.getValue();groupName=null;
         browserAddress=null;
-        if(input!=null)draft=input.getValue();input=null;red=null;green=null;blue=null;purchase=null;scrollPanel=null;
+        if(input!=null)draft=input.getValue();input=null;red=null;green=null;blue=null;purchase=null;scrollPanel=null;numberField=null;dialButton=null;contactNavigation=null;
         if(minecraft.player!=null)theme.device=laptop?computer.skin():mi9t()?PhoneClient.miFirmware().style:PhoneClient.device();
         PhoneFold foldProfile=laptop?null:PhoneFold.of(PhoneClient.device());
         if(foldProfile!=foldable){foldable=foldProfile;handsetUnfolded=foldProfile==PhoneFold.FLIP||fromHand&&PhoneHandMode.unfolded();hingeAt=0;}
@@ -1764,7 +1780,7 @@ public final class PhoneScreen extends Screen {
                     }
                     if(app.equals("contacts")&&numberService)
                         button("Добавить по номеру",x,top+ph-84,w,24,()->{numberBack="contacts";go("numbers");});
-                    contactList(y,w);if(app.equals("max")&&spyAllowed)button("Переписки",x+(w+6)/2,top+ph-55,(w-6)/2,24,()->spyOpen("list","","spyowners"));if(app.equals("max")){
+                    contactList();if(app.equals("max")&&spyAllowed)button("Переписки",x+(w+6)/2,top+ph-55,(w-6)/2,24,()->spyOpen("list","","spyowners"));if(app.equals("max")){
                         button("+ Группа",left+pw-150,top+37,67,28,()->{creatingChannel=false;selectedMembers.clear();groupDraft="";go("groupcreate");}).transparent();
                         button("+ Канал",left+pw-80,top+37,66,28,()->{creatingChannel=true;selectedMembers.clear();groupDraft="";go("groupcreate");}).transparent();
                     }
@@ -1899,7 +1915,50 @@ public final class PhoneScreen extends Screen {
         else if(app.equals("strapcolor"))go("music");
         else if(app.equals("boomboxskins"))go("boombox");else if(app.equals("elytra")||app.equals("boombox"))go("shop");else go("home");
     }
-    private void contactList(int y,int w){} // Rows are clipped, scrolled and hit-tested as one list.
+    private void contactList() {
+        int y = viewportTop() + contactHeaderHeight();
+        contactNavigation = addWidget(new net.minecraft.client.gui.components.AbstractWidget(
+                left + 14, y, pw - 30, Math.max(0, viewportBottom() - y), PhoneTheme.label("Контакты")) {
+            @Override protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int x, int y, float partial) {}
+            @Override protected void updateWidgetNarration(net.minecraft.client.gui.narration.NarrationElementOutput output) {
+                defaultButtonNarrationText(output);
+            }
+            @Override public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean twice) {
+                return false;
+            }
+            @Override public boolean keyPressed(KeyEvent event) {
+                var rows = contactRows();
+                int current = -1;
+                for (int i = 0; i < rows.size(); i++) {
+                    if (rows.get(i).contact().id().equals(focusedContact)) { current = i; break; }
+                }
+                int key = event.key();
+                if (key == InputConstants.KEY_UP || key == InputConstants.KEY_DOWN) {
+                    int step = key == InputConstants.KEY_UP ? -1 : 1;
+                    int next = current < 0 && step < 0 ? rows.size() - 1 : current + step;
+                    if (next < 0 || next >= rows.size()) return false;
+                    selectContact(rows.get(next), next);
+                    return true;
+                }
+                if (!confirmKey(key) || rows.isEmpty()) return false;
+                if (current < 0) selectContact(rows.getFirst(), 0);
+                else openContact(rows.get(current));
+                return true;
+            }
+        });
+        contactNavigation.active = !contactRows().isEmpty();
+    }
+
+    private void selectContact(ContactRow row, int index) {
+        focusedContact = row.contact().id();
+        int viewport = viewportBottom() - viewportTop() - contactHeaderHeight();
+        int y = index * 48;
+        contactTarget = Math.clamp(contactTarget, Math.min(y, y + 46 - viewport), y);
+    }
+
+    private static boolean confirmKey(int key) {
+        return key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER || key == InputConstants.KEY_SPACE;
+    }
     private void callAudio(){request("callaudio","","",(PhoneClient.callMicrophoneMuted?1:0)|(PhoneClient.callSpeakerMuted?2:0));}
     private void scrollList(List<PhoneScrollList.Row> rows,int y,int rowHeight){
         scrollPanel=addRenderableWidget(new PhoneScrollList(left+16,y,pw-32,top+ph-28-y,theme,listPositions.computeIfAbsent(app,k->new PhoneScrollList.Position()),rows,rows.stream().anyMatch(r->!r.action().isEmpty())?Math.max(96,rowHeight):rowHeight));
@@ -1963,7 +2022,7 @@ public final class PhoneScreen extends Screen {
         double position=chat?1-chatScroll/scrollLimit:contactScroll/scrollLimit;
         PhoneButton.rounded(g,left+pw-8,a+(int)((height-thumb)*Math.clamp(position,0,1)),3,thumb,1,(theme.accentText()&0xffffff)|0x88000000);
     }
-    private void renderContacts(GuiGraphicsExtractor g,int fg,int muted){
+    private List<ContactRow> contactRows(){
         var contacts=app.equals("spyowners")?spyOwners:app.equals("spychats")?spyChats:app.equals("groupcreate")?data.contacts().stream().filter(c->!c.id().startsWith("support:")&&!c.id().equals(data.self())&&!multiContact(c)).toList():(app.equals("phone")||app.equals("contacts"))?data.contacts().stream().filter(c->!multiContact(c)&&!c.id().startsWith("support:")).toList():data.contacts();
         boolean numberBook=app.equals("phone")||app.equals("contacts");
         var directory=RelayClient.phoneDirectory();
@@ -1982,18 +2041,42 @@ public final class PhoneScreen extends Screen {
             contacts=merged.values().stream().sorted(Comparator.comparing(PhoneData.Contact::name,String.CASE_INSENSITIVE_ORDER)).toList();
         }
         if(app.equals("max"))contacts=contacts.stream().sorted(Comparator.comparingInt(c->c.id().startsWith("support:")?0:1)).toList();
+        var numbers=numberBook?directory.getAsJsonObject("contactNumbers"):null;
+        return contacts.stream().map(contact -> new ContactRow(contact,
+                numbers != null && numbers.has(contact.id()) ? numbers.get(contact.id()).getAsString() : "",
+                privateContacts.contains(contact.id()))).toList();
+    }
+
+    private record ContactRow(PhoneData.Contact contact, String number, boolean saved) {}
+
+    private void openContact(ContactRow row) {
+        var c = row.contact();
+        if(app.equals("spyowners")){spyOpen(c.id(),"","spychats");return;}
+        if(app.equals("spychats")){spyOpen(spyOwner,c.id(),"spychat");return;}
+        if(app.equals("groupcreate")){if(!selectedMembers.remove(c.id()))selectedMembers.add(c.id());rebuildWidgets();return;}
+        if(!row.number().isEmpty()&&(app.equals("phone")||row.saved())){dialNumber(row.number());return;}
+        contact=c.id();chatScroll=chatTarget=0;
+        if(app.equals("phone"))chooseCall(contact);else go("max");
+    }
+
+    private int contactHeaderHeight() { return app.equals("max") ? (PhoneWebcam.available() ? 30 : 44) : 0; }
+
+    private void renderContacts(GuiGraphicsExtractor g,int fg,int muted){
+        var contacts = contactRows();
         if(app.equals("max")){
             text(g,font.plainSubstrByWidth("Сообщения хранятся на сервисе",pw-36),left+18,viewportTop()+2,muted);
             text(g,font.plainSubstrByWidth("и доступны администратору",pw-36),left+18,viewportTop()+14,muted);
             if(!PhoneWebcam.available())text(g,font.plainSubstrByWidth("Для видеосообщений установите Webcam",pw-36),left+18,viewportTop()+28,theme.accent());
         }
-        int maxHeader=app.equals("max")?(PhoneWebcam.available()?30:44):0;
+        int maxHeader=contactHeaderHeight();
         int a=viewportTop()+maxHeader,b=viewportBottom(),height=contacts.size()*48;
         scrollLimit=Math.max(0,height-(b-a));contactTarget=Math.clamp(contactTarget,0,scrollLimit);contactScroll=Math.clamp(contactScroll,0,scrollLimit);
         g.enableScissor(left+10,a,left+pw-10,b);
-        var numbers=numberBook?directory.getAsJsonObject("contactNumbers"):null;
         for(int i=0;i<contacts.size();i++){
-            var c=contacts.get(i);int yy=a+i*48-(int)contactScroll;if(yy+46<a||yy>=b)continue;
+            var row=contacts.get(i);var c=row.contact();int yy=a+i*48-(int)contactScroll;if(yy+46<=a||yy>=b)continue;
+            if (getFocused() == contactNavigation && c.id().equals(focusedContact)) {
+                PhoneButton.focusRing(g,left+14,yy,pw-30,46,0xffd5e5ff);
+            }
             int[] palette={0xff5679b8,0xff7d69b7,0xff4e9082,0xffb47758,0xffa76587};
             int avatarIndex=Math.floorMod(c.id().hashCode(),palette.length);
             PhoneIcons.draw(g,"avatar_gradient_"+avatarIndex,left+33,yy+21,36,0xffffffff);
@@ -2002,17 +2085,11 @@ public final class PhoneScreen extends Screen {
             else if(!PhoneAvatars.draw(g,c.id(),left+33,yy+21,36)){String initial=c.name().isBlank()?"?":new String(Character.toChars(c.name().strip().codePointAt(0))).toUpperCase(Locale.ROOT);PhoneTypography.centered(g,font,initial,left+33,yy+14,14,22,0xffffffff);}
             text(g,font.plainSubstrByWidth(c.name(),pw-84),left+60,yy+9,fg);
             String presence=c.online()?"В сети":"Не в сети";
-            String number=numbers!=null&&numbers.has(c.id())?numbers.get(c.id()).getAsString():"";
+            String number=row.number();
             String phoneContactStatus=number.isEmpty()?presence:font.plainSubstrByWidth(number+" · "+presence,pw-84);
             text(g,app.equals("groupcreate")?(selectedMembers.contains(c.id())?"✓ Выбран":"Выбрать"):c.id().startsWith("support:")?(c.name().endsWith("Закрыто")?"Закрыто · Напишите, чтобы открыть":"Открыто · Администрация"):c.name().startsWith("Канал · ")?"Канал":multiContact(c)?"Групповой чат":phoneContactStatus,left+60,yy+25,c.online()?0xff63c99a:muted);
-            contentHits.add(new Hit(left+14,Math.max(a,yy),pw-30,Math.min(b,yy+46)-Math.max(a,yy),()->{
-                if(app.equals("spyowners")){spyOpen(c.id(),"","spychats");return;}
-                if(app.equals("spychats")){spyOpen(spyOwner,c.id(),"spychat");return;}
-                if(app.equals("groupcreate")){if(!selectedMembers.remove(c.id()))selectedMembers.add(c.id());rebuildWidgets();return;}
-                if(!number.isEmpty()&&(app.equals("phone")||privateContacts.contains(c.id()))){dialNumber(number);return;}
-                contact=c.id();chatScroll=chatTarget=0;
-                if(app.equals("phone"))chooseCall(contact);else go("max");
-            }));
+            contentHits.add(new Hit(left+14,Math.max(a,yy),pw-30,Math.min(b,yy+46)-Math.max(a,yy),
+                    () -> openContact(row)));
         }
         if(contacts.isEmpty())text(g,"Пока нет контактов",left+18,a+12,muted);
 
@@ -2168,7 +2245,7 @@ public final class PhoneScreen extends Screen {
         if(webOpen()&&handDisplay&&key==InputConstants.KEY_F4){if(webMenu)toggleWebMenu();else{webFocus=!webFocus;webTextFocus(false);if(webFocus)setFocused(null);}return true;}
         if(worldPhoto()!=null&&event.key()==InputConstants.KEY_SPACE){worldPhoto.take();return true;}
         if(key==256&&(app.equals("callmode")||app.equals("camera")||app.equals("photo")||app.equals("photoshare")||app.equals("attach")||app.equals("round")||app.equals("facepreview"))){back();return true;}
-        if(key==256){onClose();return true;}
+        if(key==256){if(handDisplay&&!app.equals("home")&&!lockVisible())back();else onClose();return true;}
         if(theme.bricked)return true;
         if(webOpen()){if(browserAddress!=null&&browserAddress.isFocused()){if(key==257||key==335){browserNavigate();return true;}}else if(webFocus){if(event.key()==InputConstants.KEY_V&&(event.modifiers()&InputConstants.MOD_CONTROL)!=0){browser.text(minecraft.keyboardHandler.getClipboard());return true;}browser.key(webKey(event.key()),webMods(event.modifiers()),true);return true;}}
         if(lockVisible()||app.equals("pinsetup")){
@@ -2197,8 +2274,27 @@ public final class PhoneScreen extends Screen {
             }
             game.key(key);return true;
         }
+        if(handDisplay&&dialButton!=null&&dialButton.active){
+            if(event.key()==InputConstants.KEY_DOWN&&getFocused()==numberField){
+                setFocused(dialButton);
+                return true;
+            }
+            if(event.key()==InputConstants.KEY_UP&&getFocused()==dialButton){
+                setFocused(numberField);
+                return true;
+            }
+        }
+        if((key==257||key==335)&&numberField!=null&&numberField.isFocused()){
+            if(numberService)dialNumber(numberField.getValue());
+            return true;
+        }
         if((key==257||key==335)&&input!=null&&input.isFocused()){sendMessage();return true;}
         if(handDisplay&&key>=262&&key<=265&&getFocused()==null){
+            if (contactNavigation != null && contactNavigation.active) {
+                setFocused(contactNavigation);
+                contactNavigation.keyPressed(event);
+                return true;
+            }
             for(var child:children()){
                 if(child instanceof PhoneScrollList list && list.focusFirst()){
                     setFocused(list);
@@ -2207,6 +2303,7 @@ public final class PhoneScreen extends Screen {
                 if(child instanceof net.minecraft.client.gui.components.AbstractWidget widget
                         && widget.active && widget.visible && widget.getY()>=top+70 && widget.getY()<top+ph-20){
                     setFocused(widget);
+                    if (widget instanceof PhoneGallery gallery) gallery.keyPressed(event);
                     return true;
                 }
             }
@@ -2798,7 +2895,7 @@ public final class PhoneScreen extends Screen {
             }
         }else {if(webOpen()||app.equals("doom")){g.disableScissor();g.enableScissor(left+4,top+4,left+pw-4,top+ph-4);}super.extractRenderState(g,(int)(localX(mx,my)),(int)(localY(mx,my)),partial);}
         if(handDisplay && getFocused() instanceof net.minecraft.client.gui.components.AbstractWidget widget
-                && widget.active && widget.visible && !(widget instanceof PhoneScrollList)) {
+                && widget.active && widget.visible && widget!=contactNavigation && !(widget instanceof PhoneScrollList) && !(widget instanceof PhoneGallery)) {
             PhoneButton.focusRing(g,widget.getX(),widget.getY(),widget.getWidth(),widget.getHeight(),0xffd5e5ff);
         }
         if(app.equals("home")&&!draggedHome.isEmpty()){

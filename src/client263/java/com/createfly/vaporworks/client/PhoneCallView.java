@@ -13,7 +13,6 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.core.BlockPos;
 import java.util.concurrent.ThreadLocalRandom;
-import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -77,7 +76,8 @@ public final class PhoneCallView {
     public static boolean inHand() {
         Minecraft mc = Minecraft.getInstance();
         return mc.player != null && !mc.player.isSpectator() && mc.player.isAlive()
-                && (((inCall(mc) || PhoneHandMode.raised()) && worldScreen(mc)) || PhoneHandDisplay.active() || PhoneWorldPhoto.active())
+                && (((inCall(mc) || PhoneHandMode.raised()) && !(mc.gui.screen() instanceof PhoneScreen))
+                    || PhoneHandDisplay.active() || PhoneWorldPhoto.active())
                 && mc.options.getCameraType().isFirstPerson()
                 && !mc.gui.hud.isHidden() && !mc.player.isScoping();
     }
@@ -165,8 +165,8 @@ public final class PhoneCallView {
         return inCall(mc) && mc.gui.screen() instanceof PhoneScreen;
     }
 
-    public static boolean hideHeldItem(HumanoidArm arm, ItemStack stack) {
-        return inHand() && (arm == HumanoidArm.LEFT || isPhoneItem(stack));
+    public static boolean hideHeldItem(net.minecraft.world.InteractionHand hand, ItemStack stack) {
+        return inHand() && (hand == net.minecraft.world.InteractionHand.OFF_HAND || isPhoneItem(stack));
     }
 
     public static boolean isPhoneItem(ItemStack stack) {

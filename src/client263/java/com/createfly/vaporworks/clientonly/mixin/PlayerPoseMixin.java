@@ -13,10 +13,12 @@ public class PlayerPoseMixin {
         var model=(PlayerModel)(Object)this;
         if (HandsetAvatarState.holdsPhone(state) && !state.isFallFlying
                 && !state.hasPose(net.minecraft.world.entity.Pose.SLEEPING)) {
-            var left = model.leftArm;
-            left.xRot = left.xRot * .20f - 1.20f;
-            left.yRot = left.yRot * .20f + .24f;
-            left.zRot = left.zRot * .28f - .14f;
+            boolean left = state.mainArm == HumanoidArm.RIGHT;
+            var arm = left ? model.leftArm : model.rightArm;
+            float side = left ? 1 : -1;
+            arm.xRot = arm.xRot * .20f - 1.20f;
+            arm.yRot = arm.yRot * .20f + side * .24f;
+            arm.zRot = arm.zRot * .28f - side * .14f;
         }
         var draw = (HandsetAvatarState) state;
         var hand = draw.vaporworks$drawHand();
