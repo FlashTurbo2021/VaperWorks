@@ -85,7 +85,11 @@ public final class PhoneHandDisplay {
         WINDOW.width = width;
         WINDOW.height = height;
         WINDOW.guiScale = 1;
-        var graphics = new GuiGraphicsExtractor(mc, GUI, -10000, -10000);
+        // The extractor uses these dimensions to initialize its scissor stack.
+        var graphics = new GuiGraphicsExtractor(mc, GUI, -10000, -10000) {
+            @Override public int guiWidth() { return WINDOW.width; }
+            @Override public int guiHeight() { return WINDOW.height; }
+        };
         if (app) phone.extractHandDisplay(graphics);
         else phone.extractHandLauncher(graphics, width, height);
         var oldProjection = RenderSystem.getProjectionMatrixBuffer();
