@@ -14,7 +14,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /** Signed HTTP relay protocol. No custom payload is ever sent to the Minecraft server. */
 public final class RelayClient {
-    public static final String DEFAULT_ENDPOINT="https://nefthelp.ru/api";
+    public static final String DEFAULT_ENDPOINT=Distribution.RELAY_ENDPOINT;
     private static final String PREVIOUS_DEFAULT_ENDPOINT="https://max-2d0aa513.nip.io/api";
     public static final Path DIR=FabricLoader.getInstance().getConfigDir().resolve("vaporworks-client");
     private static final String MOD_VERSION=FabricLoader.getInstance().getModContainer("vaporworks")
@@ -28,8 +28,8 @@ public final class RelayClient {
     private static volatile Identity identity;
     private static String identityPlayer="";
     private record Connection(String primary, String customBackup, RelayRoute route) {}
-    private static volatile Connection connection=connection(DEFAULT_ENDPOINT,"");
-    public static volatile String endpoint=DEFAULT_ENDPOINT,status="Сервис не настроен",account="",room="";
+    private static volatile Connection connection=connection(Distribution.CURSEFORGE?"":DEFAULT_ENDPOINT,"");
+    public static volatile String endpoint=Distribution.CURSEFORGE?"":DEFAULT_ENDPOINT,status="Сервис не настроен",account="",room="";
     public static volatile JsonObject view=new JsonObject();
     private record Media(long generation,List<PhotoMessages.Photo> photos,List<PhotoMessages.Photo> rounds){}
     private static volatile Media media=new Media(-1,List.of(),List.of());
@@ -54,12 +54,12 @@ public final class RelayClient {
     private static long cursor,eventCursor;
     public static void init(){
         try{
-            identity=new Identity(DIR);account=identity.account();Path config=DIR.resolve("relay.properties");
+            identity=new Identity(DIR);account=identity.account();Path config=DIR.resolve(Distribution.CURSEFORGE?"relay-curseforge.properties":"relay.properties");
             Properties p=new Properties();if(Files.exists(config))try(var in=Files.newInputStream(config)){p.load(in);}
-            String address=p.getProperty("endpoint","").strip();
+            String address=Distribution.CURSEFORGE?Distribution.relayEndpoint(p):p.getProperty("endpoint","").strip();
             if(address.equals(PREVIOUS_DEFAULT_ENDPOINT))address=DEFAULT_ENDPOINT;
-            if(address.isEmpty()&&!Boolean.parseBoolean(p.getProperty("disabled","false")))address=DEFAULT_ENDPOINT;
-            String backup=p.getProperty("backupEndpoint","").strip();
+            if(!Distribution.CURSEFORGE&&address.isEmpty()&&!Boolean.parseBoolean(p.getProperty("disabled","false")))address=DEFAULT_ENDPOINT;
+            String backup=Distribution.CURSEFORGE?"":p.getProperty("backupEndpoint","").strip();
             try{connection=connection(address,backup);}
             catch(IllegalArgumentException invalidBackup){
                 try{connection=connection(address,"");}
@@ -68,7 +68,8 @@ public final class RelayClient {
                     status="Некорректный основной адрес MAX";
                 }
             }
-            endpoint=address;
+            endpoint=connection.primary();
+            if(endpoint.isEmpty())status="MAX отключён. Включение — в настройках подключения";
         }catch(Exception e){status="Ошибка ключа: "+e.getMessage();ClientMod.LOG.error("Cannot load relay identity",e);}
     }
     private static void bindIdentity(String uuid)throws Exception{
@@ -93,16 +94,23 @@ public final class RelayClient {
         try{
             value=value.strip();
             backup=backup.strip();
+            if(Distribution.CURSEFORGE){
+                Distribution.validateRelayEndpoint(value);
+                backup="";
+            }
             Connection updated=connection(value,backup);
             Properties p=new Properties();
-            p.setProperty("endpoint",value);
-            p.setProperty("backupEndpoint",backup);
-            p.setProperty("disabled",Boolean.toString(value.isEmpty()));
+            if(Distribution.CURSEFORGE)p.setProperty("enabled",Boolean.toString(!value.isEmpty()));
+            else {
+                p.setProperty("endpoint",value);
+                p.setProperty("backupEndpoint",backup);
+                p.setProperty("disabled",Boolean.toString(value.isEmpty()));
+            }
             Files.createDirectories(DIR);
             Path temp=Files.createTempFile(DIR,"relay-",".tmp");
             try{
                 try(var out=Files.newOutputStream(temp)){p.store(out,"Vaporworks relay endpoints, e.g. https://relay.example.org/api");}
-                Files.move(temp,DIR.resolve("relay.properties"),StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);
+                Files.move(temp,DIR.resolve(Distribution.CURSEFORGE?"relay-curseforge.properties":"relay.properties"),StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);
             }finally{Files.deleteIfExists(temp);}
             if(!value.equals(connection.primary())){
                 generation++;view=new JsonObject();history=new JsonArray();OUT.clear();

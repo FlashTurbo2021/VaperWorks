@@ -16,6 +16,7 @@ public final class UpdateFeed {
     private static final ExecutorService IO=Executors.newSingleThreadExecutor(r->{Thread t=new Thread(r,"VaperWorks updates");t.setDaemon(true);return t;});
     private static final HttpClient HTTP=HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).followRedirects(HttpClient.Redirect.NEVER).build();
     public static synchronized void check(String target,boolean author,boolean manual){
+        if(Distribution.CURSEFORGE){state=new State(false,"Обновления — на странице CurseForge",List.of());return;}
         long now=System.currentTimeMillis();if(state.checking()||now<nextCheck)return;
         nextCheck=now+(manual?10_000:3_600_000);state=new State(true,"",state.releases());
         IO.execute(()->{try{

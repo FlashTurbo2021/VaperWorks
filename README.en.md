@@ -20,3 +20,18 @@ Run Gradle with JDK 25. The JARs are written to `build/client-26.3/libs` and `bu
 In 26.3, F6 raises the phone, arrow keys and Enter operate its apps, F7 switches between the held phone and the full interface, and F8 folds or unfolds compatible models. You can rebind these keys in Minecraft's controls settings.
 
 [Compatibility and verification](docs/MIGRATION_STATUS.md) · [MAX relay setup](relay/README.md)
+
+## CurseForge distribution
+
+`gradle -PminecraftTarget=26.3 -PcurseforgeRelease build` writes the JAR to
+`build/curseforge-26.3/libs`. Embedded Chromium and DOOM are omitted and
+their apps are hidden. Updates are installed manually from CurseForge.
+
+MAX is off by default. Phone Settings → MAX service lets players consent
+or disconnect. The service receives the nickname, UUID, server address
+and data for the features used: messages, photos, voice messages and the
+Minecraft world scene during video calls. Endpoints are built into the code:
+`https://nefthelp.ru/api`, fallback `https://max.169.40.37.218.sslip.io/api`.
+Voice calls use separately installed Simple Voice Chat; the video camera
+shows Minecraft, not a physical webcam. Voice-message recording requires
+pressing the recording button and displays a recording indicator.

@@ -2,9 +2,10 @@ plugins {
     id 'net.fabricmc.fabric-loom' version '1.17.21'
 }
 group = 'com.createfly.vaporworks'
-version = '2.2.58-client+mc26.3'
+version = '2.2.59-client+mc26.3'
 base { archivesName = 'vaporworks' }
-layout.buildDirectory = layout.projectDirectory.dir('build/client-26.3')
+def curseforgeRelease = providers.gradleProperty('curseforgeRelease').isPresent()
+layout.buildDirectory = layout.projectDirectory.dir(curseforgeRelease ? 'build/curseforge-26.3' : 'build/client-26.3')
 loom {
     splitEnvironmentSourceSets()
     mods { vaporworks { sourceSet sourceSets.main; sourceSet sourceSets.client } }
@@ -13,7 +14,7 @@ repositories { mavenCentral(); maven { url = 'https://maven.fabricmc.net/' }; ma
 def voicechatLocal = providers.gradleProperty('voicechatJar').orElse('/mnt/tb/PrismDir/instances/vapetest/minecraft/mods/voicechat-fabric-2.6.24+26.3.jar').get()
 def voicechatCompile = file(voicechatLocal).isFile() ? files(voicechatLocal) : 'maven.modrinth:simple-voice-chat:OLnMVWXy'
 def foxMobileBundle = providers.gradleProperty('foxMobileJar').map { file(it) }
-def publicRelease = providers.gradleProperty('publicRelease').isPresent()
+def publicRelease = curseforgeRelease || providers.gradleProperty('publicRelease').isPresent()
 if (publicRelease && foxMobileBundle.isPresent()) {
     throw new GradleException('A public release cannot bundle Fox Mobile')
 }
@@ -35,6 +36,17 @@ sourceSets {
         compileClasspath += sourceSets.client.output + sourceSets.client.compileClasspath
         runtimeClasspath += sourceSets.client.output + sourceSets.client.runtimeClasspath
     }
+}
+// The store distribution cannot extract and execute browser/Doom runtimes.
+if (curseforgeRelease) {
+    sourceSets.client.java.srcDir 'src/curseforge263/java'
+    sourceSets.client.java.exclude { entry ->
+        ['PhoneBrowser.java', 'PhoneDoom.java'].any { name ->
+            entry.file == file("src/client263/java/com/createfly/vaporworks/client/${name}")
+        }
+    }
+    sourceSets.client.resources.srcDir 'src/curseforge263/resources'
+    sourceSets.client.resources.exclude 'browser/**'
 }
 // Metadata comes only from the client-only source tree. Legacy source stays as a reference.
 tasks.named('processClientResources') {
@@ -148,6 +160,7 @@ tasks.register('verifyProduction', net.fabricmc.loom.task.prod.ClientProductionR
     }
 }
 
+if (!curseforgeRelease) {
 // GPL Doom stays in its own process; include complete corresponding sources.
 tasks.register('compilePhoneDoom', JavaCompile) {
     source fileTree('vaporworks/third_party/doom/src') { include '**/*.java' }
@@ -208,6 +221,8 @@ tasks.named('processClientResources') {
 }
 
 
+}
+
 tasks.register('checkOriginalPhoneGames', JavaExec) { dependsOn clientOnlyTestClasses; classpath=sourceSets.clientOnlyTest.runtimeClasspath; mainClass='com.createfly.vaporworks.PhoneGameTest' }
 tasks.register('checkOriginalPhoneCards', JavaExec) { dependsOn clientOnlyTestClasses; classpath=sourceSets.clientOnlyTest.runtimeClasspath; mainClass='com.createfly.vaporworks.PhoneCardGameTest' }
 tasks.named('check') { dependsOn 'checkOriginalPhoneGames','checkOriginalPhoneCards' }
@@ -237,3 +252,12 @@ tasks.register('checkWadImport', JavaExec) {
     mainClass = 'com.createfly.vaporworks.client.WadFilesTest'
 }
 tasks.named('check') { dependsOn 'checkWadImport' }
+
+if (curseforgeRelease) {
+    tasks.register('checkCurseForgeDistribution', JavaExec) {
+        dependsOn clientOnlyTestClasses
+        classpath = sourceSets.clientOnlyTest.runtimeClasspath
+        mainClass = 'com.createfly.vaporworks.clientonly.CurseForgeDistributionTest'
+    }
+    tasks.named('check') { dependsOn 'checkCurseForgeDistribution' }
+}

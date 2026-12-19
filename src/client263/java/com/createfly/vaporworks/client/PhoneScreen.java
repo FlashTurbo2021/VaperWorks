@@ -518,7 +518,9 @@ public final class PhoneScreen extends Screen {
     private int boomboxPrice(){return data.offers().stream().filter(o->o.id().equals("boombox")).mapToInt(PhoneData.Offer::price).findFirst().orElse(1500);}
     private int lootPrice(String kind){return data.offers().stream().filter(o->o.id().equals(kind+"_lootbox")).mapToInt(PhoneData.Offer::price).findFirst().orElse(kind.equals("phone")?2500:250);}
     private void buyLoot(String kind){if(lootPending)return;lootPending=true;request("lootbox",kind,"",0);}
+    private boolean distributionApp(String id){return !Distribution.CURSEFORGE||(!webApp(id)&&!id.equals("doom"));}
     private void launchApp(String id){
+        if(!distributionApp(id)){status("Недоступно в сборке CurseForge");return;}
         if(id.equals("camera")){openWorldPhoto("");return;}
         if(id.equals(FoxMobileApp.ID)){
             if(!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("voicechat"))status("Для Fox Mobile нужен Simple Voice Chat");
@@ -594,7 +596,7 @@ public final class PhoneScreen extends Screen {
         if(laptop)result.add(5,"shop");
         result.add(FoxMobileApp.ID);
         result.add("camera");
-        for(String id:DOWNLOADS)if(theme.installed.contains(installKey(id)))result.add(id);
+        for(String id:DOWNLOADS)if(distributionApp(id)&&theme.installed.contains(installKey(id)))result.add(id);
         return result;
     }
     List<PhoneHandMode.App> handLauncher() {
@@ -1562,6 +1564,7 @@ public final class PhoneScreen extends Screen {
             case "market" -> {
                 var rows=new ArrayList<PhoneScrollList.Row>();
                 for(String id:DOWNLOADS){
+                    if(!distributionApp(id))continue;
                     String key=installKey(id);boolean installed=theme.installed.contains(key);
                     rows.add(new PhoneScrollList.Row(appTitle(id),installed?"Установлено":"Приложение",appIcon(id),appColor(id),installing.equals(key)?"Загрузка…":installed?"Открыть":"Установить",installing.isEmpty(),()->{
                         if(installed)launchApp(id);else{installing=key;installTicks=0;rebuildWidgets();}
@@ -1673,7 +1676,7 @@ public final class PhoneScreen extends Screen {
                 scrollList(rows,y+42,64);
             }
             case "updates" -> {
-                var rows=new ArrayList<PhoneScrollList.Row>();var feed=UpdateFeed.state;var newer=UpdateFeed.available(installedVersion);
+                var rows=new ArrayList<PhoneScrollList.Row>();if(Distribution.CURSEFORGE)rows.add(new PhoneScrollList.Row("Файлы на CurseForge","Открыть страницу в системном браузере","",0,"",true,()->openUpdateDownload(Distribution.DOWNLOAD_PAGE),"",null));var feed=UpdateFeed.state;var newer=UpdateFeed.available(installedVersion);
                 rows.add(new PhoneScrollList.Row("Установлена "+installedVersion.split("-",2)[0],(authorEdition?"Авторская":"Обычная")+" · Minecraft "+updateTarget,"",0,"",true,()->{},"",null));
                 String message=feed.checking()?"Проверяем обновления…":!feed.error().isEmpty()?feed.error():newer!=null?"Доступна версия "+newer.version():feed.releases().isEmpty()?"Нажми, чтобы проверить":"Установлена актуальная версия";
                 rows.add(new PhoneScrollList.Row(message,"Нажми для повторной проверки","",0,"",!feed.checking(),()->UpdateFeed.manual(updateTarget,authorEdition),"",null));
@@ -1696,6 +1699,11 @@ public final class PhoneScreen extends Screen {
                 scrollList(rows,y,38);
             }
             case "relaysettings" -> {
+                if(Distribution.CURSEFORGE){
+                    button("Разрешить передачу данных MAX",x,y+180,w,28,()->{RelayClient.useDefault();rebuildWidgets();});
+                    button("Отключить MAX",x,y+218,w,28,()->{RelayClient.configure("");rebuildWidgets();}).secondary(theme.card(),theme.text());
+                    break;
+                }
                 if(relayAddressDraft==null)relayAddressDraft=RelayClient.endpoint.equals(RelayClient.DEFAULT_ENDPOINT)?"":RelayClient.endpoint;
                 if(relayBackupDraft==null)relayBackupDraft=RelayClient.backupAddress();
                 var address=discField(x,y+23,w,256,relayAddressDraft,"Сервис по умолчанию");address.setResponder(value->relayAddressDraft=value);
@@ -2936,6 +2944,11 @@ public final class PhoneScreen extends Screen {
                 if(data.soundMode()==2)text(g,"Без звука: все сигналы отключены",x,y+252,muted);
             }
             case "relaysettings" -> {
+                if(Distribution.CURSEFORGE){
+                    g.textWithWordWrap(font,Component.literal(Distribution.RELAY_CONSENT),x,y+4,w,fg);
+                    text(g,RelayClient.displayStatus(),x,y+150,muted);
+                    break;
+                }
                 PhoneButton.rounded(g,x,y+20,w,29,12,theme.card());
                 PhoneButton.rounded(g,x,y+69,w,29,12,theme.card());
                 text(g,"Адрес сервиса",x,y+4,muted);

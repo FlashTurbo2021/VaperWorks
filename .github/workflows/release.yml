@@ -44,9 +44,10 @@ jobs:
           RELEASE_TAG: ${{ steps.release.outputs.tag }}
         run: |
           version="${RELEASE_TAG#v}"
-          gradle --no-daemon -PminecraftTarget=26.3 -PpublicRelease build
-          jar="build/client-26.3/libs/vaporworks-${version}-client+mc26.3.jar"
+          gradle --no-daemon -PminecraftTarget=26.3 -PcurseforgeRelease build
+          jar="build/curseforge-26.3/libs/vaporworks-${version}-client+mc26.3.jar"
           python3 tools/audit_public_jar.py "$jar"
+          python3 tools/audit_curseforge_jar.py "$jar"
           unzip -tq "$jar"
           echo "jar=$jar" >> "$GITHUB_OUTPUT"
       - name: Publish to GitHub Releases
